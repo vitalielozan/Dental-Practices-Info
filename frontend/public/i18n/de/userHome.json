@@ -1,0 +1,21 @@
+{
+  "welcome": "Willkommen zurück",
+  "noAppointments": "Keine Termine vorhanden.",
+  "noFavorites": "Keine Favoriten.",
+  "findPractices": "Praxis suchen",
+  "viewPractices": "Praxen ansehen",
+  "searchPractices": "Zahnarztpraxen durchsuchen",
+  "myAppointments": "Meine Termine",
+  "managePractices": "Verwalten Sie Ihre Zahnarztpraxen",
+  "createFirst": "Erstellen Sie Ihre erste Zahnarztpraxis",
+  "findBestPractice": "Finden Sie die beste Zahnarztpraxis in Ihrer Nähe",
+  "manageDentalPractices": "Verwalten Sie Ihre Zahnarztpraxis-Informationen",
+  "yourFavoritePractices": "Ihre bevorzugten Zahnarztpraxen",
+  "mustLoginFirst": "Sie müssen sich zuerst anmelden, um eine Praxis hinzuzufügen.",
+  "searchDentalPractices": "Zahnarztpraxen durchsuchen",
+  "manageYourAppointments": "Verwalten Sie Ihre Zahnarzttermine",
+  "yourFavoritePracticesDesc": "Ihre bevorzugten Zahnarztpraxen",
+  "onlyDentistsHaveAccess": "Nur Zahnärzte haben Zugriff auf diesen Bereich.",
+  "unauthorizedRole": "Du hast keine Berechtigung, diese Seite zu öffnen.",
+  "planLimitReached": "Ihr aktuelles Paket erlaubt keine weiteren Praxen. Bitte upgraden Sie."
+}

@@ -1,0 +1,16 @@
+{
+  "title": "Datenschutzerklärung",
+  "intro": "Diese Datenschutzerklärung erläutert, wie wir Ihre personenbezogenen Daten erfassen, verwenden und schützen.",
+  "section1": {
+    "title": "Welche Daten wir erfassen",
+    "text": "Wir können personenbezogene Daten wie Ihren Namen, Ihre E-Mail-Adresse und Nutzungsinformationen erfassen."
+  },
+  "section2": {
+    "title": "Wie wir Ihre Daten verwenden",
+    "text": "Ihre Daten helfen uns, unsere Dienste zu verbessern, Support bereitzustellen und die Benutzererfahrung zu optimieren."
+  },
+  "section3": {
+    "title": "Ihre Rechte",
+    "text": "Sie können jederzeit Zugang zu Ihren personenbezogenen Daten anfordern, deren Berichtigung verlangen oder deren Löschung beantragen."
+  }
+}

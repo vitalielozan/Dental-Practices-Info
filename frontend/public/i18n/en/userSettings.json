@@ -1,0 +1,15 @@
+{
+  "myPractices": "My Practices",
+  "addPractice": "Add Practice",
+  "myAccount": "My Account",
+  "myAppointments": "My Appointments",
+  "favorites": "Favorites",
+  "logout": "Logout",
+  "profile": "Profile",
+  "noName": "User",
+  "changeImage": "Change Image",
+  "changePassword": "Change Password",
+  "deleteAccount": "Delete Account",
+  "currentPlan": "Current plan: {{plan}}",
+  "changePlan": "Change plan"
+}

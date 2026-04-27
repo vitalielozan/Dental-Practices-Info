@@ -1,0 +1,12 @@
+{
+  "title": "Accessibility Statement",
+  "intro": "We are committed to ensuring accessibility for all users.",
+  "section1": {
+    "title": "Our Commitment",
+    "text": "We aim to comply with WCAG 2.1 AA standards and continuously improve accessibility."
+  },
+  "section2": {
+    "title": "Feedback",
+    "text": "If you encounter accessibility barriers, please contact us so we can address them."
+  }
+}

@@ -1,0 +1,67 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap');
+
+@import 'tailwindcss';
+
+@plugin "daisyui" {
+  themes: all;
+}
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@theme {
+  --font-main: 'Poppins', sans-serif;
+  --grid-70/30: 70% 28%;
+  --color-delete: hsl(348, 83%, 47%);
+}
+
+:root {
+  --color-primary: #0ea5e9;
+  --color-primary-hover: #0284c7;
+  --color-secondary: #06b6d4;
+  --color-success: #10b981;
+  --color-error: #ef4444;
+  --color-gray-light: #f3f4f6;
+  --color-gray-border: #e5e7eb;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+}
+
+@layer components {
+  .input-box {
+    @apply mb-4 mt-3 flex w-full justify-between gap-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-900 outline-none transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-600;
+  }
+
+  .input-field {
+    @apply w-full px-4 py-2.5 rounded-lg border border-gray-200 bg-white text-gray-900 text-sm transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-600;
+  }
+
+  .btn-primary {
+    @apply px-4 py-2.5 rounded-lg bg-blue-600 text-white font-medium text-sm transition-all hover:bg-blue-700 active:bg-blue-800 disabled:opacity-50 shadow-sm;
+  }
+
+  .btn-secondary {
+    @apply px-4 py-2.5 rounded-lg bg-gray-200 text-gray-900 font-medium text-sm transition-all hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-200;
+  }
+
+  .btn-danger {
+    @apply px-4 py-2.5 rounded-lg bg-red-600 text-white font-medium text-sm transition-all hover:bg-red-700;
+  }
+
+  .card-modern {
+    @apply bg-white rounded-xl shadow-sm border border-gray-200 p-6 transition-all hover:shadow-md dark:bg-gray-800 dark:border-gray-700;
+  }
+
+  .card-header {
+    @apply text-lg font-semibold text-gray-900 dark:text-white mb-4;
+  }
+
+  .form-group {
+    @apply mb-4;
+  }
+
+  .form-label {
+    @apply block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2;
+  }
+}

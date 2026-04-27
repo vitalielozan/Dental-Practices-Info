@@ -1,0 +1,34 @@
+{
+  "title": "Über Uns",
+  "pageTitle": "Über Zahnarzt Praxen Auskunft",
+  "heroText": "ZahnarztPraxen wurde gegründet, um den Zugang zu hochwertigen zahnärztlichen Leistungen zu vereinfachen, die Terminvereinbarung effizienter zu gestalten und eine vertrauensvolle Verbindung zwischen Patienten und medizinischen Fachkräften zu fördern.",
+  "mission": "Unsere Mission",
+  "missionText": "Unsere Mission besteht darin, ein modernes, benutzerfreundliches System zu schaffen, das Patienten und Praxen gleichermaßen unterstützt. Wir möchten Barrieren abbauen, Prozesse optimieren und eine Plattform bieten, die Transparenz, Vertrauen und Qualität in den Mittelpunkt stellt.",
+  "vision": "Wir sind überzeugt, dass Technologie den Menschen dienen sollte - nicht umgekehrt. Deshalb wurden sämtliche Funktionen und Designentscheidungen mit dem Ziel entwickelt, die Nutzererfahrung zu verbessern und die zahnmedizinische Versorgung für alle zugänglicher zu machen.",
+  "whyChooseUs": "Warum Zahnarzt Praxen Auskunft wählen?",
+  "features": {
+    "connectionTitle": "Verbindung zwischen Patienten und Ärzten",
+    "connectionDesc": "Die Plattform erleichtert die direkte Kommunikation zwischen Patienten und Zahnarztpraxen und vereinfacht die Terminvereinbarung und -verwaltung.",
+    "techTitle": "Moderne Technologie",
+    "techDesc": "Erstellt mit React, Node.js und MongoDB, um allen Nutzern eine schnelle, sichere und skalierbare Erfahrung zu bieten.",
+    "innovationTitle": "Ständige Innovation",
+    "innovationDesc": "Die App wird ständig mit neuen Funktionen und Verbesserungen weiterentwickelt, wobei die Bedürfnisse der Nutzer immer im Mittelpunkt stehen."
+  },
+  "readyTitle": "Sind Sie bereit, Zahnarzt Praxen Auskunft zu nutzen?",
+  "readyDesc": "Schließen Sie sich Tausenden von Patienten an, die bereits von einer einfacheren und schnelleren Terminvereinbarung profitieren.",
+  "discoverClinics": "Entdecken Sie die Kliniken",
+  "registerNow": "Registrieren Sie sich jetzt",
+  "developerTitle": "Entwickler der App",
+  "developerText": "Hallo! Ich bin der Entwickler dieser App und begeistere mich für die Entwicklung innovativer digitaler Lösungen, die das Leben der Menschen vereinfachen. ZahnarztPraxen wurde mit dem Ziel entwickelt, die Art und Weise zu revolutionieren, wie Patienten mit Zahnarztpraxen in Kontakt treten.",
+  "developerCommitment": "Mein Engagement für Qualität und Benutzerfreundlichkeit spiegelt sich in jedem Aspekt dieser Plattform wider, vom intuitiven Design bis hin zu schneller Leistung und Zuverlässigkeit.",
+  "mainSkills": "Hauptkompetenzen",
+  "contactMe": "Kontaktieren Sie mich",
+  "skills": [
+    "React.js & Frontend Development",
+    "Node.js & Backend Development",
+    "MongoDB & Database Design",
+    "UI/UX Design",
+    "Full-Stack Development",
+    "API Development & Integration"
+  ]
+}

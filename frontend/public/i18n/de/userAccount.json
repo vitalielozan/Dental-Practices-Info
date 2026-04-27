@@ -1,0 +1,19 @@
+{
+  "changePassword": "Password Ändern",
+  "currentPassword": "Actuelle Passwort",
+  "newPassword": "Neue Passwort",
+  "confirmPassword": "Bestätigen Sie Ihr Passwort",
+  "passwordRequirements": "Passwort muss mindestens 8 Zeichen lang sein, einen Großbuchstabe, eine Zahl und ein Sonderzeichen enthalten.",
+  "passwordsDoNotMatch": "Passwörter stimmen nicht überein.",
+  "somethingWrong": "Etwas ist schief gelaufen",
+  "confirm": "Bestätigen",
+  "deleteAccount": "Konto Löschen",
+  "deleteWarning": "Sind Sie sicher, dass Sie Ihr Konto deaktivieren möchten? Alle Ihre Daten werden dauerhaft entfernt. Diese Aktion kann nicht rückgängig gemacht werden.",
+  "userDeletedSuccess": "User erfolgreich gelöscht.",
+  "userDeletedError": "Löschen der User fehlgeschlagen.",
+  "editImage": "Bild bearbeiten",
+  "editProfileImage": "Profile Bild bearbeiten",
+  "uploading": "Uploading...",
+  "uploadImage": "Bild einstellen",
+  "passwordPlaceholder": "Mindestens 8 Zeichen, ein Großbuchstabe, eine Zahl, ein Sonderzeichen"
+}

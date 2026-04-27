@@ -1,0 +1,176 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import defaultAvatar from '@/assets/images/avatar.png';
+import { useDispatch, useSelector } from 'react-redux';
+import { setLogout } from '@/state/usersSlice.js';
+import UserAvatar from './UserAvatar.jsx';
+import UserDelete from './UserDelete.jsx';
+import UserPassword from './UserPassword.jsx';
+import UserImage from './UserImage.jsx';
+import {
+  LogOut,
+  Plus,
+  Trash2,
+  Image,
+  Key,
+  LayoutDashboard,
+} from 'lucide-react';
+
+const UserSettings = ({ mobileOpen, setMobileOpen }) => {
+  const { t } = useTranslation('userSettings');
+  const currentUser = useSelector((state) => state.users.currentUser);
+  const dispatch = useDispatch();
+
+  const handleLogout = () => {
+    dispatch(setLogout());
+    localStorage.removeItem('token');
+  };
+
+  const closeDropdown = () => {
+    document.activeElement.blur();
+  };
+
+  return (
+    <div
+      className={`dropdown ${mobileOpen ? 'dropdown-start' : 'dropdown-end'}`}
+    >
+      <div
+        tabIndex={0}
+        role='button'
+        className='btn btn-ghost btn-circle avatar'
+      >
+        {currentUser?.profileImageUrl ? (
+          <div className='w-10 h-10 rounded-full'>
+            <img
+              src={currentUser.profileImageUrl}
+              alt='Profile Image'
+              onError={(e) => {
+                e.target.src = defaultAvatar;
+              }}
+            />
+          </div>
+        ) : (
+          <div className='flex flex-col items-center justify-center gap-3 p-3 mt-3 mb-3'>
+            <UserAvatar
+              fullName={currentUser?.fullName}
+              width='w-10'
+              height='h-10'
+              style='text-xl'
+            />
+          </div>
+        )}
+      </div>
+      <ul
+        tabIndex='-1'
+        className='menu menu-sm dropdown-content bg-base-100 transition-opacity rounded-box z-1 mt-3 w-64 p-2 shadow-lg'
+      >
+        <li className='px-3 py-2 border-b flex flex-col'>
+          <h3 className='font-semibold'>
+            {currentUser?.fullName || t('noName')}
+          </h3>
+
+          {currentUser?.role === 'patient' && (
+            <span className='text-xs text-gray-500 wrap-break-word'>
+              {currentUser?.email}
+            </span>
+          )}
+
+          {currentUser?.role === 'dentist' && (
+            <span className='text-xs text-gray-500'>
+              {currentUser?.email}
+            </span>
+          )}
+        </li>
+
+        {currentUser?.role === 'dentist' ? (
+          <>
+            <li onClick={closeDropdown}>
+              <Link
+                to='/dentist-dashboard'
+                className='flex items-center gap-4 px-3 py-2 rounded-lg'
+                onClick={() => setMobileOpen && setMobileOpen(false)}
+              >
+                <LayoutDashboard className='w-5 h-5' />
+                {t('userSettings:myPractices')}
+              </Link>
+            </li>
+            <li onClick={closeDropdown}>
+              <Link
+                to='/add-praxis'
+                className='flex items-center gap-4 px-3 py-2 rounded-lg'
+                onClick={() => setMobileOpen && setMobileOpen(false)}
+              >
+                <Plus className='w-5 h-5' />
+                {t('userSettings:addPractice')}
+              </Link>
+            </li>
+          </>
+        ) : (
+          <>
+            <li onClick={closeDropdown}>
+              <Link
+                to='/patient-home'
+                className='flex items-center gap-4 px-3 py-2 rounded-lg'
+                onClick={() => setMobileOpen && setMobileOpen(false)}
+              >
+                <LayoutDashboard className='w-5 h-5' />
+                {t('userSettings:myAccount')}
+              </Link>
+            </li>
+            <li onClick={closeDropdown}>
+              <Link
+                to='/patient-appointments'
+                className='flex items-center gap-4 px-3 py-2 rounded-lg'
+                onClick={() => setMobileOpen && setMobileOpen(false)}
+              >
+                <Plus className='w-5 h-5' />
+                {t('userSettings:myAppointments')}
+              </Link>
+            </li>
+            <li onClick={closeDropdown}>
+              <Link
+                to='/patient-favorites'
+                className='flex items-center gap-4 px-3 py-2 rounded-lg'
+                onClick={() => setMobileOpen && setMobileOpen(false)}
+              >
+                <Plus className='w-5 h-5' />
+                {t('userSettings:favorites')}
+              </Link>
+            </li>
+          </>
+        )}
+        <li>
+          <div className='flex items-center gap-4 rounded-lg px-3 py-2'>
+            <Image className='w-5 h-5' />
+            <UserImage />
+          </div>
+        </li>
+        <li>
+          <div className='flex items-center gap-4 rounded-lg px-3 py-2 '>
+            <Key className='w-5 h-5' />
+            <UserPassword />
+          </div>
+        </li>
+        <li>
+          <Link
+            to='/'
+            onClick={handleLogout}
+            className='flex items-center gap-4 px-3 py-2 rounded-lg'
+          >
+            <LogOut className='w-5 h-5' />
+            {t('userSettings:logout')}
+          </Link>
+        </li>
+        <li>
+          <div className='flex items-center gap-4 rounded-lg px-3 py-2 '>
+            <Trash2 className='w-5 h-5' />
+            <UserDelete />
+          </div>
+        </li>
+      </ul>
+    </div>
+  );
+};
+
+export default UserSettings;

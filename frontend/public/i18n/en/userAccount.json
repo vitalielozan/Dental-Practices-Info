@@ -1,0 +1,19 @@
+{
+  "changePassword": "Change Password",
+  "currentPassword": "Current Password",
+  "newPassword": "New Password",
+  "confirmPassword": "Confirm Password",
+  "passwordRequirements": "Password must be at least 8 characters, include uppercase, number, and special character.",
+  "passwordsDoNotMatch": "Passwords do not match.",
+  "somethingWrong": "Something went wrong",
+  "confirm": "Confirm",
+  "deleteAccount": "Delete Account",
+  "deleteWarning": "Are you sure you want to deactivate your account? All your data will be permanently removed. This action cannot be undone.",
+  "userDeletedSuccess": "User successfully deleted.",
+  "userDeletedError": "Failed to delete user.",
+  "editImage": "Edit Image",
+  "editProfileImage": "Edit Profile Image",
+  "uploading": "Uploading...",
+  "uploadImage": "Upload Image",
+  "passwordPlaceholder": "At least 8 characters, one uppercase, one number, one special character"
+}

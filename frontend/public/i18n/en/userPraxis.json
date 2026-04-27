@@ -1,0 +1,14 @@
+{
+  "myPractice": "My Practice",
+  "noPracticesFound": "No practices found",
+  "address": "Address",
+  "practiceInfo": "Practice Info",
+  "contactEmail": "Contact Email",
+  "contactPhone": "Contact Phone",
+  "managePractice": "Manage Practice",
+  "editPractice": "Edit Practice",
+  "deletePractice": "Delete Practice",
+  "deletedSuccessfully": "Practice successfully deleted",
+  "canOnlyDeleteOwn": "You can only delete your own practice",
+  "deleteFailed": "Failed to delete practice"
+}

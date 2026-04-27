@@ -1,0 +1,14 @@
+{
+  "myPractice": "Ihre Praxis",
+  "noPracticesFound": "Keine Praxen gefunden",
+  "address": "Anschrift",
+  "practiceInfo": "Praxisinfo",
+  "contactEmail": "Kontakt Email",
+  "contactPhone": "Kontakt Telefon",
+  "managePractice": "Praxis verwalten",
+  "editPractice": "Praxis Bearbeiten",
+  "deletePractice": "Praxis Löschen",
+  "deletedSuccessfully": "Praxis erfolgreich gelöscht",
+  "canOnlyDeleteOwn": "Sie dürfen nur Ihre eigene Praxis löschen",
+  "deleteFailed": "Löschen der Praxis fehlgeschlagen"
+}

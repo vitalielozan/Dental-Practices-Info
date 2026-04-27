@@ -1,0 +1,16 @@
+{
+  "title": "Terms & Conditions",
+  "intro": "By using this website, you agree to the following terms.",
+  "section1": {
+    "title": "Use of Service",
+    "text": "You agree not to misuse the platform or engage in harmful activities."
+  },
+  "section2": {
+    "title": "Liability",
+    "text": "We are not responsible for damages resulting from the use of our services."
+  },
+  "section3": {
+    "title": "Changes",
+    "text": "We may update these terms at any time. Continued use implies acceptance."
+  }
+}

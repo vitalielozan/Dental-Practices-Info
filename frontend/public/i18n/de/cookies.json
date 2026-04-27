@@ -1,0 +1,22 @@
+{
+  "title": "Cookie-Einstellungen",
+  "description": "Wir verwenden Cookies, um die Website bereitzustellen und Ihre Erfahrung zu verbessern. Sie können alle Cookies akzeptieren oder Ihre Auswahl anpassen.",
+  "privacyLinkText": "Datenschutzerklärung",
+  "manage": "Einstellungen verwalten",
+  "acceptAll": "Alle akzeptieren",
+  "rejectAll": "Nur notwendige",
+  "save": "Auswahl speichern",
+  "preferencesTitle": "Wählen Sie, welche Cookies erlaubt sind",
+  "necessary": {
+    "title": "Notwendig",
+    "desc": "Erforderlich für grundlegende Funktionen."
+  },
+  "analytics": {
+    "title": "Analyse",
+    "desc": "Hilft uns, die Nutzung zu verstehen und zu verbessern."
+  },
+  "marketing": {
+    "title": "Marketing",
+    "desc": "Wird verwendet, um relevante Inhalte und Angebote zu zeigen."
+  }
+}

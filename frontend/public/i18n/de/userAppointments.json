@@ -1,0 +1,11 @@
+{
+  "myAppointments": "Meine Termine",
+  "manageAppointments": "Verwalten Sie Ihre Zahnarztermine",
+  "noFutureAppointments": "Sie haben noch keine zukünftigen Termine",
+  "toPracticeOverview": "Zur Praxis-Übersicht",
+  "cancel": "Absagen",
+  "cancelConfirmation": "Möchten Sie diesen Termin wirklich absagen?",
+  "appointmentCancelled": "Termin abgesagt",
+  "errorCancellingAppointment": "Fehler beim Absagen des Termins",
+  "toPractice": "Zur Praxis"
+}

@@ -1,0 +1,16 @@
+{
+  "title": "Privacy Policy",
+  "intro": "This Privacy Policy explains how we collect, use, and protect your personal information.",
+  "section1": {
+    "title": "Information We Collect",
+    "text": "We may collect personal data such as your name, email address, and usage information."
+  },
+  "section2": {
+    "title": "How We Use Your Data",
+    "text": "Your data helps us improve our services, provide support, and enhance user experience."
+  },
+  "section3": {
+    "title": "Your Rights",
+    "text": "You may request access, correction, or deletion of your personal data at any time."
+  }
+}

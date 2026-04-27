@@ -1,0 +1,15 @@
+{
+  "myPractices": "Meine Praxen",
+  "addPractice": "Praxis hinzufügen",
+  "myAccount": "Mein Konto",
+  "myAppointments": "Meine Termine",
+  "favorites": "Favoriten",
+  "logout": "Abmelden",
+  "profile": "Profil",
+  "noName": "Benutzer",
+  "changeImage": "Bild ändern",
+  "changePassword": "Passwort ändern",
+  "deleteAccount": "Konto löschen",
+  "currentPlan": "Aktueller Plan: {{plan}}",
+  "changePlan": "Plan ändern"
+}

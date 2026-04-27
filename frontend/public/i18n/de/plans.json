@@ -1,0 +1,39 @@
+{
+  "title": "Abonnementpläne für Zahnärzte",
+  "subtitle": "Wählen Sie den passenden Plan für Ihre Praxis",
+  "perMonth": "pro Monat",
+  "choose": "Plan auswählen",
+
+  "free": {
+    "title": "Free",
+    "desc": "Ideal für neue Zahnärzte, die starten möchten.",
+    "features": {
+      "f1": "Basis-Profilanzeige",
+      "f2": "Begrenzte Sichtbarkeit",
+      "f3": "Bis zu 5 Patientenanfragen"
+    }
+  },
+
+  "start": {
+    "title": "Start",
+    "desc": "Perfekt für wachsende Praxen mit mehr Sichtbarkeit.",
+    "features": {
+      "f1": "Vollständige Profilanzeige",
+      "f2": "Höhere Platzierung in der Suche",
+      "f3": "Unbegrenzte Patientenanfragen",
+      "f4": "Basis-Analysen"
+    }
+  },
+
+  "basic": {
+    "title": "Basic",
+    "desc": "Optimal für etablierte Praxen mit maximaler Reichweite.",
+    "features": {
+      "f1": "Premium-Sichtbarkeit",
+      "f2": "Erweiterte Analysen",
+      "f3": "Terminverwaltung",
+      "f4": "Patientenbewertungen",
+      "f5": "Support inklusive"
+    }
+  }
+}

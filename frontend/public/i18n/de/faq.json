@@ -1,0 +1,15 @@
+{
+  "title": "Häufig gestellte Fragen",
+  "q1": {
+    "title": "Was ist diese Plattform?",
+    "text": "Es handelt sich um eine moderne Webanwendung, die den Zugriff auf Informationen erleichtert."
+  },
+  "q2": {
+    "title": "Wie kann ich den Support kontaktieren?",
+    "text": "Sie können uns über die im Footer angegebenen Kontaktinformationen erreichen."
+  },
+  "q3": {
+    "title": "Sind meine Daten sicher?",
+    "text": "Ja, wir halten uns an strenge Datenschutz- und Sicherheitsstandards."
+  }
+}

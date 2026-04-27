@@ -1,0 +1,39 @@
+{
+  "title": "Subscription Plans for Dentists",
+  "subtitle": "Choose the plan that fits your practice",
+  "perMonth": "per month",
+  "choose": "Choose Plan",
+
+  "free": {
+    "title": "Free",
+    "desc": "Perfect for new dentists who want to get started.",
+    "features": {
+      "f1": "Basic profile listing",
+      "f2": "Limited visibility",
+      "f3": "Up to 5 patient messages"
+    }
+  },
+
+  "start": {
+    "title": "Start",
+    "desc": "Ideal for growing practices that need more visibility.",
+    "features": {
+      "f1": "Full profile listing",
+      "f2": "Priority search ranking",
+      "f3": "Unlimited patient messages",
+      "f4": "Basic analytics"
+    }
+  },
+
+  "basic": {
+    "title": "Basic",
+    "desc": "Best for established practices that want maximum reach.",
+    "features": {
+      "f1": "Premium visibility",
+      "f2": "Advanced analytics",
+      "f3": "Appointment management",
+      "f4": "Patient reviews",
+      "f5": "Support included"
+    }
+  }
+}

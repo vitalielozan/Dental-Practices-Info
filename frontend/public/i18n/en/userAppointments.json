@@ -1,0 +1,11 @@
+{
+  "myAppointments": "My Appointments",
+  "manageAppointments": "Manage your dental appointments",
+  "noFutureAppointments": "You have no upcoming appointments",
+  "toPracticeOverview": "To Practice Overview",
+  "cancel": "Cancel",
+  "cancelConfirmation": "Do you really want to cancel this appointment?",
+  "appointmentCancelled": "Appointment cancelled",
+  "errorCancellingAppointment": "Error cancelling appointment",
+  "toPractice": "To Practice"
+}

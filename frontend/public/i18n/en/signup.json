@@ -1,0 +1,16 @@
+{
+  "fullName": "Full Name",
+  "yourName": "Your Name",
+  "emailAddress": "Email Address",
+  "accountType": "Account Type",
+  "dentist": "Dentist",
+  "patient": "Patient",
+  "password": "Password",
+  "confirmPassword": "Confirm Password",
+  "reenterPassword": "Re-enter password",
+  "errorEnterName": "Please enter your name.",
+  "errorValidEmail": "Please enter a valid email address.",
+  "errorPasswordRequirements": "Password must be at least 8 characters, include uppercase, number, and special character.",
+  "errorPasswordsNotMatch": "Passwords do not match.",
+  "errorSomethingWrong": "Something went wrong"
+}

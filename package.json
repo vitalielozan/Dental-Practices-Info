@@ -1,0 +1,14 @@
+{
+  "name": "dental-practice-info",
+  "version": "1.0.0",
+  "description": "A full-stack web application for browsing dental clinics, viewing details, and adding ratings and comments. The project is split into two main parts: a Node.js/Express backend and a React frontend.",
+  "license": "ISC",
+  "author": "",
+  "keywords": [],
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "build": "npm install --prefix backend && npm install --prefix frontend && npm run build --prefix frontend",
+    "start": "npm run start --prefix backend"
+  }
+}

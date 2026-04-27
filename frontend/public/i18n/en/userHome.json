@@ -1,0 +1,21 @@
+{
+  "welcome": "Welcome back",
+  "noAppointments": "No appointments found.",
+  "noFavorites": "No favorites yet.",
+  "findPractices": "Find Practices",
+  "viewPractices": "View Practices",
+  "searchPractices": "Search Dental Practices",
+  "myAppointments": "My Appointments",
+  "managePractices": "Manage Your Dental Practices",
+  "createFirst": "Create Your First Dental Practice",
+  "findBestPractice": "Find the best dental practice near you",
+  "manageDentalPractices": "Manage your dental practice information",
+  "yourFavoritePractices": "Your favorite dental practices",
+  "mustLoginFirst": "You must login first to add a practice.",
+  "onlyDentistsHaveAccess": "Only dentists have access to this section.",
+  "unauthorizedRole": "You are not authorized to access this page.",
+  "planLimitReached": "Your current plan doesn't allow adding more practices. Please upgrade.",
+  "searchDentalPractices": "Search Dental Practices",
+  "manageYourAppointments": "Manage your dental appointments",
+  "yourFavoritePracticesDesc": "Your favorite dental practices"
+}
