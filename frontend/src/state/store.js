@@ -17,9 +17,11 @@ import {
   REGISTER,
 } from 'redux-persist';
 
+const persistedStorage = storage?.default ?? storage;
+
 const persistConfig = {
   key: 'root',
-  storage,
+  storage: persistedStorage,
   whitelist: ['praxen', 'search', 'users', 'comments', 'i18n'],
 };
 
