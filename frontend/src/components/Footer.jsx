@@ -1,13 +1,11 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
-  Linkedin,
   Mail,
   Cog,
   Phone,
   MapPin,
   Building2,
-  Github,
   Send,
 } from 'lucide-react';
 
@@ -51,7 +49,7 @@ function Footer() {
                 className='flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background transition-colors hover:bg-accent hover:text-accent-foreground'
                 aria-label='Github'
               >
-                <Github className='h-5 w-5' />
+                <span aria-hidden='true' className='text-xs font-bold'>GH</span>
               </a>
               <a
                 href='https://www.linkedin.com/in/vitalie-lozan-122745350?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base_contact_details%3Bbvl4LE%2FQR8%2B4nepa6aZiIw%3D%3D'
@@ -60,7 +58,7 @@ function Footer() {
                 className='flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background transition-colors hover:bg-accent hover:text-accent-foreground'
                 aria-label='LinkedIn'
               >
-                <Linkedin className='h-5 w-5' />
+                <span aria-hidden='true' className='text-sm font-bold'>in</span>
               </a>
             </div>
           </section>

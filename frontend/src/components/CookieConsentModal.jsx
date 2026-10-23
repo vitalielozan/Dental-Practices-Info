@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -22,22 +22,13 @@ const safeParse = (value) => {
 
 function CookieConsentModal() {
   const { t } = useTranslation('cookies');
-  const initialized = useRef(false);
-  const [visible, setVisible] = useState(false);
-  const [prefs, setPrefs] = useState(DEFAULT_PREFS);
+  const [visible, setVisible] = useState(() => !localStorage.getItem(CONSENT_KEY));
+  const [prefs, setPrefs] = useState(() => ({
+    ...DEFAULT_PREFS,
+    ...safeParse(localStorage.getItem(PREFS_KEY)),
+    necessary: true,
+  }));
   const [showPrefs, setShowPrefs] = useState(false);
-
-  useEffect(() => {
-    if (initialized.current) return;
-    initialized.current = true;
-    const storedConsent = localStorage.getItem(CONSENT_KEY);
-    const storedPrefs = safeParse(localStorage.getItem(PREFS_KEY));
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setVisible(!storedConsent);
-    if (storedPrefs) {
-      setPrefs({ ...DEFAULT_PREFS, ...storedPrefs, necessary: true });
-    }
-  }, []);
 
   const persistConsent = (consentValue, nextPrefs) => {
     const normalized = { ...nextPrefs, necessary: true };
