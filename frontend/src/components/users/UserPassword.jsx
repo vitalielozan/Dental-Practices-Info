@@ -1,20 +1,20 @@
 import React, { useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 import CustomInput from '../CustomInput.jsx';
 import { validatePassword } from '@/services/helper.js';
-import { editUserThunk } from '@/state/usersSlice.js';
+import { editUserFromApi } from '@/services/apiUsers.js';
+import { toast } from 'react-toastify';
 import { Dialog, DialogBackdrop, DialogPanel } from '@headlessui/react';
 
 const UserSetings = () => {
-  const { t } = useTranslation('userAccount');
+  const { t } = useTranslation(['userAccount', 'auth']);
   const [open, setOpen] = useState(false);
   const [oldPassword, setOldPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPssword] = useState('');
   const [error, setError] = useState(null);
-  const dispatch = useDispatch();
   const currentUser = useSelector((state) => state.users.currentUser);
   const userId = currentUser?._id;
 
@@ -30,7 +30,8 @@ const UserSetings = () => {
         return;
       }
       setError(null);
-      await dispatch(editUserThunk({ userId, oldPassword, newPassword })).unwrap();
+      await editUserFromApi(userId, oldPassword, newPassword);
+      toast.success(t('auth:passwordChangedSignIn'));
       setOldPassword('');
       setNewPassword('');
       setConfirmNewPssword('');

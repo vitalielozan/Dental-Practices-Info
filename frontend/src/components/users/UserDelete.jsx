@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
@@ -11,13 +11,11 @@ import {
 } from '@headlessui/react';
 import { deleteUserFromApi } from '@/services/apiUsers.js';
 import { AlertTriangle, X } from 'lucide-react';
-import { setLogout } from '@/state/usersSlice.js';
 
 const UserDelete = () => {
   const { t } = useTranslation('userAccount');
   const currentUser = useSelector((state) => state.users.currentUser);
   const navigate = useNavigate();
-  const dispatch = useDispatch();
   const [open, setOpen] = useState(false);
 
   const handleUserDelete = async (userId) => {
@@ -29,7 +27,6 @@ const UserDelete = () => {
 
     try {
       await deleteUserFromApi(userId);
-      dispatch(setLogout());
       toast.success(t('userDeletedSuccess'));
       navigate('/');
     } catch (error) {

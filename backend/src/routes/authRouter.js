@@ -4,6 +4,8 @@ import { protect } from '../middleware/authMiddleware.js';
 import upload from '../middleware/uploadMiddleware.js';
 import { createRateLimiter } from '../middleware/rateLimit.js';
 import { validateObjectId } from '../middleware/authorization.js';
+import { noSessionCache, requireSessionOrigin } from '../middleware/sessionCookies.js';
+import { refresh, logout } from '../controllers/sessionController.js';
 
 const {
   registerUser,
@@ -23,13 +25,16 @@ const resetRateLimit = createRateLimiter({ limit: 5, windowMs: 15 * 60 * 1000 })
 const resetSubmitRateLimit = createRateLimiter({ limit: 10, windowMs: 15 * 60 * 1000 });
 const uploadRateLimit = createRateLimiter({ limit: 30, windowMs: 60 * 60 * 1000 });
 
-router.post('/register', registerUser);
-router.post('/login', loginRateLimit, loginUser);
+router.use(noSessionCache);
+router.post('/register', requireSessionOrigin, registerUser);
+router.post('/login', requireSessionOrigin, loginRateLimit, loginUser);
+router.post('/refresh', requireSessionOrigin, refresh);
+router.post('/logout', requireSessionOrigin, logout);
 router.post('/forgot-password', resetRateLimit, forgotPassword);
 router.post('/reset-password', resetSubmitRateLimit, resetPassword);
-router.put('/edit-user', protect, editUser);
+router.put('/edit-user', protect, requireSessionOrigin, editUser);
 router.get('/get-user', protect, getUserInfo);
-router.delete('/:id', protect, validateObjectId('id'), deleteUser);
+router.delete('/:id', protect, requireSessionOrigin, validateObjectId('id'), deleteUser);
 router.put('/update-image', protect, updateProfileImage);
 router.post('/upload-image', protect, uploadRateLimit, upload.single('image'), (req, res) => {
   if (!req.file) {

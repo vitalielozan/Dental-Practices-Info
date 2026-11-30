@@ -1,15 +1,12 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { useDispatch } from 'react-redux';
 import { useTranslation } from 'react-i18next';
-import { setLogin } from '@/state/usersSlice.js';
 import CustomInput from '@/components/CustomInput.jsx';
-import axiosInstance from '@/services/axiosInstance.js';
+import { startSession } from '@/services/axiosInstance.js';
 import { API_PATHS } from '@/services/apiPaths.js';
 import AuthLayout from '@/layouts/AuthLayout.jsx';
 
 function LogIn() {
-  const dispatch = useDispatch();
   const { t } = useTranslation(['auth', 'header']);
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
@@ -19,23 +16,14 @@ function LogIn() {
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
-      const response = await axiosInstance.post(API_PATHS.AUTH.LOGIN, {
+      const user = await startSession(API_PATHS.AUTH.LOGIN, {
         email,
         password,
       });
-      const { token, user } = response.data;
-      if (token) {
-        dispatch(setLogin({ user, token }));
-        setEmail('');
-        setPassword('');
-        setError(null);
-
-        if (user.role === 'dentist') {
-          navigate('/dentist-dashboard');
-        } else {
-          navigate('/patient-home');
-        }
-      }
+      setEmail('');
+      setPassword('');
+      setError(null);
+      navigate(user.role === 'dentist' ? '/dentist-dashboard' : '/patient-home');
     } catch (error) {
       setError(error.response?.data?.message || t('auth:errorSomethingWrong'));
     }

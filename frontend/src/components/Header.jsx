@@ -10,7 +10,7 @@ import LanguageSwitcher from './LanguageSwitcher.jsx';
 
 const Header = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const token = useSelector((state) => state.users.token);
+  const authenticated = useSelector((state) => state.users.status === 'authenticated');
   const mode = useSelector((state) => state.praxen.mode);
   const { t } = useTranslation('header');
   const dispatch = useDispatch();
@@ -74,7 +74,7 @@ const Header = () => {
             >
               {t('about')}
             </NavLink>
-            {!token ? (
+            {!authenticated ? (
               <NavLink
                 to='/login'
                 className='ml-4 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition-colors'
@@ -146,7 +146,7 @@ const Header = () => {
             >
               {t('about')}
             </NavLink>
-            {!token ? (
+            {!authenticated ? (
               <NavLink
                 to='/login'
                 className='mt-2 px-3 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors'

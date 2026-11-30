@@ -1,4 +1,4 @@
-import axiosInstance from './axiosInstance';
+import axiosInstance, { endAccountSession } from './axiosInstance';
 import { API_PATHS } from './apiPaths';
 
 // get user
@@ -15,12 +15,11 @@ export async function getUserFromApi() {
 // edit user
 export async function editUserFromApi(userId, oldPassword, newPassword) {
   try {
-    const response = await axiosInstance.put(API_PATHS.AUTH.EDIT_USER, {
-      userId,
-      oldPassword,
-      newPassword,
+    return await endAccountSession({
+      method: 'PUT',
+      url: API_PATHS.AUTH.EDIT_USER,
+      data: { userId, oldPassword, newPassword },
     });
-    return response.data;
   } catch (error) {
     console.error('Falied to edit user:', error.message);
     throw error;
@@ -45,10 +44,7 @@ export async function updateProfileImageApi(userId, profileImageUrl) {
 
 export async function deleteUserFromApi(userId) {
   try {
-    const response = await axiosInstance.delete(
-      API_PATHS.AUTH.DELETE_USER(userId),
-    );
-    return response.data;
+    return await endAccountSession({ method: 'DELETE', url: API_PATHS.AUTH.DELETE_USER(userId) });
   } catch (error) {
     console.error('Error deleting user', error.message);
     throw error;

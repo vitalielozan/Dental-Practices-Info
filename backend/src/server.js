@@ -11,8 +11,10 @@ import authRouter from './routes/authRouter.js';
 import appointmentRoutes from './routes/appointmentRoutes.js';
 import favoriteRoutes from './routes/favoriteRoutes.js';
 import commentRoutes from './routes/commentRoutes.js';
+import { sessionConfig } from './config/sessionConfig.js';
 
 dotenv.config({ path: './.env' });
+sessionConfig();
 
 const app = express();
 const PORT = process.env.PORT || 5000;

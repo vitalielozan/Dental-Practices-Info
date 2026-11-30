@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import defaultAvatar from '@/assets/images/avatar.png';
-import { useDispatch, useSelector } from 'react-redux';
-import { setLogout } from '@/state/usersSlice.js';
+import { useSelector } from 'react-redux';
+import { logoutSession } from '@/services/axiosInstance.js';
+import { toast } from 'react-toastify';
 import UserAvatar from './UserAvatar.jsx';
 import UserDelete from './UserDelete.jsx';
 import UserPassword from './UserPassword.jsx';
@@ -18,12 +19,20 @@ import {
 } from 'lucide-react';
 
 const UserSettings = ({ mobileOpen, setMobileOpen }) => {
-  const { t } = useTranslation('userSettings');
+  const { t } = useTranslation(['userSettings', 'auth']);
   const currentUser = useSelector((state) => state.users.currentUser);
-  const dispatch = useDispatch();
+  const [loggingOut, setLoggingOut] = useState(false);
 
-  const handleLogout = () => {
-    dispatch(setLogout());
+  const handleLogout = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      await logoutSession();
+    } catch {
+      toast.error(t('auth:logoutFailed'));
+    } finally {
+      setLoggingOut(false);
+    }
   };
 
   const closeDropdown = () => {

@@ -13,6 +13,7 @@ const UserSchema = new Schema(
     role: { type: String, enum: ['dentist', 'patient'], default: 'dentist' },
     resetPasswordToken: { type: String, default: null, select: false },
     resetPasswordExpire: { type: Date, default: null, select: false },
+    sessionVersion: { type: String, select: false },
   },
   { timestamps: true },
 );
@@ -22,6 +23,7 @@ UserSchema.set('toJSON', {
     delete value.password;
     delete value.resetPasswordToken;
     delete value.resetPasswordExpire;
+    delete value.sessionVersion;
     delete value.__v;
     return value;
   },

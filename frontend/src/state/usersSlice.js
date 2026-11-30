@@ -1,12 +1,11 @@
 import {
-  editUserFromApi,
   updateProfileImageApi,
 } from '@/services/apiUsers.js';
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 
 const initialState = {
   currentUser: null,
-  token: null,
+  status: 'restoring',
 };
 
 const safeUser = (user) => user ? {
@@ -16,14 +15,6 @@ const safeUser = (user) => user ? {
   role: user.role,
   profileImageUrl: user.profileImageUrl ?? null,
 } : null;
-
-export const editUserThunk = createAsyncThunk(
-  'users/editUser',
-  async ({ userId, oldPassword, newPassword }) => {
-    const response = await editUserFromApi(userId, oldPassword, newPassword);
-    return response;
-  },
-);
 
 export const updateProfileImageThunk = createAsyncThunk(
   'users/updateProfileImage',
@@ -43,30 +34,20 @@ const usersSlice = createSlice({
   name: 'users',
   initialState,
   reducers: {
-    setLogin: (state, action) => {
-      state.currentUser = safeUser(action.payload.user);
-      state.token = action.payload.token;
-    },
-
-    setLogout: (state) => {
-      state.currentUser = null;
-      state.token = null;
+    setSession: (state, { payload }) => {
+      state.status = payload.status;
+      state.currentUser = safeUser(payload.user);
     },
   },
   extraReducers: (builder) => {
     builder
-      .addCase(editUserThunk.fulfilled, (state, action) => {
-        state.token = action.payload.token;
-        state.currentUser = safeUser(action.payload.user);
-      })
       .addCase(updateProfileImageThunk.fulfilled, (state, action) => {
-        state.currentUser = {
-          ...state.currentUser,
-          profileImageUrl: action.payload.user.profileImageUrl,
-        };
+        if (state.currentUser?._id === action.payload.user._id) {
+          state.currentUser.profileImageUrl = action.payload.user.profileImageUrl;
+        }
       });
   },
 });
 
-export const { setLogin, setLogout } = usersSlice.actions;
+export const { setSession } = usersSlice.actions;
 export default usersSlice.reducer;

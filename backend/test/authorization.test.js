@@ -9,12 +9,15 @@ import Praxis from '../src/models/Praxis.js';
 import Appointment from '../src/models/Appointment.js';
 import Favorite from '../src/models/Favorite.js';
 import Comment from '../src/models/Comment.js';
+import Session from '../src/models/Session.js';
 import praxisRoutes from '../src/routes/praxisRoutes.js';
 import appointmentRoutes from '../src/routes/appointmentRoutes.js';
 import favoriteRoutes from '../src/routes/favoriteRoutes.js';
 import commentRoutes from '../src/routes/commentRoutes.js';
 
-process.env.JWT_SECRET = 'isolated-authorization-test-key';
+process.env.JWT_SECRET = 'synthetic-authorization-test-key-only';
+process.env.SESSION_ORIGIN = 'http://localhost:3000';
+process.env.NODE_ENV = 'test';
 mongoose.set('bufferCommands', false);
 
 const dentistId = new mongoose.Types.ObjectId();
@@ -24,6 +27,7 @@ const otherPatientId = new mongoose.Types.ObjectId();
 const praxisId = new mongoose.Types.ObjectId();
 const appointmentId = new mongoose.Types.ObjectId();
 const commentId = new mongoose.Types.ObjectId();
+const sid = new mongoose.Types.ObjectId();
 const app = express();
 app.use(express.json());
 app.use('/api/praxen', praxisRoutes);
@@ -42,11 +46,15 @@ after(async () => {
   if (server) await new Promise((resolve) => server.close(resolve));
 });
 
-function tokenFor(id) {
-  return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '1h' });
+function tokenFor(id, expiresIn = 600) {
+  return jwt.sign({ id, sid }, process.env.JWT_SECRET, {
+    expiresIn, issuer: 'dental-practices-api', audience: 'dental-practices-web',
+  });
 }
 
 function mockUser(t, role = 'patient', id = patientId) {
+  t.mock.method(Session, 'findOne', async (filter) =>
+    filter._id === String(sid) && filter.user === String(id) ? { version: '0' } : null);
   t.mock.method(User, 'findById', (requestedId) => ({
     select: async () => String(requestedId) === String(id)
       ? { _id: id, role, fullName: 'Synthetic User' } : null,
@@ -117,7 +125,7 @@ test('protected resource routes deny missing, invalid, and expired JWTs', async 
   assert.equal((await request('/api/favorites/me')).status, 401);
   assert.equal((await request('/api/comments', { method: 'POST', body: {} })).status, 401);
   assert.equal((await request('/api/appointments/me', { token: 'invalid' })).status, 401);
-  const expired = jwt.sign({ id: patientId }, process.env.JWT_SECRET, { expiresIn: -1 });
+  const expired = tokenFor(patientId, -1);
   assert.equal((await request('/api/appointments/me', { token: expired })).status, 401);
 });
 

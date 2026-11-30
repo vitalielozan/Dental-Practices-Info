@@ -1,4 +1,4 @@
-import test, { before, after } from 'node:test';
+import test, { before, beforeEach, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import crypto from 'node:crypto';
@@ -8,16 +8,20 @@ import mongoose from 'mongoose';
 import User from '../src/models/User.js';
 import Appointment from '../src/models/Appointment.js';
 import Praxis from '../src/models/Praxis.js';
+import Session from '../src/models/Session.js';
 import authRouter from '../src/routes/authRouter.js';
 import appointmentRoutes from '../src/routes/appointmentRoutes.js';
 import { consumeResetToken } from '../src/services/passwordResetService.js';
 import { createRateLimiter } from '../src/middleware/rateLimit.js';
 
-process.env.JWT_SECRET = 'isolated-test-key';
+process.env.JWT_SECRET = 'synthetic-account-security-test-key-only';
+process.env.SESSION_ORIGIN = 'http://localhost:3000';
+process.env.NODE_ENV = 'test';
 mongoose.set('bufferCommands', false);
 
 const ownId = new mongoose.Types.ObjectId();
 const otherId = new mongoose.Types.ObjectId();
+const sid = new mongoose.Types.ObjectId();
 const app = express();
 app.use(express.json());
 app.use('/api/auth', authRouter);
@@ -34,6 +38,12 @@ before(async () => {
 
 after(async () => {
   if (server) await new Promise((resolve) => server.close(resolve));
+});
+
+beforeEach((t) => {
+  t.mock.method(Session, 'findOne', async (filter) =>
+    filter._id === String(sid) && filter.user === String(ownId) ? { version: '0' } : null);
+  t.mock.method(Session, 'create', async (fields) => ({ ...fields, _id: sid }));
 });
 
 function makeUser(id = ownId) {
@@ -64,14 +74,18 @@ function queryResult(value, selections = []) {
   };
 }
 
-function tokenFor(id = ownId) {
-  return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '1h' });
+function tokenFor(id = ownId, expiresIn = 600) {
+  return jwt.sign({ id, sid }, process.env.JWT_SECRET, {
+    expiresIn, issuer: 'dental-practices-api', audience: 'dental-practices-web',
+  });
 }
 
 async function request(path, { method = 'GET', body, token } = {}) {
   const response = await fetch(`${baseUrl}${path}`, {
     method,
     headers: {
+      Origin: 'http://localhost:3000',
+      'X-Session-Request': '1',
       ...(body ? { 'Content-Type': 'application/json' } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
@@ -111,7 +125,7 @@ test('login succeeds with explicit password selection and fails with bad credent
   });
   assert.equal(good.status, 200);
   assertSafeUser(good.body.user);
-  assert.equal(selections[0], '+password');
+  assert.equal(selections[0], '+password +sessionVersion');
 
   const bad = await request('/api/auth/login', {
     method: 'POST', body: { email: user.email, password: 'wrong' },
@@ -150,18 +164,14 @@ test('get-user returns only allowlisted fields', async (t) => {
   const result = await request('/api/auth/get-user', { token: tokenFor() });
   assert.equal(result.status, 200);
   assertSafeUser(result.body);
-  assert.equal(selections[0], '_id fullName email role profileImageUrl');
+  assert.equal(selections[0], '_id fullName email role profileImageUrl +sessionVersion');
 });
 
 test('invalid and expired JWTs are rejected before user lookup', async (t) => {
   let lookups = 0;
   t.mock.method(User, 'findById', () => { lookups += 1; });
   const invalid = await request('/api/auth/get-user', { token: 'invalid.jwt.token' });
-  const expiredToken = jwt.sign(
-    { id: String(ownId) },
-    process.env.JWT_SECRET,
-    { expiresIn: -1 },
-  );
+  const expiredToken = tokenFor(ownId, -1);
   const expired = await request('/api/auth/get-user', { token: expiredToken });
   assert.equal(invalid.status, 401);
   assert.equal(expired.status, 401);
@@ -189,6 +199,14 @@ test('password and image updates reject another user ID and preserve owner respo
   });
   assert.equal(wrongImage.status, 403);
 
+  const changedImage = await request('/api/auth/update-image', {
+    method: 'PUT', token: authorization,
+    body: { userId: String(ownId), profileImageUrl: '/uploads/image.jpg' },
+  });
+  assert.equal(changedImage.status, 200);
+  assertSafeUser(changedImage.body.user);
+  assert.equal(changedImage.body.user.profileImageUrl, '/uploads/image.jpg');
+
   const changedPassword = await request('/api/auth/edit-user', {
     method: 'PUT', token: authorization,
     body: { userId: String(ownId), oldPassword: 'ValidPassword1!', newPassword: 'NewPassword1!' },
@@ -197,15 +215,8 @@ test('password and image updates reject another user ID and preserve owner respo
   assertSafeUser(changedPassword.body.user);
   assert.equal(user.resetPasswordToken, null);
   assert.equal(user.resetPasswordExpire, null);
-  assert.ok(selections.includes('+password +resetPasswordToken +resetPasswordExpire'));
-
-  const changedImage = await request('/api/auth/update-image', {
-    method: 'PUT', token: authorization,
-    body: { userId: String(ownId), profileImageUrl: '/uploads/image.jpg' },
-  });
-  assert.equal(changedImage.status, 200);
-  assertSafeUser(changedImage.body.user);
-  assert.equal(changedImage.body.user.profileImageUrl, '/uploads/image.jpg');
+  assert.ok(selections.includes('+password +resetPasswordToken +resetPasswordExpire +sessionVersion'));
+  assert.equal((await request('/api/auth/get-user', { token: authorization })).status, 401);
 });
 
 test('account deletion requires the authenticated owner', async (t) => {

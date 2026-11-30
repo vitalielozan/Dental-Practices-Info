@@ -1,12 +1,12 @@
 import { configureStore } from '@reduxjs/toolkit';
 import praxenReducer from './praxenSlice.js';
 import searchReducer from './searchSlice.js';
-import usersReducer from './usersSlice.js';
+import usersReducer, { setSession } from './usersSlice.js';
 import commentsReducer from './commentsSlice.js';
 import i18nReducer from './i18nSlice.js';
 import { combineReducers } from 'redux';
 import storage from 'redux-persist/lib/storage';
-import { setTokenProvider } from '@/services/axiosInstance.js';
+import { setSessionListener } from '@/services/axiosInstance.js';
 import {
   persistStore,
   persistReducer,
@@ -34,13 +34,20 @@ const persistConfig = {
   whitelist: ['i18n'],
 };
 
-const rootReducer = combineReducers({
+const appReducer = combineReducers({
   praxen: praxenReducer,
   users: usersReducer,
   search: searchReducer,
   comments: commentsReducer,
   i18n: i18nReducer,
 });
+
+function rootReducer(state, action) {
+  if (state && setSession.match(action) && state.users.currentUser?._id !== action.payload.user?._id) {
+    state = { ...state, praxen: { ...praxenReducer(undefined, action), mode: state.praxen.mode } };
+  }
+  return appReducer(state, action);
+}
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);
 
@@ -54,6 +61,6 @@ export const store = configureStore({
     }),
 });
 
-setTokenProvider(() => store.getState().users.token);
+setSessionListener((status, user) => store.dispatch(setSession({ status, user: user ?? null })));
 
 export const persistor = persistStore(store);

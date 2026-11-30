@@ -1,12 +1,17 @@
-import jwt from 'jsonwebtoken';
+import { randomBytes } from 'node:crypto';
 import User from '../models/User.js';
 import { serializeOwnUser } from '../services/userSerializer.js';
 import { RESET_UNAVAILABLE_MESSAGE, isResetDeliveryAvailable, consumeResetToken } from '../services/passwordResetService.js';
 import { hasOnlyFields, isObjectId, sameId } from '../middleware/authorization.js';
+import { cookieMatchesSession, createSession, revokePresentedSessions } from '../services/sessionService.js';
+import { clearRefreshCookie, readRefreshCookie, writeRefreshCookie } from '../middleware/sessionCookies.js';
 
-const generateToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '1h' });
-};
+async function establishSession(req, res, user, status) {
+  await revokePresentedSessions(readRefreshCookie(req));
+  const session = await createSession(user);
+  writeRefreshCookie(res, session);
+  return res.status(status).json({ id: user._id, user: serializeOwnUser(user), token: session.token });
+}
 
 // register
 export async function registerUser(req, res) {
@@ -41,11 +46,7 @@ export async function registerUser(req, res) {
       profileImageUrl,
       role,
     });
-    res.status(201).json({
-      id: user._id,
-      user: serializeOwnUser(user),
-      token: generateToken(user._id),
-    });
+    await establishSession(req, res, user, 201);
   } catch (error) {
     res
       .status(500)
@@ -64,15 +65,11 @@ export async function loginUser(req, res) {
     return res.status(400).json({ message: 'All fields are required' });
   }
   try {
-    const user = await User.findOne({ email }).select('+password');
+    const user = await User.findOne({ email }).select('+password +sessionVersion');
     if (!user || !(await user.comparePassword(password))) {
       return res.status(401).json({ message: 'Invalid credentials' });
     }
-    res.status(200).json({
-      id: user._id,
-      user: serializeOwnUser(user),
-      token: generateToken(user._id),
-    });
+    await establishSession(req, res, user, 200);
   } catch (error) {
     res.status(500).json({ message: 'Error login user' });
   }
@@ -97,7 +94,7 @@ export async function editUser(req, res) {
     return res.status(400).json({ message: 'Password must be at least 8 characters long' });
   }
   try {
-    const user = await User.findById(req.user._id).select('+password +resetPasswordToken +resetPasswordExpire');
+    const user = await User.findById(req.user._id).select('+password +resetPasswordToken +resetPasswordExpire +sessionVersion');
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
     }
@@ -105,17 +102,23 @@ export async function editUser(req, res) {
     if (!isMatch) {
       return res.status(400).json({ message: 'Invalid curent password' });
     }
+    const clearCookie = await cookieMatchesSession(readRefreshCookie(req), req.authSessionId);
+    // Include the observed version in the password write so concurrent changes cannot overwrite it.
+    user.$where = { sessionVersion: user.sessionVersion ?? null };
+    user.sessionVersion = randomBytes(16).toString('hex');
     user.password = newPassword;
     user.resetPasswordToken = null;
     user.resetPasswordExpire = null;
-    await user.save();
-    const token = generateToken(user._id);
+    await user.save({ w: 'majority' });
+    if (clearCookie) clearRefreshCookie(res);
     res.status(200).json({
       message: 'Password updated successfully',
-      token,
       user: serializeOwnUser(user),
     });
   } catch (error) {
+    if (error.name === 'DocumentNotFoundError' || error.name === 'VersionError') {
+      return res.status(409).json({ message: 'Account changed during password update' });
+    }
     res
       .status(500)
       .json({ message: 'Error edit password' });
@@ -181,7 +184,9 @@ export async function deleteUser(req, res) {
     if (!user) {
       return res.status(404).json({ message: 'User not found.' });
     }
-    await user.deleteOne();
+    const clearCookie = await cookieMatchesSession(readRefreshCookie(req), req.authSessionId);
+    await user.deleteOne({ writeConcern: { w: 'majority' } });
+    if (clearCookie) clearRefreshCookie(res);
     res.status(200).json({ message: 'User deleted successfully.' });
   } catch (error) {
     res

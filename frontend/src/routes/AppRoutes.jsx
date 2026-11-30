@@ -29,30 +29,14 @@ import LogIn from '@/pages/LogIn.jsx';
 import SignUp from '@/pages/SignUp.jsx';
 import NotFound from '@/pages/NotFound.jsx';
 
-const ProtectedDentistRoute = ({ currentUser, token, children }) => {
-  if (!token || !currentUser) {
-    return <Navigate to='/login' replace />;
-  }
-  if (currentUser.role !== 'dentist') {
-    return <Navigate to='/' replace />;
-  }
-  return children;
-};
-
-const ProtectedPatientRoute = ({ currentUser, token, children }) => {
-  if (!token || !currentUser) {
-    return <Navigate to='/login' replace />;
-  }
-  if (currentUser.role !== 'patient') {
-    return <Navigate to='/' replace />;
-  }
+const RequireRole = ({ role, children }) => {
+  const user = useSelector((state) => state.users.currentUser);
+  if (!user) return <Navigate to='/login' replace />;
+  if (user.role !== role) return <Navigate to='/' replace />;
   return children;
 };
 
 function AppRoutes() {
-  const currentUser = useSelector((state) => state.users.currentUser);
-  const token = useSelector((state) => state.users.token);
-
   return (
     <>
       <BrowserRouter>
@@ -71,48 +55,18 @@ function AppRoutes() {
             <Route path='/accessibility' element={<Accessibility />} />
           </Route>
 
-          {currentUser?.role === 'dentist' && (
-            <Route element={<ArztLayout />}>
-              <Route path='/dentist-dashboard' element={<UserHome />} />
-              <Route
-                path='/dentist-praxen/:id'
-                element={<UserPraxisListing />}
-              />
-              <Route
-                path='/add-praxis'
-                element={
-                  <ProtectedDentistRoute
-                    currentUser={currentUser}
-                    token={token}
-                  >
-                    <AddPraxis />
-                  </ProtectedDentistRoute>
-                }
-              />
-              <Route
-                path='/edit-praxis/:id'
-                element={
-                  <ProtectedDentistRoute
-                    currentUser={currentUser}
-                    token={token}
-                  >
-                    <EditPraxis />
-                  </ProtectedDentistRoute>
-                }
-              />
-            </Route>
-          )}
+          <Route element={<RequireRole role='dentist'><ArztLayout /></RequireRole>}>
+            <Route path='/dentist-dashboard' element={<UserHome />} />
+            <Route path='/dentist-praxen/:id' element={<UserPraxisListing />} />
+            <Route path='/add-praxis' element={<AddPraxis />} />
+            <Route path='/edit-praxis/:id' element={<EditPraxis />} />
+          </Route>
 
-          {currentUser?.role === 'patient' && (
-            <Route element={<PatientLayout />}>
-              <Route path='/patient-home' element={<UserHome />} />
-              <Route
-                path='/patient-appointments'
-                element={<UserAppointments />}
-              />
-              <Route path='/patient-favorites' element={<UserFavorites />} />
-            </Route>
-          )}
+          <Route element={<RequireRole role='patient'><PatientLayout /></RequireRole>}>
+            <Route path='/patient-home' element={<UserHome />} />
+            <Route path='/patient-appointments' element={<UserAppointments />} />
+            <Route path='/patient-favorites' element={<UserFavorites />} />
+          </Route>
 
           <Route path='/login' element={<LogIn />} />
           <Route path='/signup' element={<SignUp />} />

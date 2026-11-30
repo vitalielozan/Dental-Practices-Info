@@ -3,11 +3,11 @@ import CustomInput from '@/components/CustomInput.jsx';
 import CustomSelect from '@/components/CustomSelect.jsx';
 import { Link, useNavigate } from 'react-router-dom';
 import { validateEmail, validatePassword } from '@/services/helper.js';
-import axiosInstance from '@/services/axiosInstance.js';
+import { startSession } from '@/services/axiosInstance.js';
 import { API_PATHS } from '@/services/apiPaths.js';
 import AuthLayout from '@/layouts/AuthLayout.jsx';
 import { useTranslation } from 'react-i18next';
-import { setLogin, setLogout, updateProfileImageThunk } from '@/state/usersSlice.js';
+import { updateProfileImageThunk } from '@/state/usersSlice.js';
 import ProfilePhotoSelector from '@/components/users/ProfilePhotoSelector.jsx';
 import uploadImage from '@/services/uploadImage.js';
 import { useDispatch } from 'react-redux';
@@ -45,37 +45,31 @@ function SignUp() {
     }
     setError(null);
     try {
-      const response = await axiosInstance.post(API_PATHS.AUTH.REGISTER, {
+      const user = await startSession(API_PATHS.AUTH.REGISTER, {
         fullName,
         email,
         password,
         role,
       });
-      const { token, user } = response.data;
-      if (token) {
-        dispatch(setLogin({ user, token }));
-        if (profilePic) {
-          try {
-            const image = await uploadImage(profilePic);
-            if (image.imageUrl) {
-              await dispatch(updateProfileImageThunk({
-                userId: user._id,
-                profileImageUrl: image.imageUrl,
-              })).unwrap();
-            }
-          } catch {
-            toast.warning(t('signup:imageUploadFailed'));
+      if (profilePic) {
+        try {
+          const image = await uploadImage(profilePic);
+          if (image.imageUrl) {
+            await dispatch(updateProfileImageThunk({
+              userId: user._id,
+              profileImageUrl: image.imageUrl,
+            })).unwrap();
           }
+        } catch {
+          toast.warning(t('signup:imageUploadFailed'));
         }
-        dispatch(setLogout());
-        setFullName('');
-        setEmail('');
-        setPassword('');
-        setConfirmPassword('');
-        setProfilePic(null);
-        setError(null);
-        navigate('/login');
       }
+      setFullName('');
+      setEmail('');
+      setPassword('');
+      setConfirmPassword('');
+      setProfilePic(null);
+      navigate(user.role === 'dentist' ? '/dentist-dashboard' : '/patient-home');
     } catch (error) {
       setError(
         error.response?.data?.message || t('signup:errorSomethingWrong'),
