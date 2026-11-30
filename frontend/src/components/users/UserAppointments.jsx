@@ -5,6 +5,7 @@ import {
   deleteAppointment,
 } from '@/services/apiAppointments.js';
 import { Link } from 'react-router-dom';
+import { apiErrorMessage } from '@/services/apiErrorMessage.js';
 
 const UserAppointments = () => {
   const { t } = useTranslation('userAppointments');
@@ -21,12 +22,13 @@ const UserAppointments = () => {
         setAppointments(data);
       } catch (err) {
         console.error(err);
+        setError(apiErrorMessage(err, t, t('errorCancellingAppointment')));
       } finally {
         setLoading(false);
       }
     };
     fetchAppointments();
-  }, []);
+  }, [t]);
 
   const futureAppointments = appointments.filter(
     (appointment) => new Date(appointment.date) > new Date(),
@@ -42,7 +44,7 @@ const UserAppointments = () => {
       setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
       console.error(err);
-      setError(t('errorCancellingAppointment'));
+      setError(apiErrorMessage(err, t, t('errorCancellingAppointment')));
     }
   };
 

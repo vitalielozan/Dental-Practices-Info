@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { editPraxisThunk, getPraxenThunk } from '@/state/praxenSlice.js';
 import { Plus } from 'lucide-react';
+import { apiErrorMessage } from '@/services/apiErrorMessage.js';
 
 function EditPraxis() {
   const navigate = useNavigate();
@@ -30,7 +31,7 @@ function EditPraxis() {
     workingHours: getInitialWorkingHours(),
     praxis: {
       description: '',
-      address: '',
+      address: [],
       contactEmail: '',
       contactPhone: '',
     },
@@ -154,12 +155,26 @@ function EditPraxis() {
   const submitForm = async (e) => {
     e.preventDefault();
     try {
-      await dispatch(editPraxisThunk({ _id: id, ...formData })).unwrap();
+      const { title, type, location, services, workingHours, praxis } = formData;
+      await dispatch(editPraxisThunk({
+        _id: id,
+        title,
+        type,
+        location,
+        services,
+        workingHours: workingHours.map(({ day, open, close }) => ({ day, open, close })),
+        praxis: {
+          description: praxis.description,
+          address: praxis.address.map(({ street, hausNr, zip, city }) => ({ street, hausNr, zip, city })),
+          contactEmail: praxis.contactEmail,
+          contactPhone: praxis.contactPhone,
+        },
+      })).unwrap();
       toast.success(t('praxisForm:successUpdate'));
       navigate('/praxen');
     } catch (error) {
       console.log('Error updating praxis', error);
-      toast.error(t('praxisForm:errorUpdate'));
+      toast.error(apiErrorMessage(error, t, t('praxisForm:errorUpdate')));
     }
   };
 

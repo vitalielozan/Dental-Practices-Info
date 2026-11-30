@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getMyFavorites, toggleFavoriteApi } from '@/services/apiFavorites.js';
 import { Link } from 'react-router-dom';
+import { apiErrorMessage } from '@/services/apiErrorMessage.js';
 
 const UserFavorites = () => {
   const { t } = useTranslation('userFavorites');
@@ -15,15 +16,16 @@ const UserFavorites = () => {
       setLoading(true);
       try {
         const data = await getMyFavorites();
-        setFavorites(data);
+        setFavorites(data.filter((favorite) => favorite.praxis?._id));
       } catch (err) {
         console.error(err);
+        setError(apiErrorMessage(err, t, t('errorRemovingFavorite')));
       } finally {
         setLoading(false);
       }
     };
     fetchFavorites();
-  }, []);
+  }, [t]);
 
   const handleToggle = async (praxisId) => {
     if (!window.confirm(t('removeConfirmation'))) return;
@@ -35,7 +37,7 @@ const UserFavorites = () => {
       setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
       console.error(err);
-      setError(t('errorRemovingFavorite'));
+      setError(apiErrorMessage(err, t, t('errorRemovingFavorite')));
     }
   };
 

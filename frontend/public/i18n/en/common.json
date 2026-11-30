@@ -14,5 +14,11 @@
   "reset": "Reset",
   "loading": "Loading...",
   "error": "Error",
-  "success": "Success"
+  "success": "Success",
+  "apiErrors": {
+    "badRequest": "Please check the information you entered.",
+    "unauthorized": "Please sign in to continue.",
+    "forbidden": "You do not have permission for this action.",
+    "notFound": "This item is no longer available."
+  }
 }

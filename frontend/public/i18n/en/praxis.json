@@ -28,6 +28,7 @@
   "appointmentRequested": "Appointment requested successfully!",
   "errorCreatingAppointment": "Error creating appointment",
   "failedToUpdateFavorite": "Failed to update favorite",
+  "failedLoadPractice": "Failed to load practice",
   "praxisInfo": "Practice Info",
   "contactEmail": "Contact Email:",
   "contactPhone": "Contact Phone:",

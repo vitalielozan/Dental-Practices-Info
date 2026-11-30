@@ -1,5 +1,6 @@
 import express from 'express';
 import { protect } from '../middleware/authMiddleware.js';
+import { requireRole } from '../middleware/authorization.js';
 import {
   toggleFavorite,
   getFavoritesByUser,
@@ -7,7 +8,7 @@ import {
 
 const router = express.Router();
 
-router.post('/', protect, toggleFavorite);
-router.get('/me', protect, getFavoritesByUser);
+router.post('/', protect, requireRole('patient'), toggleFavorite);
+router.get('/me', protect, requireRole('patient'), getFavoritesByUser);
 
 export default router;

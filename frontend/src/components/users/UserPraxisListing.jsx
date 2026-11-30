@@ -12,6 +12,7 @@ import {
 import { toast } from 'react-toastify';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
+import { apiErrorMessage } from '@/services/apiErrorMessage.js';
 
 const UserPraxisListing = () => {
   const navigate = useNavigate();
@@ -27,7 +28,7 @@ const UserPraxisListing = () => {
     todayDate.toLocaleString('en-US', { weekday: 'long' }).toLowerCase().trim(),
   ];
   const praxis = praxen[0];
-  const todayHours = praxis.workingHours?.find((wh) =>
+  const todayHours = praxis?.workingHours?.find((wh) =>
     todayLabels.includes(wh.day?.toLowerCase().trim()),
   );
 
@@ -35,14 +36,15 @@ const UserPraxisListing = () => {
     const fetchUserPraxen = async () => {
       try {
         if (currentUser?.role === 'dentist') {
-          await dispatch(getAllUserPraxen(currentUser._id));
+          await dispatch(getAllUserPraxen(currentUser._id)).unwrap();
         }
       } catch (error) {
         console.error('Error fetching praxen', error);
+        toast.error(apiErrorMessage(error, t, t('userPraxis:noPracticesFound')));
       }
     };
     fetchUserPraxen();
-  }, [dispatch, currentUser]);
+  }, [dispatch, currentUser, t]);
 
   const onDeleteClick = async (praxisId) => {
     try {
@@ -50,12 +52,8 @@ const UserPraxisListing = () => {
       toast.success(t('userPraxis:deletedSuccessfully'));
       navigate('/dentist-dashboard');
     } catch (error) {
-      if (error.response?.status === 403) {
-        toast.error(t('userPraxis:canOnlyDeleteOwn'));
-      } else {
-        console.error('Error deleting praxis', error);
-        toast.error(t('userPraxis:deleteFailed'));
-      }
+      console.error('Error deleting praxis', error);
+      toast.error(apiErrorMessage(error, t, t('userPraxis:deleteFailed')));
     }
   };
 

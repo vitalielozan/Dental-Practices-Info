@@ -1,177 +1,126 @@
-import mongoose from 'mongoose';
 import Praxis from '../models/Praxis.js';
+import { hasOnlyFields, sameId } from '../middleware/authorization.js';
+import { serializePractice } from '../services/resourceSerializers.js';
 
-// get all praxen
+const topFields = ['title', 'type', 'location', 'services', 'workingHours', 'praxis'];
+const detailFields = ['description', 'address', 'contactEmail', 'contactPhone'];
+const addressFields = ['street', 'hausNr', 'zip', 'city'];
+const hourFields = ['day', 'open', 'close'];
+const text = (value) => typeof value === 'string' && value.trim().length > 0;
+const optionalText = (value) => typeof value === 'string';
+const ownPractice = (req) => ({ _id: req.params.id, 'praxis.user': req.user._id });
+
+function validateInput(body, creating) {
+  if (!hasOnlyFields(body, topFields) || (!creating && Object.keys(body).length === 0)) return false;
+  for (const field of ['title', 'type', 'location']) {
+    if (field in body && !text(body[field])) return false;
+  }
+  if (creating && (!text(body.title) || !text(body.location))) return false;
+  if ('services' in body && (!Array.isArray(body.services) || !body.services.every(optionalText))) return false;
+  if ('workingHours' in body && (!Array.isArray(body.workingHours) ||
+    (creating && body.workingHours.length === 0) ||
+    !body.workingHours.every((entry) => hasOnlyFields(entry, hourFields) &&
+      text(entry.day) && optionalText(entry.open) && optionalText(entry.close)))) return false;
+  if ('praxis' in body) {
+    const detail = body.praxis;
+    if (!hasOnlyFields(detail, detailFields) || Object.keys(detail).length === 0) return false;
+    if ('description' in detail && !optionalText(detail.description)) return false;
+    for (const field of ['contactEmail', 'contactPhone']) {
+      if (field in detail && !optionalText(detail[field])) return false;
+    }
+    if ('address' in detail && (!Array.isArray(detail.address) ||
+      detail.address.length === 0 || !detail.address.every((entry) =>
+        hasOnlyFields(entry, addressFields) && addressFields.every((field) => text(entry[field]))))) return false;
+    if (creating && (!Array.isArray(detail.address) || !text(detail.contactEmail) ||
+      !text(detail.contactPhone))) return false;
+  } else if (creating) return false;
+  return true;
+}
+
 export async function getPraxen(req, res) {
-  const limit = Number(req.query._limit);
-
   try {
+    const rawLimit = req.query._limit;
+    if (rawLimit !== undefined && (!/^[1-9]\d*$/.test(String(rawLimit)) || Number(rawLimit) > 100)) {
+      return res.status(400).json({ message: 'Invalid limit' });
+    }
     const query = Praxis.find({}).sort({ createdAt: -1 });
-
-    if (!isNaN(limit) && limit > 0) {
-      query.limit(limit);
-    }
-
-    const praxen = await query;
-    res.status(200).json(praxen);
-  } catch (error) {
-    res.status(500).json({
-      message: 'Error fetching praxen',
-      error: error.message,
-    });
+    if (rawLimit !== undefined) query.limit(Number(rawLimit));
+    res.status(200).json((await query).map(serializePractice));
+  } catch {
+    res.status(500).json({ message: 'Error fetching praxen' });
   }
 }
 
-// get all user praxen
 export async function getAllUserPraxen(req, res) {
-  const { id } = req.params;
+  if (!sameId(req.params.id, req.user._id)) {
+    return res.status(404).json({ message: 'Praxen not found' });
+  }
   try {
-    const praxen = await Praxis.find({ 'praxis.user': id });
-    if (!praxen || !praxen.length === 0) {
-      return res.status(404).json({ message: 'No praxis found for this user' });
-    }
-    res.status(200).json(praxen);
-  } catch (error) {
-    res
-      .status(500)
-      .json({ message: 'Error fetching praxen', error: error.message });
+    const praxen = await Praxis.find({ 'praxis.user': req.user._id });
+    res.status(200).json(praxen.map(serializePractice));
+  } catch {
+    res.status(500).json({ message: 'Error fetching praxen' });
   }
 }
 
-// get praxis by id
 export async function getPraxis(req, res) {
-  const { id } = req.params;
   try {
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(404).json({ error: 'Praxis not found' });
-    }
-    const praxis = await Praxis.findById({ _id: id });
-    if (!praxis) {
-      return res.status(400).json({ message: 'Praxis not found' });
-    }
-    res.status(201).json(praxis);
-  } catch (error) {
-    res
-      .status(500)
-      .json({ message: 'Error fetching praxis', error: error.message });
+    const praxis = await Praxis.findById(req.params.id);
+    if (!praxis) return res.status(404).json({ message: 'Praxis not found' });
+    res.status(200).json(serializePractice(praxis));
+  } catch {
+    res.status(500).json({ message: 'Error fetching praxis' });
   }
 }
 
-// add praxis
 export async function addPraxis(req, res) {
+  if (!validateInput(req.body, true)) return res.status(400).json({ message: 'Invalid praxis fields' });
   try {
     const { title, type, location, services, workingHours, praxis } = req.body;
-
-    if (!title || !location) {
-      return res.status(400).json({
-        message: 'Missing required fields: title, location',
-      });
-    }
-
-    if (
-      !praxis ||
-      !Array.isArray(praxis.address) ||
-      praxis.address.length === 0 ||
-      !praxis.contactEmail ||
-      !praxis.contactPhone
-    ) {
-      return res.status(400).json({
-        message:
-          'Missing required company fields: address description, contactEmail, or contactPhone.',
-      });
-    }
-
-    for (const addr of praxis.address) {
-      if (!addr.street || !addr.hausNr || !addr.zip || !addr.city) {
-        return res.status(400).json({
-          message: 'Each address must include street, hausNr, zip, and city.',
-        });
-      }
-    }
-
-    if (!Array.isArray(workingHours) || workingHours.length === 0) {
-      return res.status(400).json({
-        message: 'Working hours must be provided as an array of days.',
-      });
-    }
-
-    for (const wh of workingHours) {
-      if (!wh.day || !wh.open || !wh.close) {
-        return res.status(400).json({
-          message: 'Each workingHours entry must include day, open, and close.',
-        });
-      }
-    }
-
-    const newPraxis = new Praxis({
-      title,
-      type: type || 'Klinik',
-      location,
-      services: services || [],
-      workingHours,
+    const saved = await Praxis.create({
+      title, type: type || 'Klinik', location, services: services || [], workingHours,
       praxis: {
-        description: praxis.description,
-        address: praxis.address,
+        description: praxis.description || '',
+        address: praxis.address.map(({ street, hausNr, zip, city }) => ({ street, hausNr, zip, city })),
         contactEmail: praxis.contactEmail,
         contactPhone: praxis.contactPhone,
         user: req.user._id,
       },
     });
-    const savedPraxis = await newPraxis.save();
-    res.status(201).json(savedPraxis);
-  } catch (error) {
-    console.error('Error creating praxis:', error);
-    res.status(500).json({ message: 'Internal server error.' });
+    res.status(201).json(serializePractice(saved));
+  } catch {
+    res.status(500).json({ message: 'Error creating praxis' });
   }
 }
 
-// edit praxis
 export async function editPraxis(req, res) {
+  if (!validateInput(req.body, false)) return res.status(400).json({ message: 'Invalid praxis fields' });
   try {
-    const { id } = req.params;
-
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(404).json({ error: 'Praxis not found.' });
+    const fields = {};
+    for (const field of topFields) {
+      if (field !== 'praxis' && Object.hasOwn(req.body, field)) fields[field] = req.body[field];
     }
-    const praxis = await Praxis.findById(id);
-    if (!praxis) {
-      return res.status(404).json({ message: 'Praxis not found.' });
+    if (req.body.praxis) {
+      for (const field of detailFields) {
+        if (Object.hasOwn(req.body.praxis, field)) fields[`praxis.${field}`] = req.body.praxis[field];
+      }
     }
-    if (!praxis.praxis.user.equals(req.user._id)) {
-      return res
-        .status(403)
-        .json({ message: 'You may only edit your own practice.' });
-    }
-    Object.assign(praxis, req.body);
-    const updatedPraxis = await praxis.save();
-
-    res.status(200).json(updatedPraxis);
-  } catch (error) {
-    console.error('Error editing praxis::', error.message);
-    res.status(500).json({ message: 'Internal server error.' });
+    const praxis = await Praxis.findOneAndUpdate(
+      ownPractice(req), { $set: fields }, { new: true, runValidators: true },
+    );
+    if (!praxis) return res.status(404).json({ message: 'Praxis not found' });
+    res.status(200).json(serializePractice(praxis));
+  } catch {
+    res.status(500).json({ message: 'Error editing praxis' });
   }
 }
 
-// remove praxis
 export async function deletePraxis(req, res) {
   try {
-    const { id } = req.params;
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(404).json({ error: 'Praxis not found.' });
-    }
-    const praxis = await Praxis.findById(id);
-    if (!praxis) {
-      return res.status(404).json({ message: 'Praxis not found.' });
-    }
-    if (praxis.praxis.user.toString() !== req.user._id.toString()) {
-      return res
-        .status(403)
-        .json({ message: 'You may only delete your own practice.' });
-    }
-    await praxis.deleteOne();
+    const { deletedCount } = await Praxis.deleteOne(ownPractice(req));
+    if (!deletedCount) return res.status(404).json({ message: 'Praxis not found' });
     res.status(200).json({ message: 'Praxis successfully deleted.' });
-  } catch (error) {
-    console.error('Error by deleting praxis', error.message);
-    res.status(500).json({ message: 'Internal server error.' });
+  } catch {
+    res.status(500).json({ message: 'Error deleting praxis' });
   }
 }

@@ -7,12 +7,14 @@ import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import User from '../src/models/User.js';
 import Appointment from '../src/models/Appointment.js';
+import Praxis from '../src/models/Praxis.js';
 import authRouter from '../src/routes/authRouter.js';
 import appointmentRoutes from '../src/routes/appointmentRoutes.js';
 import { consumeResetToken } from '../src/services/passwordResetService.js';
 import { createRateLimiter } from '../src/middleware/rateLimit.js';
 
 process.env.JWT_SECRET = 'isolated-test-key';
+mongoose.set('bufferCommands', false);
 
 const ownId = new mongoose.Types.ObjectId();
 const otherId = new mongoose.Types.ObjectId();
@@ -128,6 +130,19 @@ test('login rejects an unknown account without a user payload', async (t) => {
   assert.equal('user' in result.body, false);
 });
 
+test('authentication routes reject selector objects and unexpected account fields', async (t) => {
+  t.mock.method(User, 'findOne', () => { throw new Error('query must not run'); });
+  const login = await request('/api/auth/login', {
+    method: 'POST', body: { email: { $ne: null }, password: 'ValidPassword1!' },
+  });
+  assert.equal(login.status, 400);
+  const register = await request('/api/auth/register', {
+    method: 'POST',
+    body: { fullName: 'Synthetic User', email: 'person@example.test', password: 'ValidPassword1!', role: 'admin' },
+  });
+  assert.equal(register.status, 400);
+});
+
 test('get-user returns only allowlisted fields', async (t) => {
   const user = makeUser();
   const selections = [];
@@ -207,11 +222,31 @@ test('account deletion requires the authenticated owner', async (t) => {
   assert.equal(deleted, 1);
 });
 
+test('account updates reject malformed optional IDs before reaching persistence', async (t) => {
+  const lookup = t.mock.method(User, 'findById', () => queryResult(makeUser()));
+  const authorization = tokenFor();
+  const wrongPasswordId = await request('/api/auth/edit-user', {
+    method: 'PUT', token: authorization,
+    body: { userId: [String(ownId)], oldPassword: 'ValidPassword1!', newPassword: 'NewPassword1!' },
+  });
+  assert.equal(wrongPasswordId.status, 400);
+  const wrongImageId = await request('/api/auth/update-image', {
+    method: 'PUT', token: authorization,
+    body: { userId: '', profileImageUrl: '/uploads/image.jpg' },
+  });
+  assert.equal(wrongImageId.status, 400);
+  assert.equal(lookup.mock.callCount(), 2);
+});
+
 test('dentist appointment responses allowlist populated patient fields', async (t) => {
   const user = makeUser();
   user.role = 'dentist';
   const populated = [];
   t.mock.method(User, 'findById', () => queryResult(user));
+  t.mock.method(Praxis, 'find', (filter) => {
+    assert.deepEqual(filter, { 'praxis.user': ownId });
+    return Promise.resolve([{ _id: new mongoose.Types.ObjectId() }]);
+  });
   t.mock.method(Appointment, 'find', () => ({
     populate(path, fields) {
       populated.push([path, fields]);

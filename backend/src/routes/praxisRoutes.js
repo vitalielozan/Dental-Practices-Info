@@ -1,5 +1,6 @@
 import express from 'express';
 import { protect } from '../middleware/authMiddleware.js';
+import { requireRole, validateObjectId } from '../middleware/authorization.js';
 import * as praxisControllers from '../controllers/praxisControllers.js';
 
 const router = express.Router();
@@ -13,10 +14,10 @@ const {
 } = praxisControllers;
 
 router.get('/', getPraxen);
-router.get('/:id', getPraxis);
-router.get('/user/:id', protect, getAllUserPraxen);
-router.post('/', protect, addPraxis);
-router.patch('/:id', protect, editPraxis);
-router.delete('/:id', protect, deletePraxis);
+router.get('/user/:id', protect, requireRole('dentist'), validateObjectId('id'), getAllUserPraxen);
+router.get('/:id', validateObjectId('id'), getPraxis);
+router.post('/', protect, requireRole('dentist'), addPraxis);
+router.patch('/:id', protect, requireRole('dentist'), validateObjectId('id'), editPraxis);
+router.delete('/:id', protect, requireRole('dentist'), validateObjectId('id'), deletePraxis);
 
 export default router;

@@ -11,9 +11,12 @@ import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 // ADD
 export const addPraxisThunk = createAsyncThunk(
   'praxen/postPraxis',
-  async (payload) => {
-    const data = await postDataToApi(payload);
-    return data;
+  async (payload, { rejectWithValue }) => {
+    try {
+      return await postDataToApi(payload);
+    } catch (error) {
+      return rejectWithValue({ status: error.response?.status });
+    }
   },
 );
 
@@ -29,36 +32,50 @@ export const getPraxenThunk = createAsyncThunk(
 // GET ALL FOR USER
 export const getAllUserPraxen = createAsyncThunk(
   'praxen/getAllUserPraxen',
-  async (id) => {
-    const data = await getAllUserDataFromApi(id);
-    return data;
+  async (id, { rejectWithValue }) => {
+    try {
+      return await getAllUserDataFromApi(id);
+    } catch (error) {
+      return rejectWithValue({ status: error.response?.status });
+    }
   },
 );
 
 // GET ONE
 export const getPraxisThunk = createAsyncThunk(
   'praxen/getOnePraxis',
-  async (id) => {
-    const data = await getDataByIdApi(id);
-    return data;
+  async (id, { rejectWithValue }) => {
+    try {
+      return await getDataByIdApi(id);
+    } catch (error) {
+      return rejectWithValue({ status: error.response?.status });
+    }
   },
 );
 
 // EDIT
 export const editPraxisThunk = createAsyncThunk(
   'praxen/editOnePraxis',
-  async (payload) => {
-    const data = await editDataFromApi(payload._id, payload);
-    return data;
+  async (payload, { rejectWithValue }) => {
+    const { _id, ...fields } = payload;
+    try {
+      return await editDataFromApi(_id, fields);
+    } catch (error) {
+      return rejectWithValue({ status: error.response?.status });
+    }
   },
 );
 
 // DELETE
 export const deletePraxisThunk = createAsyncThunk(
   'praxen/deleteOnePraxis',
-  async (id) => {
-    const data = await deleteDataFromApi(id);
-    return data;
+  async (id, { rejectWithValue }) => {
+    try {
+      await deleteDataFromApi(id);
+      return id;
+    } catch (error) {
+      return rejectWithValue({ status: error.response?.status });
+    }
   },
 );
 
@@ -98,6 +115,7 @@ const praxenSlice = createSlice({
       .addCase(getPraxisThunk.pending, (state) => {
         state.loading = true;
         state.error = null;
+        state.currentPraxis = null;
       })
       .addCase(getPraxisThunk.fulfilled, (state, action) => {
         state.loading = false;
@@ -106,6 +124,7 @@ const praxenSlice = createSlice({
       .addCase(getPraxisThunk.rejected, (state, action) => {
         state.loading = false;
         state.error = action.error.message;
+        state.currentPraxis = null;
       })
       // GET ALL FOR USER
       .addCase(getAllUserPraxen.pending, (state) => {

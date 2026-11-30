@@ -7,6 +7,7 @@ import { ArrowLeft, MapPin, Heart, Trash2, Edit, Star } from 'lucide-react';
 import { getPraxisThunk } from '@/state/praxenSlice.js';
 import { toggleFavoriteApi, getMyFavorites } from '@/services/apiFavorites.js';
 import { createAppointment } from '@/services/apiAppointments.js';
+import { apiErrorMessage } from '@/services/apiErrorMessage.js';
 import PraxisComments from './PraxisComments.jsx';
 import { selectAverageRatingByPraxis } from '@/state/commentsSlice.js';
 import { Mail, Phone } from 'lucide-react';
@@ -46,22 +47,22 @@ const PraxisDetails = () => {
   useEffect(() => {
     const fetchPraxis = async () => {
       try {
-        await dispatch(getPraxisThunk(id));
+        await dispatch(getPraxisThunk(id)).unwrap();
         if (currentUser?.role === 'patient') {
           const favorites = await getMyFavorites();
-          const isFav = favorites.some((fav) => fav.praxis._id === id);
+          const isFav = favorites.some((fav) => fav.praxis?._id === id);
           setIsFavorite(isFav);
         }
       } catch (error) {
         console.error('Error fetching praxis', error);
-        toast.error('Failed to load praxis');
+        toast.error(apiErrorMessage(error, t, t('praxis:failedLoadPractice')));
       }
     };
     fetchPraxis();
-  }, [id, dispatch, currentUser]);
+  }, [id, dispatch, currentUser, t]);
 
   const handleToggleFavorite = async () => {
-    if (!currentUser?.role === 'patient') {
+    if (currentUser?.role !== 'patient') {
       toast.warning(t('praxis:onlyPatients'));
       return;
     }
@@ -75,7 +76,7 @@ const PraxisDetails = () => {
       );
     } catch (error) {
       console.error('Error toggling favorite', error);
-      toast.error(t('praxis:failedToUpdateFavorite'));
+      toast.error(apiErrorMessage(error, t, t('praxis:failedToUpdateFavorite')));
     }
   };
 
@@ -98,9 +99,7 @@ const PraxisDetails = () => {
       setTimeout(() => setAppointmentSuccess(''), 3000);
     } catch (err) {
       console.error(err);
-      setAppointmentError(
-        err.response?.data?.message || t('praxis:errorCreatingAppointment'),
-      );
+      setAppointmentError(apiErrorMessage(err, t, t('praxis:errorCreatingAppointment')));
     } finally {
       setCreatingAppointment(false);
     }

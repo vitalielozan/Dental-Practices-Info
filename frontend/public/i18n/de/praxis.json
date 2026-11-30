@@ -28,6 +28,7 @@
   "appointmentRequested": "Termin erfolgreich angefordert!",
   "errorCreatingAppointment": "Fehler beim Erstellen des Termins",
   "failedToUpdateFavorite": "Fehler beim Aktualisieren der Favoriten",
+  "failedLoadPractice": "Praxis konnte nicht geladen werden",
   "praxisInfo": "Praxisinfo",
   "contactEmail": "Kontakt Email:",
   "contactPhone": "Kontakt Telefon:",

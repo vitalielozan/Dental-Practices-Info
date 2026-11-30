@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { addPraxisThunk } from '@/state/praxenSlice.js';
 import { Plus } from 'lucide-react';
+import { apiErrorMessage } from '@/services/apiErrorMessage.js';
 
 function AddPraxis() {
   const { t } = useTranslation(['praxisForm', 'praxis']);
-  const currentUser = useSelector((state) => state.users.currentUser);
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
@@ -120,15 +120,7 @@ function AddPraxis() {
   const submitForm = async (e) => {
     e.preventDefault();
     try {
-      const payload = {
-        ...formData,
-        praxis: {
-          ...formData.praxis,
-          user: currentUser._id,
-        },
-      };
-
-      await dispatch(addPraxisThunk(payload));
+      await dispatch(addPraxisThunk(formData)).unwrap();
       toast.success(t('successAdd'));
 
       setFormData({
@@ -155,7 +147,7 @@ function AddPraxis() {
       navigate('/praxen');
     } catch (error) {
       console.log('Error adding praxis', error);
-      toast.error(t('praxisForm:errorAdd'));
+      toast.error(apiErrorMessage(error, t, t('praxisForm:errorAdd')));
     }
   };
 

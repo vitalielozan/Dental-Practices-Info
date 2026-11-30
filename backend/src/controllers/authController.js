@@ -2,6 +2,7 @@ import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import { serializeOwnUser } from '../services/userSerializer.js';
 import { RESET_UNAVAILABLE_MESSAGE, isResetDeliveryAvailable, consumeResetToken } from '../services/passwordResetService.js';
+import { hasOnlyFields, isObjectId, sameId } from '../middleware/authorization.js';
 
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '1h' });
@@ -9,6 +10,9 @@ const generateToken = (id) => {
 
 // register
 export async function registerUser(req, res) {
+  if (!hasOnlyFields(req.body, ['fullName', 'email', 'password', 'profileImageUrl', 'role'])) {
+    return res.status(400).json({ message: 'Invalid registration fields' });
+  }
   const {
     fullName,
     email,
@@ -17,7 +21,11 @@ export async function registerUser(req, res) {
     role = 'patient',
   } = req.body;
 
-  if (!fullName || !email || !password) {
+  if (typeof fullName !== 'string' || !fullName.trim() ||
+    typeof email !== 'string' || !email.trim() ||
+    typeof password !== 'string' || !password ||
+    !['patient', 'dentist'].includes(role) ||
+    (profileImageUrl !== undefined && profileImageUrl !== null && typeof profileImageUrl !== 'string')) {
     return res.status(400).json({ message: 'All fields are required' });
   }
 
@@ -47,9 +55,12 @@ export async function registerUser(req, res) {
 
 // login
 export async function loginUser(req, res) {
+  if (!hasOnlyFields(req.body, ['email', 'password'])) {
+    return res.status(400).json({ message: 'Invalid login fields' });
+  }
   const { email, password } = req.body;
 
-  if (!email || !password) {
+  if (typeof email !== 'string' || !email.trim() || typeof password !== 'string' || !password) {
     return res.status(400).json({ message: 'All fields are required' });
   }
   try {
@@ -69,14 +80,20 @@ export async function loginUser(req, res) {
 
 // edit user
 export async function editUser(req, res) {
+  if (!hasOnlyFields(req.body, ['userId', 'oldPassword', 'newPassword'])) {
+    return res.status(400).json({ message: 'Invalid password update fields' });
+  }
   const { userId, oldPassword, newPassword } = req.body;
-  if (userId && String(userId) !== String(req.user._id)) {
+  if (userId !== undefined && !isObjectId(userId)) {
+    return res.status(400).json({ message: 'Invalid identifier' });
+  }
+  if (userId !== undefined && !sameId(userId, req.user._id)) {
     return res.status(403).json({ message: 'Not authorized for this account' });
   }
-  if (!oldPassword || !newPassword) {
+  if (typeof oldPassword !== 'string' || !oldPassword || typeof newPassword !== 'string' || !newPassword) {
     return res.status(400).json({ message: 'All fields are required' });
   }
-  if (typeof newPassword !== 'string' || newPassword.length < 8) {
+  if (newPassword.length < 8) {
     return res.status(400).json({ message: 'Password must be at least 8 characters long' });
   }
   try {
@@ -107,12 +124,18 @@ export async function editUser(req, res) {
 
 // update image
 export async function updateProfileImage(req, res) {
+  if (!hasOnlyFields(req.body, ['userId', 'profileImageUrl'])) {
+    return res.status(400).json({ message: 'Invalid image update fields' });
+  }
   const { userId, profileImageUrl } = req.body;
 
-  if (userId && String(userId) !== String(req.user._id)) {
+  if (userId !== undefined && !isObjectId(userId)) {
+    return res.status(400).json({ message: 'Invalid identifier' });
+  }
+  if (userId !== undefined && !sameId(userId, req.user._id)) {
     return res.status(403).json({ message: 'Not authorized for this account' });
   }
-  if (!profileImageUrl) {
+  if (typeof profileImageUrl !== 'string' || !profileImageUrl.trim()) {
     return res
       .status(400)
       .json({ message: 'Image URL is required' });
@@ -150,7 +173,7 @@ export async function getUserInfo(req, res) {
 // delete user
 export async function deleteUser(req, res) {
   const { id } = req.params;
-  if (String(id) !== String(req.user._id)) {
+  if (!sameId(id, req.user._id)) {
     return res.status(403).json({ message: 'Not authorized for this account' });
   }
   try {

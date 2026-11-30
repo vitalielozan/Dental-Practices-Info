@@ -1,146 +1,73 @@
-import mongoose from 'mongoose';
 import Comment from '../models/Comment.js';
 import Praxis from '../models/Praxis.js';
+import { hasOnlyFields } from '../middleware/authorization.js';
+import { serializeComment } from '../services/resourceSerializers.js';
 
-// Get all comments for a praxis
+const validText = (value) => typeof value === 'string' && value.trim().length >= 3;
+const validRating = (value) => Number.isInteger(value) && value >= 1 && value <= 5;
+
 export async function getCommentsByPraxis(req, res) {
   try {
-    const { praxisId } = req.params;
-
-    if (!mongoose.Types.ObjectId.isValid(praxisId)) {
-      return res.status(400).json({ error: 'Invalid praxis ID' });
-    }
-
-    const comments = await Comment.find({ praxis: praxisId })
-      .populate('user', 'fullName')
+    const comments = await Comment.find({ praxis: req.params.praxisId })
+      .populate('user', '_id fullName')
       .sort({ createdAt: -1 });
-
-    res.status(200).json(comments);
-  } catch (error) {
-    res.status(500).json({
-      message: 'Error fetching comments',
-      error: error.message,
-    });
+    res.status(200).json(comments.map(serializeComment));
+  } catch {
+    res.status(500).json({ message: 'Error fetching comments' });
   }
 }
 
-// Create a new comment
 export async function createComment(req, res) {
+  const { text, rating, praxisId } = req.body || {};
+  if (!hasOnlyFields(req.body, ['text', 'rating', 'praxisId']) ||
+    !validText(text) || !validRating(rating)) {
+    return res.status(400).json({ message: 'Invalid comment fields' });
+  }
   try {
-    const { text, rating, praxisId } = req.body;
-
-    if (!text || !rating || !praxisId) {
-      return res.status(400).json({
-        message: 'Missing required fields: text, rating, praxisId',
-      });
-    }
-
-    if (rating < 1 || rating > 5) {
-      return res.status(400).json({
-        message: 'Rating must be between 1 and 5',
-      });
-    }
-
-    if (!mongoose.Types.ObjectId.isValid(praxisId)) {
-      return res.status(400).json({ error: 'Invalid praxis ID' });
-    }
-
-    // Check if praxis exists
-    const praxis = await Praxis.findById(praxisId);
-    if (!praxis) {
+    if (!await Praxis.exists({ _id: praxisId })) {
       return res.status(404).json({ message: 'Praxis not found' });
     }
-
-    const newComment = new Comment({
-      text,
-      rating,
-      user: req.user._id,
-      praxis: praxisId,
+    const comment = new Comment({
+      text: text.trim(), rating, user: req.user._id, praxis: praxisId,
     });
-
-    const savedComment = await newComment.save();
-    const populatedComment = await savedComment.populate('user', 'fullName');
-
-    res.status(201).json(populatedComment);
-  } catch (error) {
-    res.status(500).json({
-      message: 'Error creating comment',
-      error: error.message,
-    });
+    await comment.save();
+    await comment.populate('user', '_id fullName');
+    res.status(201).json(serializeComment(comment));
+  } catch {
+    res.status(500).json({ message: 'Error creating comment' });
   }
 }
 
-// Update a comment
 export async function updateComment(req, res) {
+  const { text, rating } = req.body || {};
+  if (!hasOnlyFields(req.body, ['text', 'rating']) ||
+    Object.keys(req.body).length === 0 ||
+    (text !== undefined && !validText(text)) ||
+    (rating !== undefined && !validRating(rating))) {
+    return res.status(400).json({ message: 'Invalid comment fields' });
+  }
   try {
-    const { commentId } = req.params;
-    const { text, rating } = req.body;
-
-    if (!mongoose.Types.ObjectId.isValid(commentId)) {
-      return res.status(400).json({ error: 'Invalid comment ID' });
-    }
-
-    const comment = await Comment.findById(commentId);
-    if (!comment) {
-      return res.status(404).json({ message: 'Comment not found' });
-    }
-
-    // Check if user owns the comment
-    if (comment.user.toString() !== req.user._id.toString()) {
-      return res.status(403).json({
-        message: 'You can only edit your own comments',
-      });
-    }
-
-    if (text) comment.text = text;
-    if (rating) {
-      if (rating < 1 || rating > 5) {
-        return res.status(400).json({
-          message: 'Rating must be between 1 and 5',
-        });
-      }
-      comment.rating = rating;
-    }
-
-    const updatedComment = await comment.save();
-    await updatedComment.populate('user', 'fullName');
-
-    res.status(200).json(updatedComment);
-  } catch (error) {
-    res.status(500).json({
-      message: 'Error updating comment',
-      error: error.message,
-    });
+    const fields = {};
+    if (text !== undefined) fields.text = text.trim();
+    if (rating !== undefined) fields.rating = rating;
+    const comment = await Comment.findOneAndUpdate(
+      { _id: req.params.commentId, user: req.user._id },
+      { $set: fields },
+      { new: true, runValidators: true },
+    ).populate('user', '_id fullName');
+    if (!comment) return res.status(404).json({ message: 'Comment not found' });
+    res.status(200).json(serializeComment(comment));
+  } catch {
+    res.status(500).json({ message: 'Error updating comment' });
   }
 }
 
-// Delete a comment
 export async function deleteComment(req, res) {
   try {
-    const { commentId } = req.params;
-
-    if (!mongoose.Types.ObjectId.isValid(commentId)) {
-      return res.status(400).json({ error: 'Invalid comment ID' });
-    }
-
-    const comment = await Comment.findById(commentId);
-    if (!comment) {
-      return res.status(404).json({ message: 'Comment not found' });
-    }
-
-    // Check if user owns the comment
-    if (comment.user.toString() !== req.user._id.toString()) {
-      return res.status(403).json({
-        message: 'You can only delete your own comments',
-      });
-    }
-
-    await comment.deleteOne();
+    const { deletedCount } = await Comment.deleteOne({ _id: req.params.commentId, user: req.user._id });
+    if (!deletedCount) return res.status(404).json({ message: 'Comment not found' });
     res.status(200).json({ message: 'Comment deleted successfully' });
-  } catch (error) {
-    res.status(500).json({
-      message: 'Error deleting comment',
-      error: error.message,
-    });
+  } catch {
+    res.status(500).json({ message: 'Error deleting comment' });
   }
 }

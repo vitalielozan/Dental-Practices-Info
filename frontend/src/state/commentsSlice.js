@@ -9,33 +9,49 @@ import {
 
 export const fetchCommentsThunk = createAsyncThunk(
   'comments/fetchByPraxis',
-  async (praxisId) => {
-    const data = await getPraxisComments(praxisId);
-    return { praxisId, comments: data };
+  async (praxisId, { rejectWithValue }) => {
+    try {
+      const data = await getPraxisComments(praxisId);
+      return { praxisId, comments: data };
+    } catch (error) {
+      return rejectWithValue({ status: error.response?.status });
+    }
   }
 );
 
 export const createCommentThunk = createAsyncThunk(
   'comments/create',
-  async ({ text, rating, praxisId }) => {
-    const data = await createComment(text, rating, praxisId);
-    return { praxisId, comment: data };
+  async ({ text, rating, praxisId }, { rejectWithValue }) => {
+    try {
+      const data = await createComment(text, rating, praxisId);
+      return { praxisId, comment: data };
+    } catch (error) {
+      return rejectWithValue({ status: error.response?.status });
+    }
   }
 );
 
 export const editCommentThunk = createAsyncThunk(
   'comments/edit',
-  async ({ commentId, text, rating }) => {
-    const data = await updateComment(commentId, text, rating);
-    return { comment: data };
+  async ({ commentId, text, rating }, { rejectWithValue }) => {
+    try {
+      const data = await updateComment(commentId, text, rating);
+      return { comment: data };
+    } catch (error) {
+      return rejectWithValue({ status: error.response?.status });
+    }
   }
 );
 
 export const deleteCommentThunk = createAsyncThunk(
   'comments/delete',
-  async ({ commentId, praxisId }) => {
-    await deleteComment(commentId);
-    return { commentId, praxisId };
+  async ({ commentId, praxisId }, { rejectWithValue }) => {
+    try {
+      await deleteComment(commentId);
+      return { commentId, praxisId };
+    } catch (error) {
+      return rejectWithValue({ status: error.response?.status });
+    }
   }
 );
 

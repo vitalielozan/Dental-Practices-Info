@@ -3,6 +3,7 @@ import * as authController from '../controllers/authController.js';
 import { protect } from '../middleware/authMiddleware.js';
 import upload from '../middleware/uploadMiddleware.js';
 import { createRateLimiter } from '../middleware/rateLimit.js';
+import { validateObjectId } from '../middleware/authorization.js';
 
 const {
   registerUser,
@@ -28,7 +29,7 @@ router.post('/forgot-password', resetRateLimit, forgotPassword);
 router.post('/reset-password', resetSubmitRateLimit, resetPassword);
 router.put('/edit-user', protect, editUser);
 router.get('/get-user', protect, getUserInfo);
-router.delete('/:id', protect, deleteUser);
+router.delete('/:id', protect, validateObjectId('id'), deleteUser);
 router.put('/update-image', protect, updateProfileImage);
 router.post('/upload-image', protect, uploadRateLimit, upload.single('image'), (req, res) => {
   if (!req.file) {

@@ -14,5 +14,11 @@
   "reset": "Zurücksetzen",
   "loading": "Wird geladen...",
   "error": "Fehler",
-  "success": "Erfolg"
+  "success": "Erfolg",
+  "apiErrors": {
+    "badRequest": "Bitte überprüfen Sie Ihre Eingaben.",
+    "unauthorized": "Bitte melden Sie sich an, um fortzufahren.",
+    "forbidden": "Sie haben keine Berechtigung für diese Aktion.",
+    "notFound": "Dieser Eintrag ist nicht mehr verfügbar."
+  }
 }

@@ -3,6 +3,7 @@ import { Trash2, Edit, Star } from 'lucide-react';
 import { useSelector, useDispatch } from 'react-redux';
 import { createSelector } from '@reduxjs/toolkit';
 import { useTranslation } from 'react-i18next';
+import { apiErrorMessage } from '@/services/apiErrorMessage.js';
 import {
   fetchCommentsThunk,
   createCommentThunk,
@@ -44,7 +45,7 @@ function PraxisComments({ praxisId }) {
       .unwrap()
       .catch((err) => {
         console.error(err);
-        setError(t('failedLoadComments'));
+        setError(apiErrorMessage(err, t, t('failedLoadComments')));
       });
   }, [dispatch, praxisId, t]);
 
@@ -67,7 +68,7 @@ function PraxisComments({ praxisId }) {
       setNewRating(5);
       setError(null);
     } catch (err) {
-      setError(t('failedCreateComment'));
+      setError(apiErrorMessage(err, t, t('failedCreateComment')));
       console.error(err);
     }
   }, [dispatch, isLoggedIn, newComment, newRating, praxisId, t]);
@@ -88,7 +89,7 @@ function PraxisComments({ praxisId }) {
         setEditRating(5);
         setError(null);
       } catch (err) {
-        setError(t('failedUpdateComment'));
+        setError(apiErrorMessage(err, t, t('failedUpdateComment')));
         console.error(err);
       }
     },
@@ -102,7 +103,7 @@ function PraxisComments({ praxisId }) {
           await dispatch(deleteCommentThunk({ commentId, praxisId })).unwrap();
           setError(null);
         } catch (err) {
-          setError(t('failedDeleteComment'));
+          setError(apiErrorMessage(err, t, t('failedDeleteComment')));
           console.error(err);
         }
       }
