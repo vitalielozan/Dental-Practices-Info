@@ -1,11 +1,13 @@
 import multer from 'multer';
+import crypto from 'crypto';
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     cb(null, 'uploads/');
   },
   filename: (req, file, cb) => {
-    cb(null, `${Date.now()}-${file.originalname}`);
+    const extension = file.mimetype === 'image/png' ? '.png' : '.jpg';
+    cb(null, `${crypto.randomUUID()}${extension}`);
   },
 });
 
@@ -18,6 +20,6 @@ const fileFilter = (req, file, cb) => {
   }
 };
 
-const upload = multer({ storage, fileFilter });
+const upload = multer({ storage, fileFilter, limits: { fileSize: 5 * 1024 * 1024 } });
 
 export default upload;

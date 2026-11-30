@@ -1,6 +1,6 @@
 // axiosInstance.js
 import axios from 'axios';
-import { BASE_URL } from './apiPaths.js';
+import { BASE_URL, API_PATHS } from './apiPaths.js';
 
 const axiosInstance = axios.create({
   baseURL: BASE_URL,
@@ -11,12 +11,20 @@ const axiosInstance = axios.create({
   },
 });
 
+let tokenProvider = () => null;
+
+export function setTokenProvider(provider) {
+  tokenProvider = provider;
+}
+
 // Request Interceptor
 axiosInstance.interceptors.request.use(
   (config) => {
-    const accessToken = localStorage.getItem('token');
+    const accessToken = tokenProvider();
     if (accessToken) {
       config.headers.Authorization = `Bearer ${accessToken}`;
+    } else {
+      delete config.headers.Authorization;
     }
     return config;
   },
@@ -29,7 +37,7 @@ axiosInstance.interceptors.response.use(
   (error) => {
     if (error.response) {
       const { status } = error.response;
-      if (status === 401) {
+      if (status === 401 && error.config?.url !== API_PATHS.AUTH.LOGIN) {
         console.error('Unauthorized, redirecting to login...');
         window.location.href = '/login';
       } else if (status === 500) {

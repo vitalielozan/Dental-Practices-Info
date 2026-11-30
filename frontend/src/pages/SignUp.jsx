@@ -7,10 +7,11 @@ import axiosInstance from '@/services/axiosInstance.js';
 import { API_PATHS } from '@/services/apiPaths.js';
 import AuthLayout from '@/layouts/AuthLayout.jsx';
 import { useTranslation } from 'react-i18next';
-import { setLogin } from '@/state/usersSlice.js';
+import { setLogin, setLogout, updateProfileImageThunk } from '@/state/usersSlice.js';
 import ProfilePhotoSelector from '@/components/users/ProfilePhotoSelector.jsx';
 import uploadImage from '@/services/uploadImage.js';
 import { useDispatch } from 'react-redux';
+import { toast } from 'react-toastify';
 
 function SignUp() {
   const navigate = useNavigate();
@@ -26,7 +27,6 @@ function SignUp() {
 
   const handleSignUp = async (e) => {
     e.preventDefault();
-    let profileImageUrl = '';
     if (!fullName) {
       setError(t('signup:errorEnterName'));
       return;
@@ -45,20 +45,29 @@ function SignUp() {
     }
     setError(null);
     try {
-      if (profilePic) {
-        const imgUploadRes = await uploadImage(profilePic);
-        profileImageUrl = imgUploadRes.imageUrl || '';
-      }
       const response = await axiosInstance.post(API_PATHS.AUTH.REGISTER, {
         fullName,
         email,
         password,
-        profileImageUrl,
         role,
       });
       const { token, user } = response.data;
       if (token) {
         dispatch(setLogin({ user, token }));
+        if (profilePic) {
+          try {
+            const image = await uploadImage(profilePic);
+            if (image.imageUrl) {
+              await dispatch(updateProfileImageThunk({
+                userId: user._id,
+                profileImageUrl: image.imageUrl,
+              })).unwrap();
+            }
+          } catch {
+            toast.warning(t('signup:imageUploadFailed'));
+          }
+        }
+        dispatch(setLogout());
         setFullName('');
         setEmail('');
         setPassword('');

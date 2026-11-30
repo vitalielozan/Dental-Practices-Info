@@ -8,19 +8,28 @@ const UserSchema = new Schema(
   {
     fullName: { type: String, required: true },
     email: { type: String, required: true, unique: true },
-    password: { type: String, required: true },
+    password: { type: String, required: true, select: false },
     profileImageUrl: { type: String, default: null },
     role: { type: String, enum: ['dentist', 'patient'], default: 'dentist' },
-    resetPasswordToken: { type: String, default: null },
-    resetPasswordExpire: { type: Date, default: null },
+    resetPasswordToken: { type: String, default: null, select: false },
+    resetPasswordExpire: { type: Date, default: null, select: false },
   },
   { timestamps: true },
 );
 
-UserSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) return next();
+UserSchema.set('toJSON', {
+  transform: (_document, value) => {
+    delete value.password;
+    delete value.resetPasswordToken;
+    delete value.resetPasswordExpire;
+    delete value.__v;
+    return value;
+  },
+});
+
+UserSchema.pre('save', async function () {
+  if (!this.isModified('password')) return;
   this.password = await bcrypt.hash(this.password, 10);
-  next();
 });
 
 UserSchema.methods.comparePassword = async function (candidatePassword) {
@@ -33,7 +42,7 @@ UserSchema.methods.generateResetToken = function () {
     .createHash('sha256')
     .update(resetToken)
     .digest('hex');
-  this.resetPasswordExpire = Date.now() + 30 * 60 * 1000; // 30 minutes
+  this.resetPasswordExpire = new Date(Date.now() + 15 * 60 * 1000);
   return resetToken;
 };
 

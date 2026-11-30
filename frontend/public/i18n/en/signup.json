@@ -1,4 +1,5 @@
 {
+  "imageUploadFailed": "Your account was created, but the profile image could not be uploaded. You can add it after signing in.",
   "fullName": "Full Name",
   "yourName": "Your Name",
   "emailAddress": "Email Address",

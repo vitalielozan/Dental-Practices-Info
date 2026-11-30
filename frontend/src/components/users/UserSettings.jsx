@@ -24,7 +24,6 @@ const UserSettings = ({ mobileOpen, setMobileOpen }) => {
 
   const handleLogout = () => {
     dispatch(setLogout());
-    localStorage.removeItem('token');
   };
 
   const closeDropdown = () => {

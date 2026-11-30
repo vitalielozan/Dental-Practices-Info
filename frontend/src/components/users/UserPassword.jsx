@@ -30,9 +30,13 @@ const UserSetings = () => {
         return;
       }
       setError(null);
-      dispatch(editUserThunk({ userId, oldPassword, newPassword }));
-    } catch (error) {
-      setError(t('somethingWrong'), error.message);
+      await dispatch(editUserThunk({ userId, oldPassword, newPassword })).unwrap();
+      setOldPassword('');
+      setNewPassword('');
+      setConfirmNewPssword('');
+      setOpen(false);
+    } catch {
+      setError(t('somethingWrong'));
     }
   };
 
@@ -101,7 +105,6 @@ const UserSetings = () => {
 
                     <button
                       type='submit'
-                      onClick={() => setOpen(false)}
                       className='btn btn-outline btn-success w-full'
                     >
                       {t('confirm')}

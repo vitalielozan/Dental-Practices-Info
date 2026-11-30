@@ -16,7 +16,7 @@ function ResetPassword() {
   const [success, setSuccess] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  const resetToken = location.state?.resetToken;
+  const resetToken = new URLSearchParams(location.search).get('token');
 
   if (!resetToken) {
     return (
@@ -61,7 +61,9 @@ function ResetPassword() {
         navigate('/login');
       }, 2000);
     } catch (error) {
-      setError(error.response?.data?.message || t('auth:errorSomethingWrong'));
+      setError(error.response?.status === 503
+        ? t('auth:resetUnavailable')
+        : error.response?.data?.message || t('auth:errorSomethingWrong'));
       setSuccess(null);
     } finally {
       setLoading(false);

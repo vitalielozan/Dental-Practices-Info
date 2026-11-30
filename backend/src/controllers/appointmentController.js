@@ -1,5 +1,6 @@
 import Appointment from '../models/Appointment.js';
 import Praxis from '../models/Praxis.js';
+import { PATIENT_FIELDS, serializePatient } from '../services/userSerializer.js';
 
 export async function createAppointment(req, res) {
   try {
@@ -54,12 +55,20 @@ export async function getAppointmentsByUser(req, res) {
 }
 
 export async function getAppointmentsForDentist(req, res) {
+  if (req.user.role !== 'dentist') {
+    return res.status(403).json({ message: 'Dentist account required' });
+  }
   try {
     const userId = req.user._id;
     const appointments = await Appointment.find({ dentist: userId })
       .populate('praxis')
-      .populate('patient');
-    res.status(200).json(appointments);
+      .populate('patient', PATIENT_FIELDS);
+    res.status(200).json(appointments.map((appointment) => {
+      const value = typeof appointment.toObject === 'function'
+        ? appointment.toObject()
+        : appointment;
+      return { ...value, patient: serializePatient(value.patient) };
+    }));
   } catch (error) {
     res.status(500).json({
       message: 'Error fetching dentist appointments',

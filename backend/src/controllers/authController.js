@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken';
-import mongoose from 'mongoose';
-import crypto from 'crypto';
 import User from '../models/User.js';
+import { serializeOwnUser } from '../services/userSerializer.js';
+import { RESET_UNAVAILABLE_MESSAGE, isResetDeliveryAvailable, consumeResetToken } from '../services/passwordResetService.js';
 
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '1h' });
@@ -35,13 +35,13 @@ export async function registerUser(req, res) {
     });
     res.status(201).json({
       id: user._id,
-      user,
+      user: serializeOwnUser(user),
       token: generateToken(user._id),
     });
   } catch (error) {
     res
       .status(500)
-      .json({ message: 'Error registering user', error: error.message });
+      .json({ message: 'Error registering user' });
   }
 }
 
@@ -53,28 +53,34 @@ export async function loginUser(req, res) {
     return res.status(400).json({ message: 'All fields are required' });
   }
   try {
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email }).select('+password');
     if (!user || !(await user.comparePassword(password))) {
-      return res.status(400).json({ message: 'Invalid credentials' });
+      return res.status(401).json({ message: 'Invalid credentials' });
     }
     res.status(200).json({
       id: user._id,
-      user,
+      user: serializeOwnUser(user),
       token: generateToken(user._id),
     });
   } catch (error) {
-    res.status(500).json({ message: 'Error login user', error: error.message });
+    res.status(500).json({ message: 'Error login user' });
   }
 }
 
 // edit user
 export async function editUser(req, res) {
   const { userId, oldPassword, newPassword } = req.body;
-  if (!userId || !oldPassword || !newPassword) {
+  if (userId && String(userId) !== String(req.user._id)) {
+    return res.status(403).json({ message: 'Not authorized for this account' });
+  }
+  if (!oldPassword || !newPassword) {
     return res.status(400).json({ message: 'All fields are required' });
   }
+  if (typeof newPassword !== 'string' || newPassword.length < 8) {
+    return res.status(400).json({ message: 'Password must be at least 8 characters long' });
+  }
   try {
-    const user = await User.findById(userId);
+    const user = await User.findById(req.user._id).select('+password +resetPasswordToken +resetPasswordExpire');
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
     }
@@ -83,23 +89,19 @@ export async function editUser(req, res) {
       return res.status(400).json({ message: 'Invalid curent password' });
     }
     user.password = newPassword;
+    user.resetPasswordToken = null;
+    user.resetPasswordExpire = null;
     await user.save();
     const token = generateToken(user._id);
     res.status(200).json({
       message: 'Password updated successfully',
       token,
-      user: {
-        _id: user._id,
-        fullName: user.fullName,
-        email: user.email,
-        password: user.password,
-        profileImageUrl: user.profileImageUrl,
-      },
+      user: serializeOwnUser(user),
     });
   } catch (error) {
     res
       .status(500)
-      .json({ message: 'Error edit password', error: error.message });
+      .json({ message: 'Error edit password' });
   }
 }
 
@@ -107,13 +109,16 @@ export async function editUser(req, res) {
 export async function updateProfileImage(req, res) {
   const { userId, profileImageUrl } = req.body;
 
-  if (!userId || !profileImageUrl) {
+  if (userId && String(userId) !== String(req.user._id)) {
+    return res.status(403).json({ message: 'Not authorized for this account' });
+  }
+  if (!profileImageUrl) {
     return res
       .status(400)
-      .json({ message: 'UserId and image URL are required' });
+      .json({ message: 'Image URL is required' });
   }
   try {
-    const user = await User.findById(userId);
+    const user = await User.findById(req.user._id);
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
     }
@@ -122,45 +127,34 @@ export async function updateProfileImage(req, res) {
 
     res.status(200).json({
       message: 'Profile image updated successfully',
-      user: {
-        _id: user._id,
-        fullName: user.fullName,
-        email: user.email,
-        password: user.password,
-        profileImageUrl: user.profileImageUrl,
-      },
+      user: serializeOwnUser(user),
     });
   } catch (error) {
     res
       .status(500)
-      .json({ message: 'Error updating profile image', error: error.message });
+      .json({ message: 'Error updating profile image' });
   }
 }
 
 // get user
 export async function getUserInfo(req, res) {
   try {
-    const user = await User.findById(req.user.id).select('-password');
-
-    if (!user) {
-      return res.status(400).json({ message: 'User not found!' });
-    }
-    res.status(200).json(user);
+    res.status(200).json(serializeOwnUser(req.user));
   } catch (error) {
     res
       .status(500)
-      .json({ message: 'Error geting users', error: error.message });
+      .json({ message: 'Error getting user' });
   }
 }
 
 // delete user
 export async function deleteUser(req, res) {
   const { id } = req.params;
+  if (String(id) !== String(req.user._id)) {
+    return res.status(403).json({ message: 'Not authorized for this account' });
+  }
   try {
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(404).json({ error: 'User not found.' });
-    }
-    const user = await User.findById(id);
+    const user = await User.findById(req.user._id);
     if (!user) {
       return res.status(404).json({ message: 'User not found.' });
     }
@@ -169,43 +163,22 @@ export async function deleteUser(req, res) {
   } catch (error) {
     res
       .status(500)
-      .json({ message: 'Error deleting user', error: error.message });
+      .json({ message: 'Error deleting user' });
   }
 }
 
 // forgot password
 export async function forgotPassword(req, res) {
-  const { email } = req.body;
-
-  if (!email) {
-    return res.status(400).json({ message: 'Email is required' });
-  }
-
-  try {
-    const user = await User.findOne({ email });
-    if (!user) {
-      return res.status(404).json({ message: 'User not found' });
-    }
-
-    const resetToken = user.generateResetToken();
-    await user.save();
-
-    // In a real application, you would send this token via email
-    // For now, we return it so the frontend can use it
-    res.status(200).json({
-      message: 'Password reset token generated successfully',
-      resetToken,
-      userId: user._id,
-    });
-  } catch (error) {
-    res
-      .status(500)
-      .json({ message: 'Error generating reset token', error: error.message });
-  }
+  // Never look up an address or issue a token until verified email delivery exists.
+  // The same response is returned for known and unknown addresses.
+  return res.status(503).json({ message: RESET_UNAVAILABLE_MESSAGE });
 }
 
 // reset password
 export async function resetPassword(req, res) {
+  if (!isResetDeliveryAvailable()) {
+    return res.status(503).json({ message: RESET_UNAVAILABLE_MESSAGE });
+  }
   const { resetToken, newPassword } = req.body;
 
   if (!resetToken || !newPassword) {
@@ -215,15 +188,7 @@ export async function resetPassword(req, res) {
   }
 
   try {
-    const hashedToken = crypto
-      .createHash('sha256')
-      .update(resetToken)
-      .digest('hex');
-
-    const user = await User.findOne({
-      resetPasswordToken: hashedToken,
-      resetPasswordExpire: { $gt: Date.now() },
-    });
+    const user = await consumeResetToken(resetToken, newPassword);
 
     if (!user) {
       return res
@@ -231,25 +196,12 @@ export async function resetPassword(req, res) {
         .json({ message: 'Invalid or expired reset token' });
     }
 
-    user.password = newPassword;
-    user.resetPasswordToken = null;
-    user.resetPasswordExpire = null;
-    await user.save();
-
-    const token = generateToken(user._id);
     res.status(200).json({
       message: 'Password reset successfully',
-      token,
-      user: {
-        _id: user._id,
-        fullName: user.fullName,
-        email: user.email,
-        profileImageUrl: user.profileImageUrl,
-      },
     });
   } catch (error) {
     res
       .status(500)
-      .json({ message: 'Error resetting password', error: error.message });
+      .json({ message: 'Error resetting password' });
   }
 }

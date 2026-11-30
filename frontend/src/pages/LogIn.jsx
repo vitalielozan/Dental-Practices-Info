@@ -26,7 +26,6 @@ function LogIn() {
       const { token, user } = response.data;
       if (token) {
         dispatch(setLogin({ user, token }));
-        localStorage.setItem('token', token);
         setEmail('');
         setPassword('');
         setError(null);

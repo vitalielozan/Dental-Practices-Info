@@ -26,7 +26,9 @@ const UserImage = () => {
         profileImageUrl = imgUploadRes.imageUrl || '';
       }
       if (profileImageUrl) {
-        dispatch(updateProfileImageThunk({ userId, profileImageUrl }));
+        await dispatch(updateProfileImageThunk({ userId, profileImageUrl })).unwrap();
+        setProfilePic(null);
+        setShow(false);
       }
     } catch (error) {
       console.error('Something went wrong', error.message);
@@ -74,7 +76,6 @@ const UserImage = () => {
                     />
                     <button
                       type='submit'
-                      onClick={() => setShow(false)}
                       className='btn btn-outline btn-success w-full'
                     >
                       {loading ? t('uploading') : t('uploadImage')}

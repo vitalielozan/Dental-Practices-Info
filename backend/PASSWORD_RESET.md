@@ -1,0 +1,7 @@
+# Password reset delivery
+
+Password reset is deliberately unavailable. Both `/api/auth/forgot-password` and `/api/auth/reset-password` normally return HTTP 503 (or 429 after the rate limit); neither reveals whether an email address exists, returns a reset token, nor changes the database. Existing reset tokens cannot be used through the API.
+
+Before enabling reset, integrate and verify an email sender controlled by the project owner. The sender must deliver a single-use HTTPS link to the address on the account, without placing the token in API responses or logs. Keep the current 15-minute random token, stored only as a SHA-256 hash, and the atomic consume-and-delete operation in `src/services/passwordResetService.js`. Wire delivery so a token is saved only for an existing account and the public response stays identical for existing and unknown addresses. Handle delivery failure without exposing the token. Set an appropriate referrer policy on reset pages and avoid third-party requests from a page carrying a token.
+
+The current in-process rate limiter applies to login and reset endpoints. For multiple server instances, replace or supplement it with a shared or gateway limiter before enabling password reset. Test email delivery, expiry, replay prevention, and generic responses against an isolated test database. No paid email service is configured or required by this repository today.

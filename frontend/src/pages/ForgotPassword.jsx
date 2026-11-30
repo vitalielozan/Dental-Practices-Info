@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import CustomInput from '@/components/CustomInput.jsx';
 import axiosInstance from '@/services/axiosInstance.js';
@@ -8,7 +8,6 @@ import AuthLayout from '@/layouts/AuthLayout.jsx';
 
 function ForgotPassword() {
   const { t } = useTranslation(['auth', 'header']);
-  const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
@@ -18,23 +17,16 @@ function ForgotPassword() {
     e.preventDefault();
     setLoading(true);
     try {
-      const response = await axiosInstance.post(
+      await axiosInstance.post(
         API_PATHS.AUTH.FORGOT_PASSWORD,
         { email },
       );
-      setSuccess(response.data.message);
+      setSuccess(t('auth:resetRequestReceived'));
       setError(null);
-
-      setTimeout(() => {
-        navigate('/reset-password', {
-          state: {
-            resetToken: response.data.resetToken,
-            userId: response.data.userId,
-          },
-        });
-      }, 2000);
     } catch (error) {
-      setError(error.response?.data?.message || t('auth:errorSomethingWrong'));
+      setError(error.response?.status === 503
+        ? t('auth:resetUnavailable')
+        : error.response?.data?.message || t('auth:errorSomethingWrong'));
       setSuccess(null);
     } finally {
       setLoading(false);

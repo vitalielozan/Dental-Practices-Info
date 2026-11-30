@@ -9,6 +9,14 @@ const initialState = {
   token: null,
 };
 
+const safeUser = (user) => user ? {
+  _id: user._id,
+  fullName: user.fullName,
+  email: user.email,
+  role: user.role,
+  profileImageUrl: user.profileImageUrl ?? null,
+} : null;
+
 export const editUserThunk = createAsyncThunk(
   'users/editUser',
   async ({ userId, oldPassword, newPassword }) => {
@@ -36,7 +44,7 @@ const usersSlice = createSlice({
   initialState,
   reducers: {
     setLogin: (state, action) => {
-      state.currentUser = action.payload.user;
+      state.currentUser = safeUser(action.payload.user);
       state.token = action.payload.token;
     },
 
@@ -49,7 +57,7 @@ const usersSlice = createSlice({
     builder
       .addCase(editUserThunk.fulfilled, (state, action) => {
         state.token = action.payload.token;
-        state.currentUser = action.payload.user;
+        state.currentUser = safeUser(action.payload.user);
       })
       .addCase(updateProfileImageThunk.fulfilled, (state, action) => {
         state.currentUser = {

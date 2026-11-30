@@ -6,6 +6,7 @@ import commentsReducer from './commentsSlice.js';
 import i18nReducer from './i18nSlice.js';
 import { combineReducers } from 'redux';
 import storage from 'redux-persist/lib/storage';
+import { setTokenProvider } from '@/services/axiosInstance.js';
 import {
   persistStore,
   persistReducer,
@@ -19,10 +20,18 @@ import {
 
 const persistedStorage = storage?.default ?? storage;
 
+// Old persistence contained full user objects and JWTs. Delete it without reading or logging it.
+try {
+  localStorage.removeItem('persist:root');
+  localStorage.removeItem('token');
+} catch {
+  // Storage may be disabled; authentication remains memory-only.
+}
+
 const persistConfig = {
-  key: 'root',
+  key: 'ui-v2',
   storage: persistedStorage,
-  whitelist: ['praxen', 'search', 'users', 'comments', 'i18n'],
+  whitelist: ['i18n'],
 };
 
 const rootReducer = combineReducers({
@@ -44,5 +53,7 @@ export const store = configureStore({
       },
     }),
 });
+
+setTokenProvider(() => store.getState().users.token);
 
 export const persistor = persistStore(store);
