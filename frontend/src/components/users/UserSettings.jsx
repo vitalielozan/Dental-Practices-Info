@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import defaultAvatar from '@/assets/images/avatar.png';
 import { useSelector } from 'react-redux';
 import { logoutSession } from '@/services/axiosInstance.js';
+import { fetchProfileImage } from '@/services/uploadImage.js';
 import { toast } from 'react-toastify';
 import UserAvatar from './UserAvatar.jsx';
 import UserDelete from './UserDelete.jsx';
@@ -17,6 +18,27 @@ import {
   Key,
   LayoutDashboard,
 } from 'lucide-react';
+
+function PrivateProfileAvatar({ imageUrl, alt }) {
+  const [src, setSrc] = useState(null);
+  useEffect(() => {
+    const request = new AbortController();
+    let objectUrl;
+    fetchProfileImage(imageUrl, request.signal).then((image) => {
+      if (!image || request.signal.aborted) return;
+      objectUrl = URL.createObjectURL(image);
+      setSrc(objectUrl);
+    }).catch(() => {
+      // The bundled avatar remains visible when this private image is unavailable.
+    });
+    return () => {
+      request.abort();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [imageUrl]);
+
+  return <img src={src || defaultAvatar} alt={alt} onError={src ? () => setSrc(null) : undefined} />;
+}
 
 const UserSettings = ({ mobileOpen, setMobileOpen }) => {
   const { t } = useTranslation(['userSettings', 'auth']);
@@ -50,12 +72,10 @@ const UserSettings = ({ mobileOpen, setMobileOpen }) => {
       >
         {currentUser?.profileImageUrl ? (
           <div className='w-10 h-10 rounded-full'>
-            <img
-              src={currentUser.profileImageUrl}
-              alt='Profile Image'
-              onError={(e) => {
-                e.target.src = defaultAvatar;
-              }}
+            <PrivateProfileAvatar
+              key={currentUser.profileImageUrl}
+              imageUrl={currentUser.profileImageUrl}
+              alt={t('userSettings:profile')}
             />
           </div>
         ) : (

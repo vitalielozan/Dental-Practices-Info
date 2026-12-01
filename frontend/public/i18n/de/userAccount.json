@@ -15,5 +15,16 @@
   "editProfileImage": "Profile Bild bearbeiten",
   "uploading": "Uploading...",
   "uploadImage": "Bild einstellen",
+  "mediaChoose": "Profilbild auswählen",
+  "mediaPreview": "Vorschau des Profilbilds",
+  "mediaRemoveSelection": "Ausgewähltes Bild entfernen",
+  "mediaInvalidFile": "Wählen Sie ein Bild mit einem gültigen Dateinamen.",
+  "mediaSignIn": "Melden Sie sich erneut an, um Ihr Profilbild zu ändern.",
+  "mediaChanged": "Ihr Profilbild wurde durch eine andere Anfrage geändert. Versuchen Sie es erneut.",
+  "mediaTooLarge": "Das Bild darf höchstens 5 MB groß sein.",
+  "mediaUnsupported": "Wählen Sie ein JPEG-, PNG- oder WebP-Bild mit der passenden Dateiendung.",
+  "mediaInvalidImage": "Das Bild ist beschädigt oder überschreitet die zulässigen Abmessungen.",
+  "mediaRateLimit": "Zu viele Uploads. Versuchen Sie es später erneut.",
+  "mediaUnavailable": "Das Hochladen von Bildern ist vorübergehend nicht verfügbar.",
   "passwordPlaceholder": "Mindestens 8 Zeichen, ein Großbuchstabe, eine Zahl, ein Sonderzeichen"
 }

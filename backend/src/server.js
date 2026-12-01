@@ -41,7 +41,7 @@ app.use('/api/appointments', appointmentRoutes);
 app.use('/api/favorites', favoriteRoutes);
 app.use('/api/comments', commentRoutes);
 
-app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
+app.use('/uploads', (_req, res) => res.status(404).set('Cache-Control', 'no-store').end());
 
 // Frontend serving
 

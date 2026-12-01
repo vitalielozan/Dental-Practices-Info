@@ -30,7 +30,7 @@ export async function registerUser(req, res) {
     typeof email !== 'string' || !email.trim() ||
     typeof password !== 'string' || !password ||
     !['patient', 'dentist'].includes(role) ||
-    (profileImageUrl !== undefined && profileImageUrl !== null && typeof profileImageUrl !== 'string')) {
+    (profileImageUrl !== undefined && profileImageUrl !== null)) {
     return res.status(400).json({ message: 'All fields are required' });
   }
 
@@ -43,7 +43,6 @@ export async function registerUser(req, res) {
       fullName,
       email,
       password,
-      profileImageUrl,
       role,
     });
     await establishSession(req, res, user, 201);
@@ -122,43 +121,6 @@ export async function editUser(req, res) {
     res
       .status(500)
       .json({ message: 'Error edit password' });
-  }
-}
-
-// update image
-export async function updateProfileImage(req, res) {
-  if (!hasOnlyFields(req.body, ['userId', 'profileImageUrl'])) {
-    return res.status(400).json({ message: 'Invalid image update fields' });
-  }
-  const { userId, profileImageUrl } = req.body;
-
-  if (userId !== undefined && !isObjectId(userId)) {
-    return res.status(400).json({ message: 'Invalid identifier' });
-  }
-  if (userId !== undefined && !sameId(userId, req.user._id)) {
-    return res.status(403).json({ message: 'Not authorized for this account' });
-  }
-  if (typeof profileImageUrl !== 'string' || !profileImageUrl.trim()) {
-    return res
-      .status(400)
-      .json({ message: 'Image URL is required' });
-  }
-  try {
-    const user = await User.findById(req.user._id);
-    if (!user) {
-      return res.status(404).json({ message: 'User not found' });
-    }
-    user.profileImageUrl = profileImageUrl;
-    await user.save();
-
-    res.status(200).json({
-      message: 'Profile image updated successfully',
-      user: serializeOwnUser(user),
-    });
-  } catch (error) {
-    res
-      .status(500)
-      .json({ message: 'Error updating profile image' });
   }
 }
 

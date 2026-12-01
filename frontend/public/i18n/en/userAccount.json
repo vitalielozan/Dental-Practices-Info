@@ -15,5 +15,16 @@
   "editProfileImage": "Edit Profile Image",
   "uploading": "Uploading...",
   "uploadImage": "Upload Image",
+  "mediaChoose": "Choose a profile image",
+  "mediaPreview": "Profile image preview",
+  "mediaRemoveSelection": "Remove selected image",
+  "mediaInvalidFile": "Choose one image with a valid filename.",
+  "mediaSignIn": "Sign in again to change your profile image.",
+  "mediaChanged": "Your profile image changed in another request. Try again.",
+  "mediaTooLarge": "The image must be 5 MB or smaller.",
+  "mediaUnsupported": "Choose a JPEG, PNG or WebP image with the matching extension.",
+  "mediaInvalidImage": "The image is damaged or exceeds the supported dimensions.",
+  "mediaRateLimit": "Too many uploads. Try again later.",
+  "mediaUnavailable": "Image uploads are temporarily unavailable.",
   "passwordPlaceholder": "At least 8 characters, one uppercase, one number, one special character"
 }

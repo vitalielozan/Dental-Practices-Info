@@ -1,3 +1,5 @@
+import { managedProfileImage } from './profileImageRef.js';
+
 export const OWN_USER_FIELDS = '_id fullName email role profileImageUrl';
 export const PATIENT_FIELDS = '_id fullName';
 
@@ -8,7 +10,7 @@ export function serializeOwnUser(user) {
     fullName: user.fullName,
     email: user.email,
     role: user.role,
-    profileImageUrl: user.profileImageUrl ?? null,
+    profileImageUrl: managedProfileImage(user.profileImageUrl),
   };
 }
 

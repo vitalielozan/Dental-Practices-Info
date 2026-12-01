@@ -26,20 +26,6 @@ export async function editUserFromApi(userId, oldPassword, newPassword) {
   }
 }
 
-// update image
-export async function updateProfileImageApi(userId, profileImageUrl) {
-  try {
-    const response = await axiosInstance.put(API_PATHS.IMAGE.UPDATE_IMAGE, {
-      userId,
-      profileImageUrl,
-    });
-    return response.data;
-  } catch (error) {
-    console.error('Falied to update image:', error.message);
-    throw error;
-  }
-}
-
 // delete user
 
 export async function deleteUserFromApi(userId) {

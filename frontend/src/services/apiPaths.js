@@ -22,7 +22,7 @@ export const API_PATHS = {
   },
   IMAGE: {
     UPLOAD_IMAGE: '/auth/upload-image',
-    UPDATE_IMAGE: '/auth/update-image',
+    PROFILE: (id) => `/auth/profile-image/${id}`,
   },
   APPOINTMENTS: {
     CREATE: '/appointments',

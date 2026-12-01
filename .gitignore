@@ -13,6 +13,7 @@ dist-ssr
 *.local
 .env-local
 .env
+/backend/media-private/
 
 # Editor directories and files
 .vscode/*

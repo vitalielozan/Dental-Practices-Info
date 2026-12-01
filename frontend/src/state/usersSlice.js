@@ -1,7 +1,4 @@
-import {
-  updateProfileImageApi,
-} from '@/services/apiUsers.js';
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import { createSlice } from '@reduxjs/toolkit';
 
 const initialState = {
   currentUser: null,
@@ -16,20 +13,6 @@ const safeUser = (user) => user ? {
   profileImageUrl: user.profileImageUrl ?? null,
 } : null;
 
-export const updateProfileImageThunk = createAsyncThunk(
-  'users/updateProfileImage',
-  async ({ userId, profileImageUrl }, { rejectWithValue }) => {
-    try {
-      const response = await updateProfileImageApi(userId, profileImageUrl);
-      return response;
-    } catch (error) {
-      return rejectWithValue(
-        error.response?.data?.message || 'Error updating image',
-      );
-    }
-  },
-);
-
 const usersSlice = createSlice({
   name: 'users',
   initialState,
@@ -38,16 +21,13 @@ const usersSlice = createSlice({
       state.status = payload.status;
       state.currentUser = safeUser(payload.user);
     },
-  },
-  extraReducers: (builder) => {
-    builder
-      .addCase(updateProfileImageThunk.fulfilled, (state, action) => {
-        if (state.currentUser?._id === action.payload.user._id) {
-          state.currentUser.profileImageUrl = action.payload.user.profileImageUrl;
-        }
-      });
+    setProfileImage: (state, { payload }) => {
+      if (state.currentUser?._id === payload._id) {
+        state.currentUser.profileImageUrl = payload.profileImageUrl;
+      }
+    },
   },
 });
 
-export const { setSession } = usersSlice.actions;
+export const { setSession, setProfileImage } = usersSlice.actions;
 export default usersSlice.reducer;

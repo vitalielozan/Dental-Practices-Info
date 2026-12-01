@@ -157,6 +157,19 @@ test('authentication routes reject selector objects and unexpected account field
   assert.equal(register.status, 400);
 });
 
+test('registration cannot assign a profile image reference', async (t) => {
+  const lookup = t.mock.method(User, 'findOne', () => { throw new Error('must not query'); });
+  const result = await request('/api/auth/register', {
+    method: 'POST',
+    body: {
+      fullName: 'Synthetic User', email: 'person@example.test', password: 'SyntheticPassword1!',
+      role: 'patient', profileImageUrl: '/api/auth/profile-image/59b7b221-cf6d-437c-ba81-18c9a70e4d35',
+    },
+  });
+  assert.equal(result.status, 400);
+  assert.equal(lookup.mock.callCount(), 0);
+});
+
 test('get-user returns only allowlisted fields', async (t) => {
   const user = makeUser();
   const selections = [];
@@ -185,6 +198,8 @@ test('profile image upload requires authentication', async () => {
 
 test('password and image updates reject another user ID and preserve owner responses', async (t) => {
   const user = makeUser();
+  const imageUrl = '/api/auth/profile-image/59b7b221-cf6d-437c-ba81-18c9a70e4d35';
+  user.profileImageUrl = imageUrl;
   const selections = [];
   t.mock.method(User, 'findById', () => queryResult(user, selections));
   const authorization = tokenFor();
@@ -199,13 +214,13 @@ test('password and image updates reject another user ID and preserve owner respo
   });
   assert.equal(wrongImage.status, 403);
 
-  const changedImage = await request('/api/auth/update-image', {
+  const confirmedImage = await request('/api/auth/update-image', {
     method: 'PUT', token: authorization,
-    body: { userId: String(ownId), profileImageUrl: '/uploads/image.jpg' },
+    body: { userId: String(ownId), profileImageUrl: imageUrl },
   });
-  assert.equal(changedImage.status, 200);
-  assertSafeUser(changedImage.body.user);
-  assert.equal(changedImage.body.user.profileImageUrl, '/uploads/image.jpg');
+  assert.equal(confirmedImage.status, 200);
+  assertSafeUser(confirmedImage.body.user);
+  assert.equal(confirmedImage.body.user.profileImageUrl, imageUrl);
 
   const changedPassword = await request('/api/auth/edit-user', {
     method: 'PUT', token: authorization,

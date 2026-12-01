@@ -7,9 +7,9 @@ import { startSession } from '@/services/axiosInstance.js';
 import { API_PATHS } from '@/services/apiPaths.js';
 import AuthLayout from '@/layouts/AuthLayout.jsx';
 import { useTranslation } from 'react-i18next';
-import { updateProfileImageThunk } from '@/state/usersSlice.js';
+import { setProfileImage } from '@/state/usersSlice.js';
 import ProfilePhotoSelector from '@/components/users/ProfilePhotoSelector.jsx';
-import uploadImage from '@/services/uploadImage.js';
+import uploadImage, { imageUploadError } from '@/services/uploadImage.js';
 import { useDispatch } from 'react-redux';
 import { toast } from 'react-toastify';
 
@@ -54,14 +54,9 @@ function SignUp() {
       if (profilePic) {
         try {
           const image = await uploadImage(profilePic);
-          if (image.imageUrl) {
-            await dispatch(updateProfileImageThunk({
-              userId: user._id,
-              profileImageUrl: image.imageUrl,
-            })).unwrap();
-          }
-        } catch {
-          toast.warning(t('signup:imageUploadFailed'));
+          dispatch(setProfileImage(image.user));
+        } catch (uploadError) {
+          toast.warning(imageUploadError(uploadError, t));
         }
       }
       setFullName('');
