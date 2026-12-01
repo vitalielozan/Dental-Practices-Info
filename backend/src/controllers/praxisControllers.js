@@ -106,7 +106,7 @@ export async function editPraxis(req, res) {
       }
     }
     const praxis = await Praxis.findOneAndUpdate(
-      ownPractice(req), { $set: fields }, { new: true, runValidators: true },
+      ownPractice(req), { $set: fields }, { returnDocument: 'after', runValidators: true },
     );
     if (!praxis) return res.status(404).json({ message: 'Praxis not found' });
     res.status(200).json(serializePractice(praxis));

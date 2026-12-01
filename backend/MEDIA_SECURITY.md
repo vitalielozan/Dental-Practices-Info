@@ -79,8 +79,9 @@ Keep `PROFILE_IMAGE_UPLOAD_ENABLED=false` in `backend/.env.example`. For a
 local UI check on an approved isolated development MongoDB instance, verify
 the backend's effective `MONGO_URI`, set `PROFILE_IMAGE_UPLOAD_ENABLED=true`
 in the local `backend/.env` and restart the API from the repository root with
-`npm.cmd run dev --prefix backend`. The backend currently selects the
-`dental_db` database on the specified instance. Set the flag back to `false`
+`npm.cmd run dev --prefix backend`. The backend uses the database named in
+`MONGO_URI` or `MONGO_DB_NAME`. See [integration testing](INTEGRATION_TESTING.md)
+for the selection policy. Set the flag back to `false`
 and restart to disable uploads. The isolated test command below verifies
 activation without starting the development API or opening MongoDB.
 
@@ -141,7 +142,9 @@ candidate cleanup after a simulated reference conflict.
 
 `backend/test/media.test.js` exercises route and storage behavior with a
 simulated codec. Both route suites mock MongoDB session reads, account reads
-and reference updates. They use no live database, legacy upload or patient
-photograph. A future integration check on an approved isolated MongoDB
-instance must verify persisted reference updates with majority write concern,
-concurrent replacements and reconciliation after ambiguous writes.
+and reference updates. They use synthetic images and temporary directories.
+The dedicated MongoDB suite verifies persisted reference updates, owner-only
+retrieval, concurrent replacement and cleanup with the native codec. Its
+fault-injection test performs a real update and then simulates loss of the
+application acknowledgement. The referenced JPEG remains readable. A
+production reconciliation process still needs its own lifecycle policy.

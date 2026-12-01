@@ -53,7 +53,7 @@ export async function updateComment(req, res) {
     const comment = await Comment.findOneAndUpdate(
       { _id: req.params.commentId, user: req.user._id },
       { $set: fields },
-      { new: true, runValidators: true },
+      { returnDocument: 'after', runValidators: true },
     ).populate('user', '_id fullName');
     if (!comment) return res.status(404).json({ message: 'Comment not found' });
     res.status(200).json(serializeComment(comment));

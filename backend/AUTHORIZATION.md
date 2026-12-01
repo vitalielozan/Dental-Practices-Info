@@ -1,6 +1,6 @@
-# API authorization matrix — TASK 02-B
+# API authorization matrix
 
-This matrix describes the API before and after TASK 02-B. "Public" means no JWT.
+This matrix includes the original authorization changes and the current API. "Public" means no JWT.
 All protected routes use the authenticated user loaded from the database, not a
 role or user ID supplied in the request body. Invalid ObjectIds return 400.
 Missing or invalid authentication returns 401; role denial returns 403.
@@ -26,22 +26,23 @@ for an ID that identifies a different account.
 | `POST /api/comments` | Any JWT; rating coercion possible | Any authenticated patient or dentist; author from JWT | Text, integer rating 1–5, practice ID | Public comment fields |
 | `PATCH /api/comments/:commentId` | Any JWT; author checked after lookup | Patient or dentist JWT; update filter scoped by author | Text and/or integer rating 1–5 | Public comment fields |
 | `DELETE /api/comments/:commentId` | Any JWT; author checked after lookup | Patient or dentist JWT; delete filter scoped by author | Valid comment ID | Confirmation only |
-| `POST /api/auth/register` | Public; untyped role and email accepted | Public; role limited to patient/dentist | Name, email, password, optional profile image URL and role | Existing allowlisted own-user shape and token |
+| `POST /api/auth/register` | Public; untyped role and email accepted | Public; role limited to patient/dentist | Name, email, password and optional role. Legacy `profileImageUrl` accepts null only | Allowlisted own user and access token |
 | `POST /api/auth/login` | Public; untyped email could reach a database query | Public; string email/password required | Email and password | Existing allowlisted own-user shape and token |
 | `GET /api/auth/get-user` | JWT; own allowlisted user | JWT; unchanged | None | Own allowlisted user |
-| `PUT /api/auth/edit-user` | JWT; own account check | JWT; own account and explicit body fields | Optional matching user ID, old/new password | Existing allowlisted own-user shape and token |
-| `PUT /api/auth/update-image` | JWT; own account check | JWT; own account and explicit body fields | Optional matching user ID, profile image URL | Existing allowlisted own-user shape |
+| `PUT /api/auth/edit-user` | JWT; own account check | Active session, matching origin and own account | Optional matching user ID, old/new password | Allowlisted own user, with prior sessions invalidated |
+| `PUT /api/auth/update-image` | JWT; own account check | Active session, own account and exact current managed reference | Optional matching user ID and current image reference | Allowlisted own user |
 | `DELETE /api/auth/:id` | JWT; own account check | JWT; validated ID and own account check | Own user ID | Confirmation only |
-| `POST /api/auth/upload-image` | JWT; upload rate limit | JWT; unchanged | One image file | Uploaded image URL |
-| `POST /api/auth/forgot-password`, `POST /api/auth/reset-password` | Public; reset delivery disabled | Public; unchanged, return 503 while delivery is unavailable | Existing fields | Service-unavailable message |
+| `POST /api/auth/upload-image` | JWT; upload rate limit | Active session, feature flag and codec readiness | One JPEG, PNG or WebP file | Managed reference and allowlisted own user |
+| `GET /api/auth/profile-image/:id` | Legacy files were public | Active session and owner with the exact current reference | UUID v4 | Private `image/jpeg` |
+| `POST /api/auth/forgot-password`, `POST /api/auth/reset-password` | Public; reset delivery disabled | Public, rate-limited and disabled by default | JSON email and locale, or token and new password | Generic acceptance, confirmation or safe error |
 
 No appointment status-update route exists. New appointments retain the model's
 `pending` default, and this task does not add a status transition. Cancellation
 uses the existing deletion endpoint with a verified patient or practice owner.
 
-The regression suite uses real Express routers and middleware with mocked
-Mongoose persistence and synthetic records. It does not connect to a database.
-No database migration is required: dentist appointment reads now derive ownership
+The regression suite uses real Express routers with mocked Mongoose persistence.
+The dedicated integration suite verifies the same ownership checks against a
+temporary MongoDB database with synthetic records. Dentist appointment reads derive ownership
 from the practice, including records whose stored `dentist` field is absent or
 incorrect. Existing orphaned records after practice deletion are not removed by
 this task.
@@ -71,11 +72,8 @@ a separate inventory of existing orphaned records before any cleanup.
 
 ## Remaining limitations
 
-- The session is lost on browser refresh, and issued JWTs remain valid after
-  password changes until they expire.
 - Rate limiting is in memory. Dentist accounts lack professional verification.
-- Uploads are public and have only basic image checks.
-- Password reset remains unavailable without verified email delivery.
-- Tests use mocked persistence. MongoDB integration and concurrency remain unverified.
+- Verify browser behavior across multiple tabs before production activation.
+- Production activation of password reset requires approved live email delivery.
 - Appointment state transitions have no API workflow.
 - Vite still warns about a bundle larger than 500 kB.

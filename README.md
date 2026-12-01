@@ -1,59 +1,45 @@
-# Zahnarzt-Praxen-App #
+# ZahnarztPraxen
 
-A full‑stack web application for browsing dental clinics, viewing details, and adding ratings and comments.
-The project is split into two main parts: a Node.js/Express backend and a React frontend.
+ZahnarztPraxen is a React and Express application for browsing dental practices,
+managing appointments and favorites, and writing reviews. The backend uses
+MongoDB through Mongoose. Express can serve the compiled frontend in production.
 
-## Features #
+## Local development
 
-- List of dental clinics
-- Detailed clinic pages
-- User ratings and comments
-- Modern React UI
-- REST API built with Express
-- Clean and modular project structure
+1. Use a Node.js release supported by both package manifests. The security
+   integration suite was verified on Node.js 26.13.1 and npm 11.20.0.
+2. From the repository root, install the locked package trees.
 
-## Project Structure #
+   ```powershell
+   npm.cmd ci --prefix backend
+   npm.cmd ci --prefix frontend
+   ```
 
-Zahnarzt-Praxen-App/
-│
-├── backend/        # Node.js + Express API
-├── frontend/       # React application
-└── README.md
+3. Copy `backend/.env.example` to `backend/.env` and set a random JWT secret of
+   at least 32 bytes. For local MongoDB, the example URI selects `dental_local`
+   on `127.0.0.1:27017`. Password reset and profile uploads default to disabled.
+4. Start the API and frontend in separate terminals.
 
-## Getting Started #
+   ```powershell
+   npm.cmd run dev --prefix backend
+   npm.cmd run dev --prefix frontend
+   ```
 
-1. Clone the repository
-git clone <https://github.com/vitalielozan/Zahnarzt-Praxen-App.git>
-cd Zahnarzt-Praxen-App
+   Vite serves `http://localhost:3000` and proxies `/api` to port 5000.
 
-## Backend Setup (Node.js + Express) #
+Use the backend and frontend lockfiles for reproducible installs. The root
+package delegates to both subprojects and has no dependencies of its own.
+Its lockfile is needed only if a workflow invokes `npm ci` at the root.
 
-cd backend
-npm install
-npm start
+## Validation and security configuration
 
-The backend will start on the configured port (commonly <http://localhost:3001>).
-
-## Frontend Setup (React) #
-
-cd frontend
-npm install
-npm start
-
-The frontend will run on <http://localhost:3000>.
-
-(Adjust based on your actual backend implementation.)
-
-## Technologies Used #
-
-### Frontend #
-
-- React
-- JavaScript
-- CSS / HTML
-
-### Backend #
-
-- Node.js
-- Express
-- JSON or database storage (depending on your setup)
+- Regression tests and frontend checks use `npm.cmd run test --prefix backend`,
+  `npm.cmd run lint --prefix frontend`, and `npm.cmd run build --prefix frontend`.
+- The [isolated MongoDB integration procedure](backend/INTEGRATION_TESTING.md)
+  documents database selection, the explicit test configuration and cleanup.
+- The [authorization matrix](backend/AUTHORIZATION.md) and [session policy](backend/SESSION_SECURITY.md)
+  describe the protected API and browser session behavior.
+- See [profile media](backend/MEDIA_SECURITY.md) and [password reset](backend/PASSWORD_RESET.md)
+  for local testing, activation and production prerequisites.
+- The [security completion report](docs/SECURITY_COMPLETION_REPORT.md) records
+  validation results and pending production work.

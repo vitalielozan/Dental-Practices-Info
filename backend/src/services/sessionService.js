@@ -76,7 +76,7 @@ export async function refreshSession(refresh) {
       $set: { refreshHash: hashToken(next) },
       $push: { used: { hash, rotatedAt: now } },
       $inc: { rotationCount: 1 },
-    }, { new: true, projection: 'expiresAt' });
+    }, { returnDocument: 'after', projection: 'expiresAt' });
     if (rotated) {
       return { status: 200, user, refresh: next, expiresAt: rotated.expiresAt, token: accessToken(user, rotated, now) };
     }

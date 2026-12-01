@@ -18,6 +18,7 @@ const sessionSchema = new mongoose.Schema({
 
 sessionSchema.index({ refreshHash: 1 }, { unique: true });
 sessionSchema.index({ 'used.hash': 1 });
+sessionSchema.index({ user: 1 });
 sessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 export default mongoose.model('Session', sessionSchema);

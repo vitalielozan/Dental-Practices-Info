@@ -39,7 +39,7 @@ export function createProfileMediaRouter({
       const user = await User.findOneAndUpdate(
         { _id: req.user._id, profileImageUrl: req.user.profileImageUrl ?? null },
         { $set: { profileImageUrl: imageUrl } },
-        { new: true, projection: OWN_USER_FIELDS, writeConcern: { w: 'majority' } },
+        { returnDocument: 'after', projection: OWN_USER_FIELDS, writeConcern: { w: 'majority' } },
       );
       if (!user) {
         await discardCandidate();
