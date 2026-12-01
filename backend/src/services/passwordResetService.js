@@ -1,27 +1,46 @@
-import crypto from 'crypto';
+import { randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import User from '../models/User.js';
+import { passwordResetEmail } from './passwordResetEmail.js';
+import { createResetToken, hashResetToken, resetTokenPattern } from './resetTokens.js';
+import { validNewPassword } from './passwordPolicy.js';
 
-// No verified email sender is configured. Keep both public reset endpoints closed.
-export const isResetDeliveryAvailable = () => false;
+const resetFields = { resetPasswordToken: 1, resetPasswordExpire: 1 };
+const acknowledged = { writeConcern: { w: 'majority' } };
+const queryTimeout = { maxTimeMS: 5000 };
 
-export const RESET_UNAVAILABLE_MESSAGE = 'Password reset is temporarily unavailable.';
+export async function requestPasswordReset(email, locale, config, send) {
+  const { token, hash, expiresAt } = createResetToken(config.minutes);
+  const account = await User.findOneAndUpdate({ email }, {
+    $set: { resetPasswordToken: hash, resetPasswordExpire: expiresAt },
+  }, { ...acknowledged, ...queryTimeout, projection: 'email' });
+  if (!account) return;
+
+  try {
+    await send(passwordResetEmail({ to: account.email, locale, token, ...config }));
+  } catch {
+    // A failed send must not clear a different request's token.
+    await User.updateOne({ _id: account._id, resetPasswordToken: hash }, {
+      $unset: resetFields,
+    }, { ...acknowledged, ...queryTimeout });
+  }
+}
 
 export async function consumeResetToken(resetToken, newPassword) {
-  if (!/^[a-f0-9]{64}$/i.test(resetToken) || typeof newPassword !== 'string' || newPassword.length < 8) {
+  if (typeof resetToken !== 'string' || !resetTokenPattern.test(resetToken) || !validNewPassword(newPassword)) {
     return null;
   }
 
-  const hashedToken = crypto.createHash('sha256').update(resetToken).digest('hex');
+  const hashedToken = hashResetToken(resetToken);
   const hashedPassword = await bcrypt.hash(newPassword, 10);
 
   // The token match and removal happen in one database operation, so a replay loses the race.
   return User.findOneAndUpdate(
     { resetPasswordToken: hashedToken, resetPasswordExpire: { $gt: new Date() } },
     {
-      $set: { password: hashedPassword },
-      $unset: { resetPasswordToken: 1, resetPasswordExpire: 1 },
+      $set: { password: hashedPassword, sessionVersion: randomBytes(16).toString('hex') },
+      $unset: resetFields,
     },
-    { returnDocument: 'after', runValidators: true },
+    { ...acknowledged, ...queryTimeout, projection: '_id', returnDocument: 'after', runValidators: true },
   );
 }

@@ -83,7 +83,10 @@ function publicError(error) {
   if (error?.response) {
     safe.response = {
       status: error.response.status,
-      data: { message: typeof error.response.data?.message === 'string' ? error.response.data.message : undefined },
+    data: {
+      message: typeof error.response.data?.message === 'string' ? error.response.data.message : undefined,
+      code: error.response.data?.code === 'INVALID_RESET_LINK' ? 'INVALID_RESET_LINK' : undefined,
+    },
     };
   }
   return safe;

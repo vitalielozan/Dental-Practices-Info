@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
-import crypto from 'crypto';
+import { createResetToken } from '../services/resetTokens.js';
 
 const Schema = mongoose.Schema;
 
@@ -17,6 +17,11 @@ const UserSchema = new Schema(
   },
   { timestamps: true },
 );
+
+UserSchema.index({ resetPasswordToken: 1 }, {
+  unique: true,
+  partialFilterExpression: { resetPasswordToken: { $type: 'string' } },
+});
 
 UserSchema.set('toJSON', {
   transform: (_document, value) => {
@@ -39,13 +44,10 @@ UserSchema.methods.comparePassword = async function (candidatePassword) {
 };
 
 UserSchema.methods.generateResetToken = function () {
-  const resetToken = crypto.randomBytes(32).toString('hex');
-  this.resetPasswordToken = crypto
-    .createHash('sha256')
-    .update(resetToken)
-    .digest('hex');
-  this.resetPasswordExpire = new Date(Date.now() + 15 * 60 * 1000);
-  return resetToken;
+  const { token, hash, expiresAt } = createResetToken();
+  this.resetPasswordToken = hash;
+  this.resetPasswordExpire = expiresAt;
+  return token;
 };
 
 const User = mongoose.model('User', UserSchema);

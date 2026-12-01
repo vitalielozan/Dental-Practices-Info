@@ -331,7 +331,7 @@ test('reset tokens are random, hashed, short lived, and absent from JSON', () =>
   assert.match(first, /^[a-f0-9]{64}$/);
   assert.notEqual(first, second);
   assert.notEqual(user.resetPasswordToken, second);
-  assert.equal(user.resetPasswordToken, crypto.createHash('sha256').update(second).digest('hex'));
+  assert.equal(user.resetPasswordToken, crypto.createHash('sha256').update(`password-reset:v1:${second}`).digest('hex'));
   const remaining = user.resetPasswordExpire.getTime() - Date.now();
   assert.ok(remaining > 14 * 60 * 1000 && remaining <= 15 * 60 * 1000);
   const json = user.toJSON();
@@ -342,11 +342,12 @@ test('reset tokens are random, hashed, short lived, and absent from JSON', () =>
 
 test('atomic reset consumes a token once and rejects expiry', async (t) => {
   const rawToken = 'b'.repeat(64);
-  const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+  const tokenHash = crypto.createHash('sha256').update(`password-reset:v1:${rawToken}`).digest('hex');
   let storedExpiry = new Date(Date.now() + 60_000);
   let storedHash = tokenHash;
   t.mock.method(User, 'findOneAndUpdate', async (filter, update) => {
     assert.ok(update.$set.password.startsWith('$2'));
+    assert.match(update.$set.sessionVersion, /^[a-f0-9]{32}$/);
     assert.deepEqual(update.$unset, { resetPasswordToken: 1, resetPasswordExpire: 1 });
     if (storedHash !== filter.resetPasswordToken || storedExpiry <= filter.resetPasswordExpire.$gt) return null;
     storedHash = null;

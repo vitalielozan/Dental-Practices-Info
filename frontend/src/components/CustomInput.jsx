@@ -1,41 +1,29 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
-function CustomInput({ value, onChange, placeholder, label, type }) {
+function CustomInput({ label, type, id, ...inputProps }) {
+  const { t } = useTranslation('auth');
+  const generatedId = useId();
+  const inputId = id || generatedId;
   const [showPassword, setShowPassword] = useState(false);
 
-  const toggleShowPassword = () => {
-    setShowPassword(!showPassword);
-  };
   return (
     <div>
-      <label className='text-sm ms-2'>{label}</label>
+      <label className='text-sm ms-2' htmlFor={inputId}>{label}</label>
       <div className='input-box'>
         <input
-          type={
-            type === 'password' ? (showPassword ? 'text' : 'password') : type
-          }
-          placeholder={placeholder}
+          {...inputProps}
+          id={inputId}
+          type={type === 'password' && showPassword ? 'text' : type}
           className='w-full bg-transparent outline-none'
-          value={value}
-          onChange={(e) => onChange(e)}
         />
         {type === 'password' && (
-          <>
-            {showPassword ? (
-              <Eye
-                size={22}
-                className='cursor-pointer text-indigo-500'
-                onClick={() => toggleShowPassword()}
-              />
-            ) : (
-              <EyeOff
-                size={22}
-                className='cursor-pointer text-gray-500'
-                onClick={() => toggleShowPassword()}
-              />
-            )}
-          </>
+          <button type='button' className='cursor-pointer text-current'
+            aria-label={t(showPassword ? 'hidePassword' : 'showPassword')}
+            aria-controls={inputId} onClick={() => setShowPassword((visible) => !visible)}>
+            {showPassword ? <Eye size={22} /> : <EyeOff size={22} />}
+          </button>
         )}
       </div>
     </div>

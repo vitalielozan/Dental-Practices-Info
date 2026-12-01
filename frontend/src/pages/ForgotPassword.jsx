@@ -7,7 +7,7 @@ import { API_PATHS } from '@/services/apiPaths.js';
 import AuthLayout from '@/layouts/AuthLayout.jsx';
 
 function ForgotPassword() {
-  const { t } = useTranslation(['auth', 'header']);
+  const { t, i18n } = useTranslation(['auth', 'header', 'common']);
   const [email, setEmail] = useState('');
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
@@ -19,14 +19,14 @@ function ForgotPassword() {
     try {
       await axiosInstance.post(
         API_PATHS.AUTH.FORGOT_PASSWORD,
-        { email },
+        { email: email.trim(), locale: i18n.resolvedLanguage?.split('-')[0] === 'de' ? 'de' : 'en' },
       );
       setSuccess(t('auth:resetRequestReceived'));
       setError(null);
     } catch (error) {
-      setError(error.response?.status === 503
-        ? t('auth:resetUnavailable')
-        : error.response?.data?.message || t('auth:errorSomethingWrong'));
+      const status = error.response?.status;
+      setError(t(status === 429 ? 'auth:resetRateLimited' : status === 503
+        ? 'auth:resetUnavailable' : 'auth:errorSomethingWrong'));
       setSuccess(null);
     } finally {
       setLoading(false);
@@ -46,12 +46,13 @@ function ForgotPassword() {
             label={t('auth:emailAddress')}
             placeholder={t('auth:placeholderEmail')}
             type='email'
-            autoComplete='off'
+            autoComplete='email'
+            maxLength={254}
             required
           />
-          {error && <p className='pb-2.5 text-xs text-red-500'>{error}</p>}
+          {error && <p role='alert' className='pb-2.5 text-xs text-red-500'>{error}</p>}
           {success && (
-            <p className='pb-2.5 text-xs text-green-500'>{success}</p>
+            <p role='status' className='pb-2.5 text-xs text-green-500'>{success}</p>
           )}
           <button
             type='submit'

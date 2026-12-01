@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import User from '../models/User.js';
 import { serializeOwnUser } from '../services/userSerializer.js';
-import { RESET_UNAVAILABLE_MESSAGE, isResetDeliveryAvailable, consumeResetToken } from '../services/passwordResetService.js';
+import { validNewPassword } from '../services/passwordPolicy.js';
 import { hasOnlyFields, isObjectId, sameId } from '../middleware/authorization.js';
 import { cookieMatchesSession, createSession, revokePresentedSessions } from '../services/sessionService.js';
 import { clearRefreshCookie, readRefreshCookie, writeRefreshCookie } from '../middleware/sessionCookies.js';
@@ -28,7 +28,7 @@ export async function registerUser(req, res) {
 
   if (typeof fullName !== 'string' || !fullName.trim() ||
     typeof email !== 'string' || !email.trim() ||
-    typeof password !== 'string' || !password ||
+    !validNewPassword(password) ||
     !['patient', 'dentist'].includes(role) ||
     (profileImageUrl !== undefined && profileImageUrl !== null)) {
     return res.status(400).json({ message: 'All fields are required' });
@@ -92,6 +92,9 @@ export async function editUser(req, res) {
   if (newPassword.length < 8) {
     return res.status(400).json({ message: 'Password must be at least 8 characters long' });
   }
+  if (!validNewPassword(newPassword)) {
+    return res.status(400).json({ message: 'Password exceeds 72 UTF-8 bytes' });
+  }
   try {
     const user = await User.findById(req.user._id).select('+password +resetPasswordToken +resetPasswordExpire +sessionVersion');
     if (!user) {
@@ -154,44 +157,5 @@ export async function deleteUser(req, res) {
     res
       .status(500)
       .json({ message: 'Error deleting user' });
-  }
-}
-
-// forgot password
-export async function forgotPassword(req, res) {
-  // Never look up an address or issue a token until verified email delivery exists.
-  // The same response is returned for known and unknown addresses.
-  return res.status(503).json({ message: RESET_UNAVAILABLE_MESSAGE });
-}
-
-// reset password
-export async function resetPassword(req, res) {
-  if (!isResetDeliveryAvailable()) {
-    return res.status(503).json({ message: RESET_UNAVAILABLE_MESSAGE });
-  }
-  const { resetToken, newPassword } = req.body;
-
-  if (!resetToken || !newPassword) {
-    return res
-      .status(400)
-      .json({ message: 'Reset token and new password are required' });
-  }
-
-  try {
-    const user = await consumeResetToken(resetToken, newPassword);
-
-    if (!user) {
-      return res
-        .status(400)
-        .json({ message: 'Invalid or expired reset token' });
-    }
-
-    res.status(200).json({
-      message: 'Password reset successfully',
-    });
-  } catch (error) {
-    res
-      .status(500)
-      .json({ message: 'Error resetting password' });
   }
 }

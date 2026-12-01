@@ -6,7 +6,7 @@ export const API_PATHS = {
     LOGIN: '/auth/login',
     REFRESH: '/auth/refresh',
     LOGOUT: '/auth/logout',
-    FORGOT_PASSWORD: 'auth/forgot-password',
+    FORGOT_PASSWORD: '/auth/forgot-password',
     RESET_PASSWORD: '/auth/reset-password',
     GET_USER_INFO: '/auth/get-user',
     EDIT_USER: '/auth/edit-user',
