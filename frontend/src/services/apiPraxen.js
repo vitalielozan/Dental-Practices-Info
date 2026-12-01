@@ -1,18 +1,14 @@
 import axiosInstance from './axiosInstance';
 import { API_PATHS } from './apiPaths';
 
-// get praxen
-export async function getDataFromApi(isHome = false) {
-  try {
-    const apiUrl = isHome
-      ? `${API_PATHS.PRAXEN.GET_ALL_PRAXEN}?_limit=3`
-      : API_PATHS.PRAXEN.GET_ALL_PRAXEN;
-    const response = await axiosInstance.get(apiUrl);
-    return response.data;
-  } catch (error) {
-    console.error('Error fetching praxen', error.message);
-    throw error;
-  }
+export async function searchPractices(params, signal) {
+  const response = await axiosInstance.get(API_PATHS.PRAXEN.SEARCH, { params, signal });
+  return response.data;
+}
+
+export async function getOwnedPractice(id, signal) {
+  const response = await axiosInstance.get(API_PATHS.PRAXEN.GET_OWNED(id), { signal });
+  return response.data;
 }
 
 // get user praxen

@@ -2,6 +2,12 @@ import { defaultResetMinutes } from '../services/resetTokens.js';
 
 export const emailAddressPattern = /^[^\s@<>(),;:"\\]+@[^\s@<>(),;:"\\]+\.[^\s@<>(),;:"\\]+$/u;
 
+function validSender(value) {
+  if (typeof value !== 'string' || value.length > 254 || /[\p{Cc}\p{Cf}]/u.test(value)) return false;
+  const named = /^[\p{L}\p{N}][\p{L}\p{N} .&'-]{0,78} <([^<>]+)>$/u.exec(value);
+  return emailAddressPattern.test(named?.[1] ?? value);
+}
+
 export function passwordResetConfig(env = process.env) {
   if (env.PASSWORD_RESET_ENABLED !== 'true') return null;
   const minutes = env.PASSWORD_RESET_MINUTES ?? String(defaultResetMinutes);
@@ -21,6 +27,6 @@ export function passwordResetConfig(env = process.env) {
   const key = env.RESEND_API_KEY;
   const from = env.EMAIL_FROM;
   if (env.EMAIL_PROVIDER !== 'resend' || !/^re_[a-zA-Z0-9_-]+$/.test(key ?? '') ||
-    typeof from !== 'string' || from.length > 254 || !emailAddressPattern.test(from)) return null;
+    !validSender(from)) return null;
   return { ...config, provider: 'resend', key, from };
 }

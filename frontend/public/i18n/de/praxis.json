@@ -1,4 +1,7 @@
 {
+  "confirmationPolicy": "Geben Sie die gewünschte Uhrzeit in der Zeitzone Europe/Berlin ein. Die Praxis muss Ihren Termin bestätigen.",
+  "invalidAppointmentTime": "Wählen Sie eine gültige zukünftige Berliner Uhrzeit. Wählen Sie bei einer Zeitumstellung eine eindeutige Uhrzeit.",
+  "duplicateAppointment": "Für diese Uhrzeit besteht bereits eine aktive Anfrage.",
   "title": "Zahnarztpraxis",
   "type": "Typ",
   "location": "Standort",

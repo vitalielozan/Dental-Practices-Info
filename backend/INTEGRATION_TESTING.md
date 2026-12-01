@@ -58,6 +58,12 @@ fault-injection test performs a real media database update and then simulates
 loss of the application acknowledgement. The mail adapter captures synthetic
 messages in memory and performs no external delivery.
 
+TASK 03 adds concurrent appointment transitions and duplicate prevention,
+archive and request ordering, archived history and owner visibility, idempotent
+concurrent favorites, validated reviews and paginated practice search. It also
+runs reconciliation on deliberately inconsistent synthetic data and monitors
+the driver's commands to verify that the diagnostic issues reads only.
+
 MongoDB 9.0.8 was verified as a standalone `mongod`. It accepted the exercised
 single-document atomic writes and `w: 'majority'` operations. On a standalone
 this supplies no replication evidence. These workflows use no multi-document

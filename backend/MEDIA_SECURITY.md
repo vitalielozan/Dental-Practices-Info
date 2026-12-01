@@ -101,8 +101,10 @@ up only the candidate the request created. The previous file is retained.
 After an ambiguous database error, the file is retained because the database
 update might already have committed. Crashes, failed cleanup, successful
 replacement and account deletion can leave files with no live reference.
-Account deletion prevents subsequent reads through session validation.
-Plan an inventory and a retention policy before implementing cleanup. Cleanup
+Account deletion prevents subsequent reads through session validation. The
+[read-only diagnostic](DATA_INTEGRITY.md#read-only-diagnostics) reports
+aggregate counts of referenced and unreferenced files. Approve a retention
+policy before implementing cleanup. Cleanup
 must identify entries by owner and reference, with a grace period for in-flight
 replacement. Existing legacy files are outside automated cleanup.
 

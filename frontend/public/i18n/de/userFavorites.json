@@ -1,4 +1,6 @@
 {
+  "practiceUnavailable": "Diese Praxis ist nicht mehr verfügbar.",
+  "loadFailed": "Ihre Favoriten konnten nicht geladen werden.",
   "favorites": "Favoriten",
   "noFavorites": "Sie haben noch keine Favoriten. Erkunden Sie unsere Zahnarztpraxen.",
   "view": "Ansehen",

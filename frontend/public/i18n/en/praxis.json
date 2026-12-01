@@ -1,4 +1,7 @@
 {
+  "confirmationPolicy": "Enter the desired time in Europe/Berlin. Your appointment requires confirmation from the practice.",
+  "invalidAppointmentTime": "Choose a valid future time in Berlin. If the clock changes on that day, select a time that occurs once.",
+  "duplicateAppointment": "You already have an active request for this time.",
   "title": "Dental Practice",
   "type": "Type",
   "location": "Location",

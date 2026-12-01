@@ -1,43 +1,54 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getMyFavorites, toggleFavoriteApi } from '@/services/apiFavorites.js';
+import { getMyFavorites, setFavorite } from '@/services/apiFavorites.js';
 import { Link } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import { apiErrorMessage } from '@/services/apiErrorMessage.js';
 
-const UserFavorites = () => {
+export default function UserFavorites() {
+  const userId = useSelector((state) => state.users.currentUser?._id);
+  return <FavoriteList key={userId} />;
+}
+
+function FavoriteList() {
   const { t } = useTranslation('userFavorites');
   const [favorites, setFavorites] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [removing, setRemoving] = useState(false);
 
   useEffect(() => {
+    const request = new AbortController();
     const fetchFavorites = async () => {
       setLoading(true);
       try {
-        const data = await getMyFavorites();
-        setFavorites(data.filter((favorite) => favorite.praxis?._id));
+        const data = await getMyFavorites(request.signal);
+        if (!request.signal.aborted) setFavorites(data);
       } catch (err) {
-        console.error(err);
-        setError(apiErrorMessage(err, t, t('errorRemovingFavorite')));
+        if (!request.signal.aborted) setError(apiErrorMessage(err, t, t('loadFailed')));
       } finally {
-        setLoading(false);
+        if (!request.signal.aborted) setLoading(false);
       }
     };
     fetchFavorites();
+    return () => request.abort();
   }, [t]);
 
-  const handleToggle = async (praxisId) => {
-    if (!window.confirm(t('removeConfirmation'))) return;
+  const handleRemove = async (praxisId) => {
+    if (removing || !window.confirm(t('removeConfirmation'))) return;
+    setRemoving(true);
+    setError('');
 
     try {
-      await toggleFavoriteApi(praxisId);
-      setFavorites((prev) => prev.filter((f) => f.praxis._id !== praxisId));
+      await setFavorite(praxisId, false);
+      setFavorites((prev) => prev.filter((f) => f.praxisId !== praxisId));
       setSuccess(t('favoritesRemoved'));
       setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
-      console.error(err);
       setError(apiErrorMessage(err, t, t('errorRemovingFavorite')));
+    } finally {
+      setRemoving(false);
     }
   };
 
@@ -55,7 +66,6 @@ const UserFavorites = () => {
         <h1 className='text-3xl font-bold text-gray-900 dark:text-white mb-2'>
           {t('favorites')}
         </h1>
-        <p className='text-gray-600 dark:text-gray-400'>{t('noFavorites')}</p>
       </div>
 
       {error && (
@@ -73,7 +83,7 @@ const UserFavorites = () => {
         </div>
       )}
 
-      {favorites.length === 0 ? (
+      {favorites.length === 0 ? !error && (
         <div className='bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-8 text-center'>
           <div className='text-gray-400 dark:text-gray-500 mb-4'>
             <svg
@@ -110,7 +120,7 @@ const UserFavorites = () => {
               <div className='flex flex-col md:flex-row md:items-center md:justify-between gap-4'>
                 <div className='flex-1'>
                   <h3 className='text-lg font-semibold text-gray-900 dark:text-white'>
-                    {f.praxis?.title}
+                    {f.praxis?.title ?? t('practiceUnavailable')}
                   </h3>
                   <div className='flex items-center gap-2 mt-3 text-sm text-gray-600 dark:text-gray-400'>
                     <svg
@@ -136,14 +146,15 @@ const UserFavorites = () => {
                   </div>
                 </div>
                 <div className='flex gap-2'>
-                  <Link
+                  {f.praxis && <Link
                     to={`/praxis/${f.praxis?._id}`}
                     className='px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition-colors'
                   >
                     {t('view')}
-                  </Link>
+                  </Link>}
                   <button
-                    onClick={() => handleToggle(f.praxis._id)}
+                    onClick={() => handleRemove(f.praxisId)}
+                    disabled={removing || !f.praxisId}
                     className='px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-medium hover:bg-red-700 transition-colors'
                   >
                     {t('remove')}
@@ -156,6 +167,4 @@ const UserFavorites = () => {
       )}
     </div>
   );
-};
-
-export default UserFavorites;
+}

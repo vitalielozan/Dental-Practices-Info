@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowRight, MapPin } from 'lucide-react';
 
 const UserPraxenListing = ({ praxis }) => {
-  const { t } = useTranslation('userPraxen');
+  const { t } = useTranslation(['userPraxen', 'userPraxis']);
   const navigate = useNavigate();
   const [showFullDesc, setShowFullDesc] = useState(false);
   let description = praxis?.praxis.description || '';
@@ -30,6 +30,7 @@ const UserPraxenListing = ({ praxis }) => {
         <div className='mb-6'>
           <div className='text-sm my-2'>{praxis?.type}</div>
           <h3 className='card-title'>{praxis?.title}</h3>
+          {praxis?.archivedAt && <p>{t('userPraxis:archived')}</p>}
         </div>
         <div className='mb-5 text-sm'>{description}</div>
         <button

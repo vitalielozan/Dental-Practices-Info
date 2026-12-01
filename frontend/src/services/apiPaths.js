@@ -15,7 +15,9 @@ export const API_PATHS = {
   PRAXEN: {
     ADD_PRAXIS: '/praxen',
     GET_ALL_PRAXEN: '/praxen',
+    SEARCH: '/praxen/search',
     GET_USER_PRAXEN: (userId) => `/praxen/user/${userId}`,
+    GET_OWNED: (id) => `/praxen/owned/${id}`,
     GET_PRAXIS: (praxisId) => `/praxen/${praxisId}`,
     EDIT_PRAXIS: (praxisId) => `/praxen/${praxisId}`,
     DELETE_PRAXIS: (praxisId) => `/praxen/${praxisId}`,
@@ -28,10 +30,10 @@ export const API_PATHS = {
     CREATE: '/appointments',
     GET_ME: '/appointments/me',
     GET_DENTIST: '/appointments/dentist',
-    DELETE: (id) => `/appointments/${id}`,
+    STATUS: (id) => `/appointments/${id}/status`,
   },
   FAVORITES: {
-    TOGGLE: '/favorites',
+    ITEM: (praxisId) => `/favorites/${praxisId}`,
     GET_ME: '/favorites/me',
   },
   COMMENTS: {

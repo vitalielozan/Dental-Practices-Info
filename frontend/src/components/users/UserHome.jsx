@@ -7,7 +7,7 @@ const UserHome = () => {
   const currentUser = useSelector((state) => state.users.currentUser);
 
   return (
-    <>{currentUser?.role === 'dentist' ? <DentistHome /> : <PatientHome />}</>
+    <>{currentUser?.role === 'dentist' ? <DentistHome key={currentUser._id} /> : <PatientHome />}</>
   );
 };
 

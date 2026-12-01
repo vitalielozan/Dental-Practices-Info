@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, MapPin, Heart, Trash2, Edit, Star } from 'lucide-react';
 import { getPraxisThunk } from '@/state/praxenSlice.js';
-import { toggleFavoriteApi, getMyFavorites } from '@/services/apiFavorites.js';
+import { setFavorite, getMyFavorites } from '@/services/apiFavorites.js';
 import { createAppointment } from '@/services/apiAppointments.js';
 import { apiErrorMessage } from '@/services/apiErrorMessage.js';
 import PraxisComments from './PraxisComments.jsx';
@@ -14,10 +14,11 @@ import { Mail, Phone } from 'lucide-react';
 
 const PraxisDetails = () => {
   const { t } = useTranslation(['praxis', 'userPraxis']);
-  const praxis = useSelector((state) => state.praxen?.currentPraxis);
+  const currentPraxis = useSelector((state) => state.praxen?.currentPraxis);
   const loading = useSelector((state) => state.praxen.loading);
   const currentUser = useSelector((state) => state.users.currentUser);
   const { id } = useParams();
+  const praxis = currentPraxis?._id === id ? currentPraxis : null;
   const dispatch = useDispatch();
   const todayDate = new Date();
   const today = todayDate.toLocaleString('de-DE', { weekday: 'long' });
@@ -26,6 +27,7 @@ const PraxisDetails = () => {
     todayDate.toLocaleString('en-US', { weekday: 'long' }).toLowerCase().trim(),
   ];
   const [isFavorite, setIsFavorite] = useState(false);
+  const [savingFavorite, setSavingFavorite] = useState(false);
   const [appointmentDate, setAppointmentDate] = useState('');
   const [creatingAppointment, setCreatingAppointment] = useState(false);
   const [appointmentError, setAppointmentError] = useState('');
@@ -50,7 +52,7 @@ const PraxisDetails = () => {
         await dispatch(getPraxisThunk(id)).unwrap();
         if (currentUser?.role === 'patient') {
           const favorites = await getMyFavorites();
-          const isFav = favorites.some((fav) => fav.praxis?._id === id);
+          const isFav = favorites.some((fav) => fav.praxisId === id);
           setIsFavorite(isFav);
         }
       } catch (error) {
@@ -66,8 +68,10 @@ const PraxisDetails = () => {
       toast.warning(t('praxis:onlyPatients'));
       return;
     }
+    if (savingFavorite) return;
+    setSavingFavorite(true);
     try {
-      await toggleFavoriteApi(id);
+      await setFavorite(id, !isFavorite);
       setIsFavorite(!isFavorite);
       toast.success(
         isFavorite
@@ -75,8 +79,9 @@ const PraxisDetails = () => {
           : t('praxis:addedToFavorites'),
       );
     } catch (error) {
-      console.error('Error toggling favorite', error);
       toast.error(apiErrorMessage(error, t, t('praxis:failedToUpdateFavorite')));
+    } finally {
+      setSavingFavorite(false);
     }
   };
 
@@ -98,8 +103,9 @@ const PraxisDetails = () => {
       setAppointmentSuccess(t('praxis:appointmentRequested'));
       setTimeout(() => setAppointmentSuccess(''), 3000);
     } catch (err) {
-      console.error(err);
-      setAppointmentError(apiErrorMessage(err, t, t('praxis:errorCreatingAppointment')));
+      const code = err.response?.data?.code;
+      setAppointmentError(code === 'INVALID_APPOINTMENT_TIME' ? t('praxis:invalidAppointmentTime') :
+        code === 'DUPLICATE_APPOINTMENT' ? t('praxis:duplicateAppointment') : apiErrorMessage(err, t, t('praxis:errorCreatingAppointment')));
     } finally {
       setCreatingAppointment(false);
     }
@@ -114,6 +120,11 @@ const PraxisDetails = () => {
       </section>
     );
   }
+
+  if (!praxis) return <section className='container mx-auto p-6'>
+    <p role='alert'>{t('praxis:failedLoadPractice')}</p>
+    <Link to='/praxen' className='btn mt-3'>{t('praxis:backToOverview')}</Link>
+  </section>;
 
   return (
     <>
@@ -138,6 +149,7 @@ const PraxisDetails = () => {
                   {currentUser?.role === 'patient' && (
                     <button
                       onClick={handleToggleFavorite}
+                      disabled={savingFavorite}
                       className='btn btn-ghost btn-circle text-2xl'
                       title={
                         isFavorite
@@ -298,12 +310,15 @@ const PraxisDetails = () => {
                 </div>
               )}
               <form onSubmit={handleCreateAppointment} className='space-y-4'>
+                <p className='text-sm'>{t('praxis:confirmationPolicy')}</p>
                 <div>
-                  <label className='block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2'>
+                  <label htmlFor='appointment-time' className='block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2'>
                     {t('praxis:dateTime')}
                   </label>
                   <input
                     type='datetime-local'
+                    id='appointment-time'
+                    required
                     value={appointmentDate}
                     onChange={(e) => setAppointmentDate(e.target.value)}
                     className='w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent dark:bg-gray-700 dark:text-white'

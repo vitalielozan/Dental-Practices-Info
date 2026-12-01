@@ -4,11 +4,8 @@ import HomeCards from '@/components/HomeCards.jsx';
 import PraxisListing from '@/components/praxis/PraxisListing.jsx';
 
 import SearchBar from '@/components/SearchBar.jsx';
-import { useSelector } from 'react-redux';
 
 function Home() {
-  const query = useSelector((state) => state.search.query);
-
   return (
     <>
       {/* Search Bar */}
@@ -21,7 +18,7 @@ function Home() {
       <HomeCards />
 
       {/*  Browse Jobs  */}
-      <PraxisListing isHome={true} query={query} />
+      <PraxisListing isHome />
     </>
   );
 }

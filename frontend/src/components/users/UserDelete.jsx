@@ -30,8 +30,7 @@ const UserDelete = () => {
       toast.success(t('userDeletedSuccess'));
       navigate('/');
     } catch (error) {
-      console.error('Error deleting user', error);
-      toast.error(t('userDeletedError'));
+      toast.error(t(error.response?.data?.code === 'ACTIVE_PRACTICES' ? 'archivePracticesBeforeDeletion' : 'userDeletedError'));
     }
   };
 

@@ -6,11 +6,13 @@ const CommentSchema = new mongoose.Schema(
       type: String,
       required: true,
       minlength: 3,
+      maxlength: 2000,
     },
     rating: {
       type: Number,
       min: 1,
       max: 5,
+      validate: Number.isInteger,
       required: true,
     },
     user: {
@@ -28,6 +30,8 @@ const CommentSchema = new mongoose.Schema(
     timestamps: true,
   }
 );
+
+CommentSchema.index({ praxis: 1, createdAt: -1, _id: -1 });
 
 const Comment = mongoose.model('Comment', CommentSchema);
 

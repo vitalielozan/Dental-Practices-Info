@@ -1,4 +1,5 @@
 {
+  "archived": "Archived practice",
   "myPractice": "My Practice",
   "noPracticesFound": "No practices found",
   "address": "Address",
@@ -7,8 +8,10 @@
   "contactPhone": "Contact Phone",
   "managePractice": "Manage Practice",
   "editPractice": "Edit Practice",
-  "deletePractice": "Delete Practice",
-  "deletedSuccessfully": "Practice successfully deleted",
-  "canOnlyDeleteOwn": "You can only delete your own practice",
-  "deleteFailed": "Failed to delete practice"
+  "deletePractice": "Archive practice",
+  "deletedSuccessfully": "Practice archived",
+  "canOnlyDeleteOwn": "You can only archive your own practice",
+  "deleteFailed": "The practice could not be archived.",
+  "archiveConfirmation": "Archive this practice? It will disappear from public search and stop receiving requests.",
+  "loadFailed": "The practice could not be loaded."
 }

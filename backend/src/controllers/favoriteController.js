@@ -1,32 +1,47 @@
 import Favorite from '../models/Favorite.js';
 import Praxis from '../models/Praxis.js';
-import { hasOnlyFields, isObjectId } from '../middleware/authorization.js';
+import { hasOnlyFields } from '../middleware/authorization.js';
 import { serializeFavorite } from '../services/resourceSerializers.js';
+import { activePractice, withMutationScope } from '../services/practiceLifecycle.js';
 
-export async function toggleFavorite(req, res) {
-  const { praxisId } = req.body || {};
-  if (!hasOnlyFields(req.body, ['praxisId']) || !isObjectId(praxisId)) {
-    return res.status(400).json({ message: 'Invalid praxis ID or fields' });
-  }
+const emptyBody = (req) => req.body === undefined || hasOnlyFields(req.body, []);
+const ownFavorite = (req) => ({ user: req.user._id, praxis: req.params.praxisId });
+
+export async function addFavorite(req, res) {
+  if (!emptyBody(req)) return res.status(400).json({ message: 'Invalid favorite fields' });
   try {
-    if (!await Praxis.exists({ _id: praxisId })) {
-      return res.status(404).json({ message: 'Praxis not found' });
-    }
-    const filter = { user: req.user._id, praxis: praxisId };
-    const existing = await Favorite.findOneAndDelete(filter);
-    if (existing) {
-      return res.status(200).json({ message: 'Removed from favorites' });
-    }
-    const favorite = await Favorite.create(filter);
-    res.status(201).json(serializeFavorite(favorite));
+    return await withMutationScope('practice', req.params.praxisId, async () => {
+      if (!await Praxis.exists({ _id: req.params.praxisId, ...activePractice })) {
+        return res.status(404).json({ message: 'Praxis not found' });
+      }
+      const now = new Date();
+      const filter = ownFavorite(req);
+      await Favorite.updateOne(filter, { $setOnInsert: { ...filter, createdAt: now, updatedAt: now } }, {
+        upsert: true, runValidators: true, timestamps: false,
+      });
+      return res.sendStatus(204);
+    });
+  } catch (error) {
+    if (error.code === 11000) return res.sendStatus(204);
+    return res.status(500).json({ message: 'Error saving favorite' });
+  }
+}
+
+export async function removeFavorite(req, res) {
+  if (!emptyBody(req)) return res.status(400).json({ message: 'Invalid favorite fields' });
+  try {
+    await Favorite.deleteOne(ownFavorite(req));
+    return res.sendStatus(204);
   } catch {
-    res.status(500).json({ message: 'Error toggling favorite' });
+    return res.status(500).json({ message: 'Error removing favorite' });
   }
 }
 
 export async function getFavoritesByUser(req, res) {
   try {
-    const favorites = await Favorite.find({ user: req.user._id }).populate('praxis');
+    const favorites = await Favorite.find({ user: req.user._id }).populate({
+      path: 'praxis', match: activePractice, transform: (doc, id) => doc ?? id,
+    });
     res.status(200).json(favorites.map(serializeFavorite));
   } catch {
     res.status(500).json({ message: 'Error fetching favorites' });

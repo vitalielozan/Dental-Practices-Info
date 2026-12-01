@@ -153,6 +153,7 @@ function PraxisComments({ praxisId }) {
               <div className='mb-3'>{renderStars(newRating, setNewRating)}</div>
 
               <textarea
+                maxLength={2000}
                 value={newComment}
                 onChange={(e) => setNewComment(e.target.value)}
                 placeholder={t('sharExperience')}
@@ -199,6 +200,7 @@ function PraxisComments({ praxisId }) {
                       </p>
                       {renderStars(editRating, setEditRating)}
                       <textarea
+                        maxLength={2000}
                         value={editText}
                         onChange={(e) => setEditText(e.target.value)}
                         className='textarea textarea-bordered w-full'

@@ -10,7 +10,8 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "test": "node --test test/*.test.js",
-    "test:integration": "node --test test/integration/security.integration.js"
+    "test:integration": "node --test test/integration/*.integration.js",
+    "inspect:data": "node scripts/inspectDataIntegrity.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

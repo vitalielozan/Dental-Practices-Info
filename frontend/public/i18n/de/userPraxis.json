@@ -1,4 +1,5 @@
 {
+  "archived": "Archivierte Praxis",
   "myPractice": "Ihre Praxis",
   "noPracticesFound": "Keine Praxen gefunden",
   "address": "Anschrift",
@@ -7,8 +8,10 @@
   "contactPhone": "Kontakt Telefon",
   "managePractice": "Praxis verwalten",
   "editPractice": "Praxis Bearbeiten",
-  "deletePractice": "Praxis Löschen",
-  "deletedSuccessfully": "Praxis erfolgreich gelöscht",
-  "canOnlyDeleteOwn": "Sie dürfen nur Ihre eigene Praxis löschen",
-  "deleteFailed": "Löschen der Praxis fehlgeschlagen"
+  "deletePractice": "Praxis archivieren",
+  "deletedSuccessfully": "Praxis archiviert",
+  "canOnlyDeleteOwn": "Sie dürfen nur Ihre eigene Praxis archivieren",
+  "deleteFailed": "Die Praxis konnte nicht archiviert werden.",
+  "archiveConfirmation": "Praxis archivieren? Sie verschwindet aus der öffentlichen Suche und erhält keine neuen Anfragen.",
+  "loadFailed": "Die Praxis konnte nicht geladen werden."
 }

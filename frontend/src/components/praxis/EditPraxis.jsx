@@ -3,73 +3,42 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
-import { editPraxisThunk, getPraxenThunk } from '@/state/praxenSlice.js';
+import { editPraxisThunk } from '@/state/praxenSlice.js';
+import { getOwnedPractice } from '@/services/apiPraxen.js';
 import { Plus } from 'lucide-react';
 import { apiErrorMessage } from '@/services/apiErrorMessage.js';
 
+const weekdays = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'];
+
 function EditPraxis() {
-  const navigate = useNavigate();
-  const { t } = useTranslation(['praxisForm', 'praxis']);
-  const dispatch = useDispatch();
   const { id } = useParams();
-  const praxen = useSelector((state) => state.praxen.praxen);
-  const currentPraxis = praxen.find((p) => p._id === id);
+  const userId = useSelector((state) => state.users.currentUser?._id);
+  return <PracticeEditor key={`${userId}/${id}`} id={id} />;
+}
 
-  const dayKeys = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'];
-  const getInitialWorkingHours = () =>
-    dayKeys.map((day) => ({
-      day: t(`praxisForm:days.${day}`),
-      open: '',
-      close: '',
-    }));
-
-  const defaultFormData = {
-    title: '',
-    type: '',
-    location: '',
-    services: [''],
-    workingHours: getInitialWorkingHours(),
-    praxis: {
-      description: '',
-      address: [],
-      contactEmail: '',
-      contactPhone: '',
-    },
-  };
-
-  const [formData, setFormData] = useState(currentPraxis || defaultFormData);
+function PracticeEditor({ id }) {
+  const navigate = useNavigate();
+  const { t } = useTranslation(['praxisForm', 'praxis', 'userPraxis', 'userAppointments']);
+  const dispatch = useDispatch();
+  const [formData, setFormData] = useState(null);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
-    if (!currentPraxis) {
-      (async () => {
-        try {
-          const resultAction = await dispatch(getPraxenThunk());
-          const allPraxen = resultAction.payload;
-          const foundPraxis = allPraxen.find((p) => p._id === id);
-          if (foundPraxis) {
-            setFormData({
-              ...foundPraxis,
-              services: foundPraxis.services?.length
-                ? foundPraxis.services
-                : [''],
-              workingHours: foundPraxis.workingHours?.length
-                ? foundPraxis.workingHours
-                : defaultFormData.workingHours,
-              praxis: foundPraxis.praxis || defaultFormData.praxis,
-            });
-          }
-        } catch (error) {
-          console.error('Error fetching praxis', error);
-        }
-      })();
-    }
-  }, [
-    id,
-    currentPraxis,
-    dispatch,
-    defaultFormData.workingHours,
-    defaultFormData.praxis,
-  ]);
+    const request = new AbortController();
+    getOwnedPractice(id, request.signal).then(({ archivedAt, ...practice }) => {
+      if (request.signal.aborted) return;
+      if (archivedAt) setLoadError(true);
+      else setFormData({
+        ...practice,
+        services: practice.services?.length ? practice.services : [''],
+        workingHours: practice.workingHours?.length ? practice.workingHours :
+          weekdays.map((day) => ({ day: t(`praxisForm:days.${day}`), open: '', close: '' })),
+      });
+    }).catch(() => {
+      if (!request.signal.aborted) setLoadError(true);
+    });
+    return () => request.abort();
+  }, [id, t]);
 
   const handleInputChange = (event) => {
     const { name, value } = event.target;
@@ -177,6 +146,12 @@ function EditPraxis() {
       toast.error(apiErrorMessage(error, t, t('praxisForm:errorUpdate')));
     }
   };
+
+  if (!formData) {
+    return <p className='container mx-auto p-6' role={loadError ? 'alert' : 'status'}>
+      {t(loadError ? 'userPraxis:loadFailed' : 'userAppointments:loading')}
+    </p>;
+  }
 
   return (
     <section className=''>

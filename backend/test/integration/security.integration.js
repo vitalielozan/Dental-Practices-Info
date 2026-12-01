@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { createHash, randomBytes } from 'node:crypto';
-import { access, mkdtemp, readdir, realpath, rm } from 'node:fs/promises';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { access, mkdir, mkdtemp, readdir, realpath, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { setTimeout } from 'node:timers/promises';
@@ -13,6 +13,7 @@ import sharp from 'sharp';
 import { createTestEmailAdapter, linkFromEmail } from '../helpers/resetEmail.js';
 import { initialPassword, login, origin, refresh, register, replacementPassword, startApi } from './http.js';
 import { allocateIntegrationDatabase, integrationConfig } from './isolation.js';
+import { inspectDataIntegrity } from '../../src/services/reconciliation.js';
 
 let database;
 let directory;
@@ -240,16 +241,17 @@ test('real practice, appointment, favorite and comment authorization constrains 
   assert.equal((await cancel(otherDentist)).status, 404);
   assert.ok(await Appointment.exists({ _id: visitId, patient: patient.id, dentist: dentist.id }));
   assert.equal((await cancel(dentist)).status, 200);
-  assert.equal(await Appointment.exists({ _id: visitId }), null);
+  assert.equal((await Appointment.findById(visitId)).status, 'cancelled');
 
-  assert.equal((await post(request, '/favorites', { praxisId: id }, dentist)).status, 403);
-  assert.equal((await post(request, '/favorites', { praxisId: id, user: otherPatient.id }, patient)).status, 400);
-  assert.equal((await post(request, '/favorites', { praxisId: id }, patient)).status, 201);
+  const favoritePath = `/api/favorites/${id}`;
+  assert.equal((await request(favoritePath, { method: 'PUT', account: dentist })).status, 403);
+  assert.equal((await request(favoritePath, { method: 'PUT', body: { user: otherPatient.id }, account: patient })).status, 400);
+  assert.equal((await request(favoritePath, { method: 'PUT', account: patient })).status, 204);
   assert.deepEqual((await request('/api/favorites/me', { account: otherPatient })).data, []);
   assert.equal((await request('/api/favorites/me', { account: patient })).data.length, 1);
   assert.equal(await Favorite.countDocuments({ praxis: id, user: patient.id }), 1);
   await assert.rejects(Favorite.create({ praxis: id, user: patient.id }), { code: 11000 });
-  assert.equal((await post(request, '/favorites', { praxisId: id }, patient)).status, 200);
+  assert.equal((await request(favoritePath, { method: 'DELETE', account: patient })).status, 204);
   assert.equal(await Favorite.countDocuments({ praxis: id }), 0);
 
   const note = { praxisId: id, text: 'Synthetic review', rating: 4 };
@@ -272,6 +274,247 @@ test('real practice, appointment, favorite and comment authorization constrains 
 function syntheticPng(background) {
   return sharp({ create: { width: 48, height: 24, channels: 3, background } }).png().toBuffer();
 }
+
+const upcomingDate = () => new Date(Date.now() + 86_400_000).toISOString();
+const practiceInput = (title, overrides = {}) => ({
+  title, location: 'Test Berlin', services: ['Synthetic consultation'],
+  praxis: { address: [{ street: 'Example Way', hausNr: '1', zip: '12345', city: 'Test Berlin' }],
+    contactEmail: 'clinic@example.test', contactPhone: '000-000' }, ...overrides,
+});
+
+async function createPractice(request, dentist, title, overrides) {
+  const result = await post(request, '/praxen', practiceInput(title, overrides), dentist);
+  assert.equal(result.status, 201);
+  return result.data._id;
+}
+
+const change = (request, id, account, fromStatus, status) => request(`/api/appointments/${id}/status`, {
+  method: 'PATCH', account, body: { fromStatus, status },
+});
+
+test('real appointment transitions reject unauthorized and stale changes and preserve terminal history', async (t) => {
+  const request = await api(t);
+  const dentist = await register(request, 'dentist');
+  const outsider = await register(request, 'dentist');
+  const patient = await register(request);
+  const otherPatient = await register(request);
+  const praxisId = await createPractice(request, dentist, 'Synthetic workflow');
+  const date = upcomingDate();
+  for (const invalid of ['2025-01-01T10:00Z', '2030-02-31T12:00Z', '2030-09-10']) {
+    assert.equal((await post(request, '/appointments', { praxisId, date: invalid }, patient)).data.code, 'INVALID_APPOINTMENT_TIME');
+  }
+  assert.equal((await post(request, '/appointments', { praxisId, date, notes: 'unexpected' }, patient)).status, 400);
+  const book = () => post(request, '/appointments', { praxisId, date }, patient);
+  const duplicateRace = await Promise.all([book(), book()]);
+  assert.deepEqual(duplicateRace.map(({ status }) => status).sort(), [201, 409]);
+  assert.equal(await Appointment.countDocuments({ praxis: praxisId }), 1);
+  const visit = duplicateRace.find(({ status }) => status === 201).data;
+  assert.equal(visit.status, 'pending');
+  assert.equal((await change(request, visit._id, patient, 'pending', 'confirmed')).status, 403);
+  assert.equal((await change(request, visit._id, otherPatient, 'pending', 'cancelled')).status, 404);
+  assert.equal((await change(request, visit._id, outsider, 'pending', 'confirmed')).status, 404);
+  assert.equal((await change(request, visit._id, dentist, 'pending', 'completed')).status, 409);
+  const confirmed = await change(request, visit._id, dentist, 'pending', 'confirmed');
+  assert.equal(confirmed.status, 200);
+  assert.ok(confirmed.data.confirmedAt);
+  assert.equal((await change(request, visit._id, dentist, 'pending', 'declined')).status, 409);
+  assert.equal((await change(request, visit._id, dentist, 'confirmed', 'completed')).status, 409);
+  await Appointment.updateOne({ _id: visit._id }, { $set: { date: new Date(Date.now() - 60_000) } });
+  assert.equal((await change(request, visit._id, patient, 'confirmed', 'cancelled')).status, 409);
+  const completed = await change(request, visit._id, dentist, 'confirmed', 'completed');
+  assert.equal(completed.status, 200);
+  assert.ok(completed.data.completedAt);
+  assert.deepEqual(completed.data.allowedTransitions, []);
+  assert.equal((await change(request, visit._id, dentist, 'completed', 'cancelled')).status, 409);
+  assert.equal((await Appointment.findById(visit._id)).status, 'completed');
+});
+
+test('real concurrent dentist transitions have one winner and separate cancellation releases the duplicate key', async (t) => {
+  const request = await api(t);
+  const dentist = await register(request, 'dentist');
+  const patient = await register(request);
+  const praxisId = await createPractice(request, dentist, 'Synthetic transition race');
+  const date = upcomingDate();
+  const book = () => post(request, '/appointments', { praxisId, date }, patient);
+  const first = await book();
+  assert.equal(first.status, 201);
+  const id = first.data._id;
+  const results = await Promise.all(['confirmed', 'declined'].map((status) => change(request, id, dentist, 'pending', status)));
+  assert.deepEqual(results.map(({ status }) => status).sort(), [200, 409]);
+  const winner = results.find(({ status }) => status === 200).data.status;
+  assert.equal((await Appointment.findById(id)).status, winner);
+  if (winner === 'confirmed') assert.equal((await change(request, id, patient, 'confirmed', 'cancelled')).status, 200);
+  const next = await book();
+  assert.equal(next.status, 201);
+  const cancelled = await change(request, next.data._id, patient, 'pending', 'cancelled');
+  assert.equal(cancelled.status, 200);
+  assert.ok(cancelled.data.cancelledAt);
+  assert.equal((await change(request, next.data._id, dentist, 'cancelled', 'confirmed')).status, 409);
+  assert.equal((await Appointment.findById(next.data._id)).status, 'cancelled');
+});
+
+test('real practice archival hides public content and preserves authorized history and references', async (t) => {
+  const request = await api(t);
+  const dentist = await register(request, 'dentist');
+  const other = await register(request, 'dentist');
+  const patient = await register(request);
+  const praxisId = await createPractice(request, dentist, 'Synthetic archive example');
+  const praxisPath = `/api/praxen/${praxisId}`;
+  const favoritePath = `/api/favorites/${praxisId}`;
+  const body = { praxisId, date: upcomingDate() };
+  const existing = await post(request, '/appointments', body, patient);
+  assert.equal(existing.status, 201);
+  const review = await post(request, '/comments', { praxisId, text: 'Synthetic review', rating: 5 }, patient);
+  assert.equal(review.status, 201);
+  assert.equal((await request(favoritePath, { method: 'PUT', account: patient })).status, 204);
+  assert.equal((await request(`/api/auth/${dentist.id}`, { method: 'DELETE', account: dentist })).status, 409);
+  assert.equal((await request(praxisPath, { method: 'DELETE', account: other })).status, 404);
+  const archived = await request(praxisPath, { method: 'DELETE', account: dentist });
+  assert.equal(archived.status, 200);
+  assert.ok((await Praxis.findById(praxisId)).archivedAt);
+  assert.equal((await request(praxisPath)).status, 404);
+  const privatePath = `/api/praxen/owned/${praxisId}`;
+  assert.ok((await request(privatePath, { account: dentist })).data.archivedAt);
+  assert.equal((await request(privatePath, { account: other })).status, 404);
+  assert.equal((await request('/api/praxen/search?q=Synthetic%20archive')).data.total, 0);
+  assert.equal((await request(praxisPath, { method: 'PATCH', account: dentist, body: { title: 'After archive' } })).status, 404);
+  assert.equal((await post(request, '/appointments', body, patient)).status, 404);
+  assert.equal((await post(request, '/comments', { praxisId, text: 'Other review', rating: 4 }, patient)).status, 404);
+  assert.equal((await request(`/api/comments/${praxisId}`)).status, 404);
+  assert.equal((await request(`/api/comments/${review.data._id}`, { method: 'PATCH', account: patient, body: { rating: 4 } })).status, 404);
+  assert.equal((await request(favoritePath, { method: 'PUT', account: patient })).status, 404);
+  const favorites = (await request('/api/favorites/me', { account: patient })).data;
+  assert.equal(favorites[0].praxis, null);
+  assert.equal(favorites[0].praxisId, praxisId);
+  assert.equal(await Favorite.countDocuments({ praxis: praxisId }), 1);
+  assert.equal(await Comment.countDocuments({ praxis: praxisId }), 1);
+  const history = (await request('/api/appointments/me', { account: patient })).data;
+  assert.equal(history[0].praxis.archived, true);
+  assert.equal(Object.hasOwn(history[0].praxis, 'contactEmail'), false);
+  assert.equal((await request('/api/appointments/dentist', { account: dentist })).data.length, 1);
+  assert.equal((await change(request, existing.data._id, dentist, 'pending', 'confirmed')).status, 409);
+  assert.equal((await change(request, existing.data._id, dentist, 'pending', 'declined')).status, 200);
+  assert.equal((await request(favoritePath, { method: 'DELETE', account: patient })).status, 204);
+  assert.equal((await request(`/api/auth/${dentist.id}`, { method: 'DELETE', account: dentist })).status, 200);
+  assert.ok(await Praxis.exists({ _id: praxisId }));
+  assert.ok(await Appointment.exists({ _id: existing.data._id }));
+});
+
+test('real concurrent favorite set and removal are idempotent and owner-scoped', async (t) => {
+  const request = await api(t);
+  const dentist = await register(request, 'dentist');
+  const patient = await register(request);
+  const other = await register(request);
+  const id = await createPractice(request, dentist, 'Synthetic favorites');
+  const item = `/api/favorites/${id}`;
+  const parallel = (method) => Promise.all(Array.from({ length: 5 }, () => request(item, { method, account: patient })));
+  assert.ok((await parallel('PUT')).every(({ status }) => status === 204));
+  assert.equal(await Favorite.countDocuments({ user: patient.id, praxis: id }), 1);
+  assert.equal((await request(item, { method: 'DELETE', account: other })).status, 204);
+  assert.equal(await Favorite.countDocuments({ user: patient.id, praxis: id }), 1);
+  assert.ok((await parallel('DELETE')).every(({ status }) => status === 204));
+  assert.equal(await Favorite.countDocuments({ praxis: id }), 0);
+});
+
+test('real archive and request race is ordered within one API process', async (t) => {
+  const request = await api(t);
+  const dentist = await register(request, 'dentist');
+  const patient = await register(request);
+  const praxisId = await createPractice(request, dentist, 'Synthetic archive race');
+  const date = upcomingDate();
+  const [archived, booking] = await Promise.all([
+    request(`/api/praxen/${praxisId}`, { method: 'DELETE', account: dentist }),
+    post(request, '/appointments', { praxisId, date }, patient),
+  ]);
+  assert.equal(archived.status, 200);
+  assert.ok([201, 404].includes(booking.status));
+  assert.equal(await Appointment.countDocuments({ praxis: praxisId }), booking.status === 201 ? 1 : 0);
+  if (booking.status === 201) assert.ok(new Date(booking.data.statusChangedAt) <= new Date(archived.data.archivedAt));
+  assert.equal((await post(request, '/appointments', { praxisId, date: new Date(Date.now() + 172_800_000).toISOString() }, patient)).status, 404);
+});
+
+test('real public review data stays consistent after edits, malformed legacy data and removal', async (t) => {
+  const request = await api(t);
+  const dentist = await register(request, 'dentist');
+  const patient = await register(request);
+  const id = await createPractice(request, dentist, 'Synthetic ratings');
+  const example = { praxisId: id, text: 'Synthetic review', rating: 5 };
+  for (const malformed of [{ rating: '5' }, { rating: 1.5 }, { rating: 0 }, { text: 'x'.repeat(2001) }, { text: 'broken\u0000text' }]) {
+    assert.equal((await post(request, '/comments', { ...example, ...malformed }, patient)).status, 400);
+  }
+  const review = await post(request, '/comments', example, patient);
+  assert.equal(review.status, 201);
+  await Comment.collection.insertOne({ praxis: new mongoose.Types.ObjectId(id), user: new mongoose.Types.ObjectId(patient.id),
+    rating: 2.5, text: 'Legacy invalid rating' });
+  const readRatings = async () => (await request(`/api/comments/${id}`)).data.map(({ rating }) => rating);
+  assert.deepEqual(await readRatings(), [5]);
+  const path = `/api/comments/${review.data._id}`;
+  assert.equal((await request(path, { method: 'PATCH', account: patient, body: { rating: 2 } })).status, 200);
+  assert.deepEqual(await readRatings(), [2]);
+  assert.equal((await request(path, { method: 'DELETE', account: patient })).status, 200);
+  assert.deepEqual(await readRatings(), []);
+});
+
+test('real practice search matches stored fields, paginates deterministically and rejects malformed parameters', async (t) => {
+  const request = await api(t);
+  const dentist = await register(request, 'dentist');
+  assert.ok((await Appointment.collection.indexes()).some((index) => index.name === 'requestKey_1' && index.unique &&
+    index.partialFilterExpression.requestKey.$type === 'string'));
+  const searchIndexes = (await Praxis.collection.indexes()).map(({ name }) => name);
+  assert.ok(['archivedAt_1_createdAt_-1__id_-1', 'archivedAt_1_title_1__id_1', 'archivedAt_1_praxis.address.zip_1']
+    .every((name) => searchIndexes.includes(name)));
+  const a = await createPractice(request, dentist, 'Synthetic Query (A)');
+  const b = await createPractice(request, dentist, 'Synthetic Query (B)');
+  const hidden = await createPractice(request, dentist, 'Synthetic Query (C)');
+  assert.equal((await request(`/api/praxen/${hidden}`, { method: 'DELETE', account: dentist })).status, 200);
+  const base = '/api/praxen/search?q=Synthetic%20Query&city=berlin&zip=12345&service=CONSULTATION&sort=name&limit=1';
+  const first = (await request(base)).data;
+  const second = (await request(`${base}&page=2`)).data;
+  assert.deepEqual([first.items[0]._id, second.items[0]._id], [a, b]);
+  assert.deepEqual([first.page, first.total, first.limit, first.totalPages], [1, 2, 1, 2]);
+  assert.deepEqual((await request(`${base}&page=3`)).data.items, []);
+  assert.equal((await request('/api/praxen/search?q=%28A%29')).data.items[0]._id, a);
+  assert.equal((await request('/api/praxen/search?q=.*')).data.total, 0);
+  for (const suffix of ['page=0', 'page=1001', 'limit=51', 'q=one&q=two', 'q%5B%24ne%5D=x', 'sort=rating', 'zip=abcdef']) {
+    assert.equal((await request(`/api/praxen/search?${suffix}`)).status, 400);
+  }
+});
+
+test('read-only diagnostics count real isolated reference and media inconsistencies without querying file contents', async (t) => {
+  const request = await api(t);
+  const owner = await register(request);
+  const missing = new mongoose.Types.ObjectId();
+  const db = database.connection.db;
+  const before = await inspectDataIntegrity(db, directory);
+  assert.equal(Praxis.collection.name, 'praxes');
+  assert.equal(before.appointmentsMissingPractice, 0);
+  await Favorite.create({ user: owner.id, praxis: missing });
+  await Comment.create({ user: owner.id, praxis: missing, text: 'Synthetic missing reference', rating: 4 });
+  await Appointment.create({ patient: owner.id, praxis: missing, date: upcomingDate() });
+  await User.updateOne({ _id: owner.id }, { $set: { profileImageUrl: `/api/auth/profile-image/${randomUUID()}` } });
+  const folder = path.join(directory, owner.id);
+  await mkdir(folder, { recursive: true });
+  await writeFile(path.join(folder, `${randomUUID()}.jpg`), Buffer.alloc(0));
+
+  const commands = [];
+  const listener = ({ commandName }) => commands.push(commandName);
+  const client = database.connection.getClient();
+  client.on('commandStarted', listener);
+  let findings;
+  try {
+    findings = await inspectDataIntegrity(db, directory);
+  } finally {
+    client.off('commandStarted', listener);
+  }
+  for (const key of ['favoritesMissingPractice', 'commentsMissingPractice', 'appointmentsMissingPractice',
+    'unreferencedProfileFiles', 'referencesMissingProfileFiles']) {
+    assert.equal(findings[key], before[key] + 1, key);
+  }
+  assert.ok(commands.length > 0);
+  assert.ok(commands.every((command) => ['find', 'aggregate', 'getMore', 'killCursors'].includes(command)));
+  assert.ok(Object.values(findings).every(Number.isInteger));
+  assert.equal((await readdir(folder)).length, 1);
+});
 
 function upload(request, account, bytes) {
   const form = new FormData();

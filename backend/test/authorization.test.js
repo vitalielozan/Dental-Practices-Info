@@ -28,6 +28,7 @@ const praxisId = new mongoose.Types.ObjectId();
 const appointmentId = new mongoose.Types.ObjectId();
 const commentId = new mongoose.Types.ObjectId();
 const sid = new mongoose.Types.ObjectId();
+const futureDate = new Date(Date.now() + 86_400_000).toISOString();
 const app = express();
 app.use(express.json());
 app.use('/api/praxen', praxisRoutes);
@@ -70,7 +71,7 @@ async function request(path, { method = 'GET', body, token } = {}) {
     },
     body: body ? JSON.stringify(body) : undefined,
   });
-  return { status: response.status, body: await response.json() };
+  return { status: response.status, body: response.status === 204 ? null : await response.json() };
 }
 
 function practice(owner = dentistId) {
@@ -107,9 +108,9 @@ const practiceBody = {
 
 test('public practice routes expose only public fields and reject invalid IDs', async (t) => {
   t.mock.method(Praxis, 'find', () => ({
-    sort: () => ({ then: (resolve) => Promise.resolve([practice()]).then(resolve) }),
+    sort: () => ({ limit: async () => [practice()] }),
   }));
-  t.mock.method(Praxis, 'findById', async () => practice());
+  t.mock.method(Praxis, 'findOne', async () => practice());
   const list = await request('/api/praxen');
   const single = await request(`/api/praxen/${praxisId}`);
   assert.equal(list.status, 200);
@@ -140,6 +141,7 @@ test('role restrictions block patients from practice writes and dentist listing'
 
 test('dentist creation derives owner and rejects ownership and nested metadata injection', async (t) => {
   mockUser(t, 'dentist', dentistId);
+  t.mock.method(User, 'exists', async () => true);
   let created;
   t.mock.method(Praxis, 'create', async (input) => { created = input; return practice(input.praxis.user); });
   const token = tokenFor(dentistId);
@@ -159,7 +161,7 @@ test('practice updates and private listings enforce ownership without disclosure
   mockUser(t, 'dentist', dentistId);
   const ownPractice = practice();
   const update = t.mock.method(Praxis, 'findOneAndUpdate', async (filter, change, options) => {
-    assert.deepEqual(filter, { _id: String(praxisId), 'praxis.user': dentistId });
+    assert.deepEqual(filter, { _id: String(praxisId), 'praxis.user': dentistId, archivedAt: null });
     assert.deepEqual(change, { $set: { title: 'Updated Practice', 'praxis.contactPhone': '123' } });
     assert.equal(options.runValidators, true);
     ownPractice.title = change.$set.title;
@@ -187,14 +189,10 @@ test('practice updates and private listings enforce ownership without disclosure
 
 test('another dentist cannot update or delete an unowned practice', async (t) => {
   mockUser(t, 'dentist', otherDentistId);
-  const filter = { _id: String(praxisId), 'praxis.user': otherDentistId };
+  const filter = { _id: String(praxisId), 'praxis.user': otherDentistId, archivedAt: null };
   t.mock.method(Praxis, 'findOneAndUpdate', async (value) => {
     assert.deepEqual(value, filter);
     return null;
-  });
-  t.mock.method(Praxis, 'deleteOne', async (value) => {
-    assert.deepEqual(value, filter);
-    return { deletedCount: 0 };
   });
   const token = tokenFor(otherDentistId);
   assert.equal((await request(`/api/praxen/${praxisId}`, {
@@ -203,11 +201,12 @@ test('another dentist cannot update or delete an unowned practice', async (t) =>
   assert.equal((await request(`/api/praxen/${praxisId}`, { method: 'DELETE', token })).status, 404);
 });
 
-test('practice owner deletes with the ownership filter on the write itself', async (t) => {
+test('practice owner archives with the ownership filter on the write itself', async (t) => {
   mockUser(t, 'dentist', dentistId);
-  const remove = t.mock.method(Praxis, 'deleteOne', async (filter) => {
-    assert.deepEqual(filter, { _id: String(praxisId), 'praxis.user': dentistId });
-    return { deletedCount: 1 };
+  const remove = t.mock.method(Praxis, 'findOneAndUpdate', async (filter, patch) => {
+    assert.deepEqual(filter, { _id: String(praxisId), 'praxis.user': dentistId, archivedAt: null });
+    assert.ok(patch.$set.archivedAt instanceof Date);
+    return practice();
   });
   const result = await request(`/api/praxen/${praxisId}`, {
     method: 'DELETE', token: tokenFor(dentistId),
@@ -218,35 +217,37 @@ test('practice owner deletes with the ownership filter on the write itself', asy
 
 test('appointment creation uses nested practice owner and rejects client ownership', async (t) => {
   mockUser(t);
-  t.mock.method(Praxis, 'findById', async () => practice());
+  t.mock.method(Praxis, 'findOne', async () => practice());
+  t.mock.method(User, 'exists', async (filter) => String(filter._id) === String(dentistId) && filter.role === 'dentist');
+  t.mock.method(Appointment, 'exists', async () => false);
   let created;
   t.mock.method(Appointment, 'create', async (input) => { created = input; return { _id: appointmentId, ...input, status: 'pending' }; });
   const token = tokenFor(patientId);
   assert.equal((await request('/api/appointments', {
-    method: 'POST', token, body: { praxisId: String(praxisId), date: '2027-01-01', patient: String(otherPatientId) },
+    method: 'POST', token, body: { praxisId: String(praxisId), date: futureDate, patient: String(otherPatientId) },
   })).status, 400);
   const allowed = await request('/api/appointments', {
-    method: 'POST', token, body: { praxisId: String(praxisId), date: '2027-01-01' },
+    method: 'POST', token, body: { praxisId: String(praxisId), date: futureDate },
   });
   assert.equal(allowed.status, 201);
   assert.equal(String(created.patient), String(patientId));
   assert.equal(String(created.dentist), String(dentistId));
   assert.equal('dentist' in allowed.body, false);
   assert.equal((await request('/api/appointments', {
-    method: 'POST', token, body: { praxisId: 'invalid', date: '2027-01-01' },
+    method: 'POST', token, body: { praxisId: 'invalid', date: futureDate },
   })).status, 400);
 });
 
 test('legacy title appointment lookup escapes regular-expression characters', async (t) => {
   mockUser(t);
   let titleQuery;
-  t.mock.method(Praxis, 'findOne', async (filter) => {
+  t.mock.method(Praxis, 'find', (filter) => {
     titleQuery = filter.title;
-    return null;
+    return { limit: async () => [] };
   });
   const result = await request('/api/appointments', {
     method: 'POST', token: tokenFor(patientId),
-    body: { praxisTitle: 'Dental (East)', date: '2027-01-01' },
+    body: { praxisTitle: 'Dental (East)', date: futureDate },
   });
   assert.equal(result.status, 404);
   assert.equal(titleQuery.test('Dental (East)'), true);
@@ -275,12 +276,12 @@ test('dentist appointment listing filters by currently owned practices', async (
   assert.deepEqual(filter, { praxis: { $in: [praxisId] } });
 });
 
-test('appointment deletion requires patient or verified current practice owner', async (t) => {
+test('appointment cancellation requires patient or verified current practice owner', async (t) => {
   mockUser(t);
   t.mock.method(Appointment, 'findById', async () => ({
     patient: otherPatientId, praxis: praxisId, dentist: dentistId,
   }));
-  const remove = t.mock.method(Appointment, 'deleteOne', async () => ({ deletedCount: 1 }));
+  const remove = t.mock.method(Appointment, 'findOneAndUpdate', async () => null);
   const denied = await request(`/api/appointments/${appointmentId}`, {
     method: 'DELETE', token: tokenFor(patientId),
   });
@@ -294,15 +295,17 @@ test('appointment deletion requires patient or verified current practice owner',
 test('practice ownership, not stored dentist field, authorizes dentist cancellation', async (t) => {
   mockUser(t, 'dentist', dentistId);
   t.mock.method(Appointment, 'findById', async () => ({
-    patient: otherPatientId, praxis: praxisId, dentist: otherDentistId,
+    patient: otherPatientId, praxis: praxisId, dentist: otherDentistId, status: 'pending', date: futureDate,
   }));
-  t.mock.method(Praxis, 'exists', async (filter) => {
+  t.mock.method(Praxis, 'findOne', async (filter) => {
     assert.deepEqual(filter, { _id: praxisId, 'praxis.user': dentistId });
-    return true;
+    return practice();
   });
-  const remove = t.mock.method(Appointment, 'deleteOne', async (filter) => {
-    assert.deepEqual(filter, { _id: String(appointmentId), praxis: praxisId });
-    return { deletedCount: 1 };
+  const remove = t.mock.method(Appointment, 'findOneAndUpdate', async (filter, patch) => {
+    assert.equal(filter._id, String(appointmentId));
+    assert.equal(filter.praxis, praxisId);
+    assert.deepEqual(filter.status, { $in: ['pending', null] });
+    return { _id: appointmentId, praxis: praxisId, ...patch.$set, date: futureDate };
   });
   const result = await request(`/api/appointments/${appointmentId}`, {
     method: 'DELETE', token: tokenFor(dentistId),
@@ -316,11 +319,11 @@ test('a dentist listed on the appointment cannot cancel it without practice owne
   t.mock.method(Appointment, 'findById', async () => ({
     patient: patientId, praxis: praxisId, dentist: otherDentistId,
   }));
-  t.mock.method(Praxis, 'exists', async (filter) => {
+  t.mock.method(Praxis, 'findOne', async (filter) => {
     assert.deepEqual(filter, { _id: praxisId, 'praxis.user': otherDentistId });
     return null;
   });
-  const remove = t.mock.method(Appointment, 'deleteOne', async () => ({ deletedCount: 1 }));
+  const remove = t.mock.method(Appointment, 'findOneAndUpdate', async () => null);
   const denied = await request(`/api/appointments/${appointmentId}`, {
     method: 'DELETE', token: tokenFor(otherDentistId),
   });
@@ -339,11 +342,12 @@ test('patient appointment listing and cancellation use the authenticated patient
   assert.equal((await request('/api/appointments/me', { token })).status, 200);
   assert.deepEqual(filter, { patient: patientId });
   t.mock.method(Appointment, 'findById', async () => ({
-    patient: patientId, praxis: praxisId,
+    patient: patientId, praxis: praxisId, status: 'pending', date: futureDate,
   }));
-  const remove = t.mock.method(Appointment, 'deleteOne', async (value) => {
-    assert.deepEqual(value, { _id: String(appointmentId), patient: patientId });
-    return { deletedCount: 1 };
+  const remove = t.mock.method(Appointment, 'findOneAndUpdate', async (value, patch) => {
+    assert.equal(value._id, String(appointmentId));
+    assert.equal(value.patient, patientId);
+    return { _id: appointmentId, praxis: praxisId, ...patch.$set, date: futureDate };
   });
   assert.equal((await request(`/api/appointments/${appointmentId}`, {
     method: 'DELETE', token,
@@ -355,31 +359,34 @@ test('favorite routes enforce patient role, own account, and valid practice', as
   mockUser(t);
   t.mock.method(Praxis, 'exists', async () => true);
   let filter;
-  const remove = t.mock.method(Favorite, 'findOneAndDelete', async (value) => { filter = value; return null; });
-  const create = t.mock.method(Favorite, 'create', async (value) => ({ _id: new mongoose.Types.ObjectId(), ...value }));
+  const remove = t.mock.method(Favorite, 'deleteOne', async () => ({}));
+  const create = t.mock.method(Favorite, 'updateOne', async (value, _change, options) => {
+    filter = value;
+    assert.equal(options.upsert, true);
+  });
   const token = tokenFor(patientId);
-  assert.equal((await request('/api/favorites', {
-    method: 'POST', token, body: { praxisId: String(praxisId), user: String(otherPatientId) },
+  assert.equal((await request(`/api/favorites/${praxisId}`, {
+    method: 'PUT', token, body: { user: String(otherPatientId) },
   })).status, 400);
-  assert.equal((await request('/api/favorites', {
-    method: 'POST', token, body: { praxisId: 'invalid' },
+  assert.equal((await request('/api/favorites/invalid', {
+    method: 'PUT', token,
   })).status, 400);
   assert.equal(remove.mock.callCount(), 0);
   assert.equal(create.mock.callCount(), 0);
-  const allowed = await request('/api/favorites', {
-    method: 'POST', token, body: { praxisId: String(praxisId) },
+  const allowed = await request(`/api/favorites/${praxisId}`, {
+    method: 'PUT', token,
   });
-  assert.equal(allowed.status, 201);
+  assert.equal(allowed.status, 204);
   assert.equal(String(filter.user), String(patientId));
-  assert.equal(String(allowed.body.user), String(patientId));
+  assert.equal(String(filter.praxis), String(praxisId));
 });
 
 test('dentists cannot manage patient favorites', async (t) => {
   mockUser(t, 'dentist', dentistId);
   const token = tokenFor(dentistId);
   assert.equal((await request('/api/favorites/me', { token })).status, 403);
-  assert.equal((await request('/api/favorites', {
-    method: 'POST', token, body: { praxisId: String(praxisId) },
+  assert.equal((await request(`/api/favorites/${praxisId}`, {
+    method: 'PUT', token,
   })).status, 403);
 });
 
@@ -397,6 +404,7 @@ test('favorite listing queries only the authenticated patient and sanitizes prac
 });
 
 test('public comments exclude private user fields and validate IDs', async (t) => {
+  t.mock.method(Praxis, 'exists', async () => true);
   t.mock.method(Comment, 'find', () => ({
     populate() { return this; },
     sort: async () => [{
@@ -459,10 +467,11 @@ test('valid comment creation derives author and returns only public fields', asy
 test('comment modification is scoped to the authenticated author', async (t) => {
   mockUser(t);
   const filter = { _id: String(commentId), user: patientId };
-  const update = t.mock.method(Comment, 'findOneAndUpdate', (value) => {
+  t.mock.method(Comment, 'findOne', async (value) => {
     assert.deepEqual(value, filter);
-    return { populate: async () => null };
+    return null;
   });
+  const update = t.mock.method(Comment, 'findOneAndUpdate', () => assert.fail('denied edit reached the write'));
   t.mock.method(Comment, 'deleteOne', async (value) => {
     assert.deepEqual(value, filter);
     return { deletedCount: 0 };
@@ -477,7 +486,7 @@ test('comment modification is scoped to the authenticated author', async (t) => 
   assert.equal((await request(`/api/comments/${commentId}`, {
     method: 'PATCH', token, body: { user: String(patientId) },
   })).status, 400);
-  assert.equal(update.mock.callCount(), 1);
+  assert.equal(update.mock.callCount(), 0);
 });
 
 test('comment author may update allowed fields without changing authorship', async (t) => {
@@ -485,8 +494,10 @@ test('comment author may update allowed fields without changing authorship', asy
   const comment = new Comment({
     _id: commentId, text: 'Original text', rating: 4, user: patientId, praxis: praxisId,
   });
+  t.mock.method(Comment, 'findOne', async () => comment);
+  t.mock.method(Praxis, 'exists', async () => true);
   t.mock.method(Comment, 'findOneAndUpdate', (filter, change, options) => {
-    assert.deepEqual(filter, { _id: String(commentId), user: patientId });
+    assert.deepEqual(filter, { _id: String(commentId), user: patientId, praxis: praxisId });
     assert.deepEqual(change, { $set: { text: 'Updated text', rating: 5 } });
     assert.equal(options.runValidators, true);
     comment.set(change.$set);

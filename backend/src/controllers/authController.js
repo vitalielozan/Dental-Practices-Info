@@ -1,5 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import User from '../models/User.js';
+import Praxis from '../models/Praxis.js';
+import { activePractice, withMutationScope } from '../services/practiceLifecycle.js';
 import { serializeOwnUser } from '../services/userSerializer.js';
 import { validNewPassword } from '../services/passwordPolicy.js';
 import { hasOnlyFields, isObjectId, sameId } from '../middleware/authorization.js';
@@ -145,14 +147,17 @@ export async function deleteUser(req, res) {
     return res.status(403).json({ message: 'Not authorized for this account' });
   }
   try {
-    const user = await User.findById(req.user._id);
-    if (!user) {
-      return res.status(404).json({ message: 'User not found.' });
-    }
-    const clearCookie = await cookieMatchesSession(readRefreshCookie(req), req.authSessionId);
-    await user.deleteOne({ writeConcern: { w: 'majority' } });
-    if (clearCookie) clearRefreshCookie(res);
-    res.status(200).json({ message: 'User deleted successfully.' });
+    return await withMutationScope('owner', req.user._id, async () => {
+      const user = await User.findById(req.user._id);
+      if (!user) return res.status(404).json({ message: 'User not found.' });
+      if (user.role === 'dentist' && await Praxis.exists({ 'praxis.user': user._id, ...activePractice })) {
+        return res.status(409).json({ code: 'ACTIVE_PRACTICES', message: 'Archive your active practices before deleting your account' });
+      }
+      const clearCookie = await cookieMatchesSession(readRefreshCookie(req), req.authSessionId);
+      await user.deleteOne({ writeConcern: { w: 'majority' } });
+      if (clearCookie) clearRefreshCookie(res);
+      return res.status(200).json({ message: 'User deleted successfully.' });
+    });
   } catch (error) {
     res
       .status(500)

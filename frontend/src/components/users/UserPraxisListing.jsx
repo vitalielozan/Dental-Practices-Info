@@ -1,25 +1,27 @@
-import React, { useEffect } from 'react';
-import { getAllUserPraxen, deletePraxisThunk } from '@/state/praxenSlice.js';
+import React, { useEffect, useState } from 'react';
+import { deletePraxisThunk } from '@/state/praxenSlice.js';
+import { getOwnedPractice } from '@/services/apiPraxen.js';
 import { useTranslation } from 'react-i18next';
 import {
   MapPin,
   ArrowLeft,
   Edit,
-  Trash2,
-  Trash,
+  Archive,
   SquarePen,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { apiErrorMessage } from '@/services/apiErrorMessage.js';
 
 const UserPraxisListing = () => {
   const navigate = useNavigate();
+  const { id } = useParams();
   const { t } = useTranslation(['userPraxis', 'praxis']);
-  const currentUser = useSelector((state) => state.users.currentUser);
-  const praxen = useSelector((state) => state.praxen?.userPraxen);
-  const loading = useSelector((state) => state.praxen.loading);
+  const userId = useSelector((state) => state.users.currentUser?._id);
+  const [detail, setDetail] = useState(null);
+  const key = `${userId}/${id}`;
+  const loaded = detail?.key === key;
   const dispatch = useDispatch();
   const todayDate = new Date();
   const today = todayDate.toLocaleString('de-DE', { weekday: 'long' });
@@ -27,26 +29,24 @@ const UserPraxisListing = () => {
     today.toLowerCase().trim(),
     todayDate.toLocaleString('en-US', { weekday: 'long' }).toLowerCase().trim(),
   ];
-  const praxis = praxen[0];
+  const praxis = loaded ? detail.praxis : null;
   const todayHours = praxis?.workingHours?.find((wh) =>
     todayLabels.includes(wh.day?.toLowerCase().trim()),
   );
 
   useEffect(() => {
-    const fetchUserPraxen = async () => {
-      try {
-        if (currentUser?.role === 'dentist') {
-          await dispatch(getAllUserPraxen(currentUser._id)).unwrap();
-        }
-      } catch (error) {
-        console.error('Error fetching praxen', error);
-        toast.error(apiErrorMessage(error, t, t('userPraxis:noPracticesFound')));
-      }
-    };
-    fetchUserPraxen();
-  }, [dispatch, currentUser, t]);
+    if (!userId) return;
+    const request = new AbortController();
+    getOwnedPractice(id, request.signal).then((practice) => {
+      if (!request.signal.aborted) setDetail({ key, praxis: practice });
+    }).catch((failure) => {
+      if (!request.signal.aborted) setDetail({ key, error: failure.response?.status !== 404 });
+    });
+    return () => request.abort();
+  }, [userId, id, key]);
 
   const onDeleteClick = async (praxisId) => {
+    if (!window.confirm(t('userPraxis:archiveConfirmation'))) return;
     try {
       await dispatch(deletePraxisThunk(praxisId)).unwrap();
       toast.success(t('userPraxis:deletedSuccessfully'));
@@ -57,7 +57,7 @@ const UserPraxisListing = () => {
     }
   };
 
-  if (loading) {
+  if (!loaded) {
     return (
       <section className='px-4 py-10'>
         <div className='container-xl lg:container m-auto text-center'>
@@ -67,14 +67,22 @@ const UserPraxisListing = () => {
     );
   }
 
-  if (!praxen || praxen.length === 0) {
+  if (!praxis) {
     return (
       <section className='px-4 py-10'>
         <div className='container-xl lg:container m-auto text-center'>
-          <p>{t('userPraxis:noPracticesFound')}</p>
+          <p role={detail.error ? 'alert' : undefined}>{t(detail.error ? 'userPraxis:loadFailed' : 'userPraxis:noPracticesFound')}</p>
         </div>
       </section>
     );
+  }
+
+  if (praxis.archivedAt) {
+    return <section className='container mx-auto p-6'>
+      <h2 className='text-2xl font-bold'>{praxis.title}</h2>
+      <p className='my-3'>{t('userPraxis:archived')}</p>
+      <Link to='/dentist-dashboard' className='btn'>{t('praxis:backToOverview')}</Link>
+    </section>;
   }
 
   return (
@@ -231,7 +239,7 @@ const UserPraxisListing = () => {
                   onClick={() => onDeleteClick(praxis._id)}
                   className='btn btn-error w-full flex items-center gap-10 mb-4'
                 >
-                  <Trash size={28} />
+                  <Archive size={28} />
                   {t('userPraxis:deletePractice')}
                 </button>
               </div>

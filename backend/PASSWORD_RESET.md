@@ -37,7 +37,8 @@ response carries no credentials and the user signs in again.
 
 ## Activation
 
-Set `EMAIL_PROVIDER=resend`, `EMAIL_FROM` to a verified sender email address,
+Set `EMAIL_PROVIDER=resend`, `EMAIL_FROM` to a verified sender email address
+or `Display Name <address>`,
 `RESEND_API_KEY` in server secrets, and `APP_PUBLIC_URL` to the canonical app
 origin. Production requires HTTPS. Local HTTP is allowed for loopback only.
 `PASSWORD_RESET_MINUTES` defaults to 15 and accepts 5 through 30. The adapter
@@ -51,3 +52,23 @@ and a stubbed provider transport. The MongoDB integration command uses the
 same controlled adapter with real writes. `EMAIL_PROVIDER=test` is recognized
 only under `NODE_ENV=test` and requires an adapter injected by the test. The
 production entry point supplies no test adapter.
+
+## Owner checklist for the planned DentaFinder sender
+
+1. Keep `PASSWORD_RESET_ENABLED=false`. The planned sender is
+   `DentaFinder <noreply@mail.dentafinder.com>`. No sender domain or live
+   message has been verified in this repository task.
+2. Verify the sending domain in the owner's Resend workspace. Review required
+   DNS records and configure them separately with owner approval. Disable open
+   and click tracking for reset messages.
+3. Configure `RESEND_API_KEY` as a server secret, `EMAIL_PROVIDER=resend` and
+   the verified `EMAIL_FROM`. Set `APP_PUBLIC_URL` to the canonical app origin.
+   For local Vite, `http://localhost:3000` matches the repository default.
+   To use `http://localhost:5173`, start Vite with
+   `npm.cmd run dev --prefix frontend -- --port 5173` and align the backend
+   `SESSION_ORIGIN` and `CLIENT_URL` to that origin. Production requires HTTPS.
+4. Approve one controlled delivery to an intended test recipient and verify
+   the link, expiration and invalidation on the intended environment. Enable
+   production password reset only after that approval and verification.
+
+See [Resend sending documentation](https://resend.com/docs/api-reference/emails/send-email).

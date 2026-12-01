@@ -1,3 +1,5 @@
+import { allowedAppointmentTransitions } from './scheduling.js';
+
 const plain = (value) => value && typeof value.toObject === 'function' ? value.toObject() : value;
 const idOf = (value) => value && typeof value === 'object' && value._id ? value._id : value;
 
@@ -21,17 +23,26 @@ export function serializePractice(value) {
   };
 }
 
-export function serializeAppointment(value) {
+export function serializeAppointment(value, role, archived = Boolean(value.praxis?.archivedAt)) {
   const appointment = plain(value);
+  const status = appointment.status ?? 'pending';
+  const practice = appointment.praxis?.praxis ? {
+    _id: appointment.praxis._id, title: appointment.praxis.title, archived,
+  } : idOf(appointment.praxis);
   return {
     _id: appointment._id,
     patient: appointment.patient && typeof appointment.patient === 'object' && 'fullName' in appointment.patient
       ? { _id: idOf(appointment.patient), fullName: appointment.patient.fullName }
       : idOf(appointment.patient),
-    praxis: appointment.praxis?.praxis ? serializePractice(appointment.praxis) : idOf(appointment.praxis),
+    praxis: practice,
     date: appointment.date,
-    status: appointment.status,
-    notes: appointment.notes,
+    status,
+    statusChangedAt: appointment.statusChangedAt,
+    confirmedAt: appointment.confirmedAt,
+    declinedAt: appointment.declinedAt,
+    cancelledAt: appointment.cancelledAt,
+    completedAt: appointment.completedAt,
+    allowedTransitions: allowedAppointmentTransitions(status, appointment.date, role, archived),
   };
 }
 
@@ -40,7 +51,8 @@ export function serializeFavorite(value) {
   return {
     _id: favorite._id,
     user: idOf(favorite.user),
-    praxis: favorite.praxis?.praxis ? serializePractice(favorite.praxis) : idOf(favorite.praxis),
+    praxisId: idOf(favorite.praxis),
+    praxis: favorite.praxis?.praxis && !favorite.praxis.archivedAt ? serializePractice(favorite.praxis) : null,
   };
 }
 

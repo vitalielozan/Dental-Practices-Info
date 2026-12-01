@@ -10,6 +10,8 @@ const clientOptions = {
 const axiosInstance = axios.create(clientOptions);
 const sessionClient = axios.create(clientOptions);
 const sessionHeaders = { 'X-Session-Request': '1' };
+const publicCodes = new Set(['INVALID_RESET_LINK', 'INVALID_APPOINTMENT_TIME', 'DUPLICATE_APPOINTMENT',
+  'APPOINTMENT_CONFLICT', 'ACTIVE_PRACTICES']);
 function openSessionChannel() {
   try {
     return typeof BroadcastChannel === 'function' ? new BroadcastChannel('dental-session') : null;
@@ -85,7 +87,7 @@ function publicError(error) {
       status: error.response.status,
     data: {
       message: typeof error.response.data?.message === 'string' ? error.response.data.message : undefined,
-      code: error.response.data?.code === 'INVALID_RESET_LINK' ? 'INVALID_RESET_LINK' : undefined,
+      code: publicCodes.has(error.response.data?.code) ? error.response.data.code : undefined,
     },
     };
   }

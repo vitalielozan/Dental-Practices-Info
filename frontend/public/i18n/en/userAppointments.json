@@ -1,4 +1,31 @@
 {
+  "incoming": "Appointment requests",
+  "confirmationPolicy": "Requests are pending until the practice confirms them.",
+  "filterLabel": "Filter appointments",
+  "status": {
+    "pending": "Pending",
+    "confirmed": "Confirmed",
+    "declined": "Declined",
+    "cancelled": "Cancelled",
+    "completed": "Completed"
+  },
+  "action": {
+    "confirmed": "Confirm",
+    "declined": "Decline",
+    "cancelled": "Cancel",
+    "completed": "Mark completed"
+  },
+  "upcoming": "Upcoming",
+  "history": "History",
+  "loading": "Loading…",
+  "loadFailed": "Appointments could not be loaded.",
+  "actionFailed": "The appointment could not be updated.",
+  "changed": "This appointment has changed. Check its current status.",
+  "retry": "Try again",
+  "noAppointments": "There are no appointments in this view.",
+  "practiceUnavailable": "Practice unavailable",
+  "patientUnavailable": "Patient account unavailable",
+  "timeZone": "Berlin time",
   "myAppointments": "My Appointments",
   "manageAppointments": "Manage your dental appointments",
   "noFutureAppointments": "You have no upcoming appointments",

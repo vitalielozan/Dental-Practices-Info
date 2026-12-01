@@ -1,4 +1,6 @@
 {
+  "practiceUnavailable": "This practice is no longer available.",
+  "loadFailed": "Your favorites could not be loaded.",
   "favorites": "Favorites",
   "noFavorites": "No favorites yet. Start by exploring our dental practices.",
   "view": "View",

@@ -43,3 +43,18 @@ Its lockfile is needed only if a workflow invokes `npm ci` at the root.
   for local testing, activation and production prerequisites.
 - The [security completion report](docs/SECURITY_COMPLETION_REPORT.md) records
   validation results and pending production work.
+
+## Practice and appointment workflows
+
+- Patients send requests for a desired time in Europe/Berlin. Dentists manage
+  confirmation, decline, cancellation and completion in their dashboard.
+  See the [appointment lifecycle](backend/APPOINTMENT_LIFECYCLE.md).
+- Public practice search supports name, city, postal code, services and
+  paginated results. Dentists can archive their practices while retaining
+  existing references. See [data integrity](backend/DATA_INTEGRITY.md) for
+  API contracts and the read-only diagnostics command.
+- The planned product name is DentaFinder and the planned public domain is
+  `dentafinder.com`. The [password reset setup](backend/PASSWORD_RESET.md)
+  includes the owner-controlled Resend checklist. Live delivery stays disabled.
+- See the [functional improvements report](docs/FUNCTIONAL_IMPROVEMENTS_REPORT.md)
+  for compatibility decisions and local verification results.

@@ -1,4 +1,20 @@
 {
+  "city": "Stadt",
+  "zip": "Postleitzahl",
+  "service": "Leistung",
+  "sort": "Sortieren nach",
+  "newest": "Neueste",
+  "name": "Praxisname",
+  "submit": "Suchen",
+  "loading": "Praxen werden gesucht…",
+  "empty": "Keine Praxen entsprechen Ihrer Suche.",
+  "error": "Die Praxissuche ist vorübergehend nicht verfügbar.",
+  "invalid": "Prüfen Sie Ihre Suchfilter und versuchen Sie es erneut.",
+  "retry": "Erneut versuchen",
+  "pagination": "Seiten der Suchergebnisse",
+  "previous": "Zurück",
+  "next": "Weiter",
+  "page": "Seite {{page}} von {{total}}",
   "label": "Ihre Zahnarzt in der Nähe suchen !!!",
   "placeholder": "Suchen..."
 }

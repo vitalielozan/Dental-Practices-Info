@@ -1,185 +1,116 @@
 import React, { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import {
-  getMyAppointments,
-  deleteAppointment,
-} from '@/services/apiAppointments.js';
 import { Link } from 'react-router-dom';
-import { apiErrorMessage } from '@/services/apiErrorMessage.js';
+import { useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
+import { getMyAppointments, getDentistAppointments, updateAppointmentStatus } from '@/services/apiAppointments.js';
 
-const UserAppointments = () => {
-  const { t } = useTranslation('userAppointments');
+const statuses = ['pending', 'confirmed', 'declined', 'cancelled', 'completed'];
+
+export default function UserAppointments({ dentist = false }) {
+  const userId = useSelector((state) => state.users.currentUser?._id);
+  return <AppointmentBoard key={userId} dentist={dentist} />;
+}
+
+function AppointmentBoard({ dentist }) {
+  const { t, i18n } = useTranslation('userAppointments');
+  const format = new Intl.DateTimeFormat(i18n.resolvedLanguage, { timeZone: 'Europe/Berlin', dateStyle: 'medium', timeStyle: 'short' });
   const [appointments, setAppointments] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [actionError, setActionError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [selection, setSelection] = useState(dentist ? 'pending' : 'upcoming');
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
-    const fetchAppointments = async () => {
-      setLoading(true);
-      try {
-        const data = await getMyAppointments();
-        setAppointments(data);
-      } catch (err) {
-        console.error(err);
-        setError(apiErrorMessage(err, t, t('errorCancellingAppointment')));
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchAppointments();
-  }, [t]);
+    const request = new AbortController();
+    const load = dentist ? getDentistAppointments : getMyAppointments;
+    load(request.signal).then((items) => {
+      if (request.signal.aborted) return;
+      setAppointments(items);
+      setLoading(false);
+    }).catch(() => {
+      if (request.signal.aborted) return;
+      setLoadError(true);
+      setLoading(false);
+    });
+    return () => request.abort();
+  }, [dentist, reload]);
 
-  const futureAppointments = appointments.filter(
-    (appointment) => new Date(appointment.date) > new Date(),
-  );
-
-  const handleDelete = async (id) => {
-    if (!window.confirm(t('cancelConfirmation'))) return;
-
-    try {
-      await deleteAppointment(id);
-      setAppointments((prev) => prev.filter((a) => a._id !== id));
-      setSuccess(t('appointmentCancelled'));
-      setTimeout(() => setSuccess(''), 3000);
-    } catch (err) {
-      console.error(err);
-      setError(apiErrorMessage(err, t, t('errorCancellingAppointment')));
-    }
-  };
-
-  if (loading) {
-    return (
-      <div className='min-h-screen flex items-center justify-center'>
-        <div className='animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600'></div>
-      </div>
-    );
+  function refresh() {
+    setLoadError(false);
+    setLoading(true);
+    setReload((count) => count + 1);
   }
 
+  async function act(appointment, target) {
+    if (busy || (target === 'cancelled' && !window.confirm(t('cancelConfirmation')))) return;
+    setBusy(true);
+    setActionError('');
+    try {
+      const updated = await updateAppointmentStatus(appointment._id, appointment.status, target);
+      setAppointments((items) => items.map((item) => item._id === appointment._id ? {
+        ...updated, praxis: item.praxis, patient: item.patient,
+      } : item));
+    } catch (error) {
+      const stale = error.response?.status === 409;
+      setActionError(stale ? 'changed' : 'actionFailed');
+      if (stale) refresh();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const now = new Date();
+  const visible = appointments.filter(({ date, status }) => {
+    if (dentist) return status === selection;
+    const upcoming = ['pending', 'confirmed'].includes(status) && new Date(date) > now;
+    return selection === 'upcoming' ? upcoming : !upcoming;
+  }).sort((a, b) => {
+    const difference = +new Date(a.date) - +new Date(b.date);
+    return selection === 'history' ? -difference : difference;
+  });
+
   return (
-    <div className='max-w-4xl mx-auto px-4 py-8'>
-      <div className='mb-8'>
-        <h1 className='text-3xl font-bold text-gray-900 dark:text-white mb-2'>
-          {t('myAppointments')}
-        </h1>
-        <p className='text-gray-600 dark:text-gray-400'>
-          {t('manageAppointments')}
-        </p>
+    <section className='max-w-4xl mx-auto px-4 py-8'>
+      <h2 className='text-3xl font-bold mb-2'>{t(dentist ? 'incoming' : 'myAppointments')}</h2>
+      <p className='mb-4 text-sm'>{t('confirmationPolicy')}</p>
+      <div role='group' className='flex flex-wrap gap-2 mb-4' aria-label={t('filterLabel')}>
+        {(dentist ? statuses : ['upcoming', 'history']).map((value) => (
+          <button type='button' key={value} aria-pressed={selection === value}
+            className={`btn btn-sm ${selection === value ? 'btn-primary' : 'btn-outline'}`}
+            onClick={() => setSelection(value)}>{t(dentist ? `status.${value}` : value)}</button>
+        ))}
       </div>
-
-      {error && (
-        <div className='mb-6 p-4 rounded-lg bg-red-50 border border-red-200 dark:bg-red-900/20 dark:border-red-800'>
-          <p className='text-red-800 dark:text-red-300 text-sm font-medium'>
-            {error}
-          </p>
+      {actionError && <p role='alert' className='text-error mb-3'>{t(actionError)}</p>}
+      {loading ? <p role='status'>{t('loading')}</p> : loadError ? (
+        <div role='alert'>
+          <p>{t('loadFailed')}</p>
+          <button className='btn btn-sm mt-2' type='button' onClick={refresh}>{t('retry')}</button>
         </div>
-      )}
-      {success && (
-        <div className='mb-6 p-4 rounded-lg bg-green-50 border border-green-200 dark:bg-green-900/20 dark:border-green-800'>
-          <p className='text-green-800 dark:text-green-300 text-sm font-medium'>
-            {success}
-          </p>
-        </div>
-      )}
-
-      {futureAppointments.length === 0 ? (
-        <div className='bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-8 text-center'>
-          <div className='text-gray-400 dark:text-gray-500 mb-4'>
-            <svg
-              className='w-12 h-12 mx-auto opacity-50'
-              fill='none'
-              stroke='currentColor'
-              viewBox='0 0 24 24'
-            >
-              <path
-                strokeLinecap='round'
-                strokeLinejoin='round'
-                strokeWidth={2}
-                d='M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z'
-              />
-            </svg>
-          </div>
-          <p className='text-gray-600 dark:text-gray-400 mb-4'>
-            {t('noFutureAppointments')}
-          </p>
-          <Link
-            to='/praxen'
-            className='inline-block px-6 py-2 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 transition-colors'
-          >
-            {t('toPracticeOverview')}
-          </Link>
-        </div>
-      ) : (
-        <div className='space-y-4'>
-          {futureAppointments.map((appointment) => (
-            <div
-              key={appointment._id}
-              className='bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 hover:shadow-md transition-all'
-            >
-              <div className='flex flex-col md:flex-row md:items-center md:justify-between gap-4'>
-                <div className='flex-1'>
-                  <h3 className='text-lg font-semibold text-gray-900 dark:text-white'>
-                    {appointment.praxis?.title || 'Praxis'}
-                  </h3>
-                  <div className='flex flex-col md:flex-row gap-4 mt-3 text-sm'>
-                    <div className='flex items-center gap-2 text-gray-600 dark:text-gray-400'>
-                      <svg
-                        className='w-4 h-4'
-                        fill='none'
-                        stroke='currentColor'
-                        viewBox='0 0 24 24'
-                      >
-                        <path
-                          strokeLinecap='round'
-                          strokeLinejoin='round'
-                          strokeWidth={2}
-                          d='M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z'
-                        />
-                      </svg>
-                      {new Date(appointment.date).toLocaleDateString('de-DE')}
-                    </div>
-                    <div className='flex items-center gap-2 text-gray-600 dark:text-gray-400'>
-                      <svg
-                        className='w-4 h-4'
-                        fill='none'
-                        stroke='currentColor'
-                        viewBox='0 0 24 24'
-                      >
-                        <path
-                          strokeLinecap='round'
-                          strokeLinejoin='round'
-                          strokeWidth={2}
-                          d='M12 8v4l3 2m6-3a9 9 0 11-18 0 9 9 0 0118 0z'
-                        />
-                      </svg>
-                      {new Date(appointment.date).toLocaleTimeString('de-DE', {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </div>
-                  </div>
+      ) : visible.length === 0 ? <p>{t('noAppointments')}</p> : (
+        <ul className='space-y-3'>
+          {visible.map((appointment) => {
+            const date = new Date(appointment.date);
+            const practice = appointment.praxis;
+            return (
+              <li key={appointment._id} className='card border border-base-300 p-4 gap-2'>
+                <h3 className='font-semibold'>{practice?.title || t('practiceUnavailable')}</h3>
+                {dentist && <p>{appointment.patient?.fullName ?? t('patientUnavailable')}</p>}
+                {Number.isFinite(+date) && <time dateTime={date.toISOString()}>{format.format(date)} ({t('timeZone')})</time>}
+                <p>{t(`status.${appointment.status}`)}</p>
+                <div className='flex flex-wrap gap-2'>
+                  {!dentist && practice?._id && !practice.archived && <Link className='btn btn-sm' to={`/praxis/${practice._id}`}>{t('toPractice')}</Link>}
+                  {appointment.allowedTransitions.map((target) => (
+                    <button className='btn btn-sm btn-outline' type='button' key={target} disabled={busy}
+                      onClick={() => act(appointment, target)}>{t(`action.${target}`)}</button>
+                  ))}
                 </div>
-                <div className='flex gap-2'>
-                  <Link
-                    to={`/praxis/${appointment.praxis?._id}`}
-                    className='px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition-colors'
-                  >
-                    {t('toPractice')}
-                  </Link>
-                  <button
-                    onClick={() => handleDelete(appointment._id)}
-                    className='px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-medium hover:bg-red-700 transition-colors'
-                  >
-                    {t('cancel')}
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
+              </li>
+            );
+          })}
+        </ul>
       )}
-    </div>
+    </section>
   );
-};
-
-export default UserAppointments;
+}

@@ -1,4 +1,31 @@
 {
+  "incoming": "Terminanfragen",
+  "confirmationPolicy": "Terminanfragen bleiben offen, bis die Praxis sie bestätigt.",
+  "filterLabel": "Termine filtern",
+  "status": {
+    "pending": "Offen",
+    "confirmed": "Bestätigt",
+    "declined": "Abgelehnt",
+    "cancelled": "Abgesagt",
+    "completed": "Abgeschlossen"
+  },
+  "action": {
+    "confirmed": "Bestätigen",
+    "declined": "Ablehnen",
+    "cancelled": "Absagen",
+    "completed": "Als abgeschlossen markieren"
+  },
+  "upcoming": "Bevorstehend",
+  "history": "Verlauf",
+  "loading": "Wird geladen…",
+  "loadFailed": "Die Termine konnten nicht geladen werden.",
+  "actionFailed": "Der Termin konnte nicht geändert werden.",
+  "changed": "Dieser Termin hat sich geändert. Prüfen Sie den aktuellen Status.",
+  "retry": "Erneut versuchen",
+  "noAppointments": "In dieser Ansicht gibt es keine Termine.",
+  "practiceUnavailable": "Praxis nicht verfügbar",
+  "patientUnavailable": "Patientenkonto nicht verfügbar",
+  "timeZone": "Berliner Zeit",
   "myAppointments": "Meine Termine",
   "manageAppointments": "Verwalten Sie Ihre Zahnarztermine",
   "noFutureAppointments": "Sie haben noch keine zukünftigen Termine",

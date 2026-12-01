@@ -1,6 +1,5 @@
 import { configureStore } from '@reduxjs/toolkit';
 import praxenReducer from './praxenSlice.js';
-import searchReducer from './searchSlice.js';
 import usersReducer, { setSession } from './usersSlice.js';
 import commentsReducer from './commentsSlice.js';
 import i18nReducer from './i18nSlice.js';
@@ -37,7 +36,6 @@ const persistConfig = {
 const appReducer = combineReducers({
   praxen: praxenReducer,
   users: usersReducer,
-  search: searchReducer,
   comments: commentsReducer,
   i18n: i18nReducer,
 });
