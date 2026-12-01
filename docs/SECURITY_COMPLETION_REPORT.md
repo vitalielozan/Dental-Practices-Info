@@ -90,7 +90,7 @@ cheie și un document. Sesiunea a crescut de la 216 la 726 octeți BSON după
 cinci rotații. Cele cinci indexuri de sesiune au raportat câte 4096 octeți
 alocați atât înainte, cât și după eșantion. Valorile descriu rularea locală.
 
-Comenzile sunt documentate în [procedura de integrare](../backend/INTEGRATION_TESTING.md).
+Comenzile sunt documentate în [procedura de integrare](INTEGRATION_TESTING.md).
 S-au rulat și `npm.cmd ls sharp --prefix backend`, `node --check` pe surse și
 teste, `git diff --check` și `git diff --cached --check` pentru checkpointuri.
 

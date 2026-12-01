@@ -101,6 +101,8 @@ const Header = () => {
             </button>
             <button
               onClick={() => setMobileOpen(!mobileOpen)}
+              aria-label={t('menu')}
+              aria-expanded={mobileOpen}
               className='p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors'
             >
               {mobileOpen ? <X size={24} /> : <Menu size={24} />}
@@ -155,7 +157,7 @@ const Header = () => {
                 {t('login')}
               </NavLink>
             ) : (
-              <UserSettings />
+              <UserSettings mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
             )}
           </div>
         </div>

@@ -13,7 +13,9 @@ Run these from the repository root:
 - `npm run lint --prefix frontend` runs ESLint.
 - `npm run test --prefix backend` runs isolated API security tests without MongoDB.
 - `npm run build --prefix frontend` creates `frontend/dist/`.
-- `npm run build` installs both packages and builds the frontend.
+- `npm run build` installs both locked package trees and builds the frontend.
+- `npm run browser:install --prefix frontend` installs Chromium Headless Shell for browser tests.
+- `npm run validate` runs the local quality gates against loopback MongoDB.
 - `npm start` starts the backend, which serves `frontend/dist/` when `NODE_ENV=production`.
 
 In PowerShell environments that block `npm.ps1`, use `npm.cmd` in place of `npm`.
@@ -24,7 +26,7 @@ Use ES modules, two-space indentation, single quotes, and semicolons. Name React
 
 ## Testing Guidelines
 
-Backend tests use Node's built-in runner and `*.test.js` files in `backend/test/`. The frontend declares Vitest, but Vitest is not a dependency; no coverage threshold is configured. Add it before relying on the frontend test command. Prioritize authorization, password reset, and appointment flows; run lint and relevant tests before review.
+Backend regressions use Node's built-in runner and `*.test.js` files in `backend/test/`. Real database tests and Playwright share the guarded loopback MongoDB allocator. Browser tests use the compiled frontend, real Express routes, synthetic fixtures and a controlled mail adapter. See [testing strategy](docs/TESTING_STRATEGY.md).
 
 ## Commit & Pull Request Guidelines
 
@@ -32,7 +34,7 @@ Recent commits use short descriptive messages, with no consistent prefix convent
 
 ## Security & Configuration
 
-Keep `backend/.env` and credentials out of Git. The backend reads `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL`, and `SERVER_URL`; `PORT` is optional. Do not include passwords, reset tokens, or private patient data in logs, screenshots, API response examples, or pull requests. Check resource ownership and allowed fields in backend controllers, not only in React route guards.
+Keep `backend/.env` and credentials out of Git. Use `MONGO_URI` or its legacy alias `MONGODB_URI` with an explicit database name, and set `JWT_SECRET` and `SESSION_ORIGIN`. The latter accepts `CLIENT_URL` as a fallback. `PORT` is optional. Do not include passwords, reset tokens, or private patient data in logs, screenshots, API response examples, or pull requests. Check resource ownership and allowed fields in backend controllers, not only in React route guards.
 
 ## Git Workflow Policy
 

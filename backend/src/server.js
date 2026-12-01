@@ -10,7 +10,8 @@ try {
   sessionConfig();
   await connectDB();
   const port = process.env.PORT || 5000;
-  createApp().listen(port, () => console.log(`Server is listening on port ${port}`));
+  const host = process.env.NODE_ENV === 'production' ? '0.0.0.0' : undefined;
+  createApp().listen({ port, host }, () => console.log(`Server is listening on port ${port}`));
 } catch (error) {
   console.error(`API startup failed (${error.name}). Verify session configuration and MongoDB connectivity.`);
   process.exitCode = 1;

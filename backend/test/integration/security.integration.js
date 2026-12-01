@@ -13,6 +13,7 @@ import sharp from 'sharp';
 import { createTestEmailAdapter, linkFromEmail } from '../helpers/resetEmail.js';
 import { initialPassword, login, origin, refresh, register, replacementPassword, startApi } from './http.js';
 import { allocateIntegrationDatabase, integrationConfig } from './isolation.js';
+import { initializeTestApplication } from './application.js';
 import { inspectDataIntegrity } from '../../src/services/reconciliation.js';
 
 let database;
@@ -39,19 +40,11 @@ before(async () => {
   console.log(`MongoDB ${database.version} (${database.topology}); allocated ${database.name}`);
   const temp = await realpath(os.tmpdir());
   directory = await mkdtemp(path.join(temp, 'dental-integration-'));
-  await database.verifyOwnership();
-  ({ createApp } = await import('../../src/app.js'));
-  ({ createAuthRouter } = await import('../../src/routes/authRouter.js'));
+  let models;
+  ({ createApp, createAuthRouter, models } = await initializeTestApplication(database));
   ({ processProfileImage } = await import('../../src/services/imageProcessor.js'));
   ({ hashResetToken } = await import('../../src/services/resetTokens.js'));
-  ({ User, Session, Praxis, Appointment, Favorite, Comment } = mongoose.models);
-  assert.deepEqual(mongoose.modelNames().sort(), ['Appointment', 'Comment', 'Favorite', 'Praxis', 'Session', 'User']);
-  for (const model of Object.values(mongoose.models)) {
-    assert.equal(model.db, database.connection);
-    await database.verifyOwnership();
-    await model.createCollection();
-    await model.createIndexes();
-  }
+  ({ User, Session, Praxis, Appointment, Favorite, Comment } = models);
 });
 
 after(async () => {

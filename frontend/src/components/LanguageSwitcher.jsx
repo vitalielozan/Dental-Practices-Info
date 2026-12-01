@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Globe } from 'lucide-react';
 
 const LanguageSwitcher = () => {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation('header');
 
   const handleLocaleChange = (newLocale) => {
     i18n.changeLanguage(newLocale);
@@ -11,7 +11,7 @@ const LanguageSwitcher = () => {
 
   return (
     <div className='dropdown dropdown-end'>
-      <button className='btn btn-ghost btn-circle gap-2'>
+      <button type='button' aria-label={t('language')} className='btn btn-ghost btn-circle gap-2'>
         <Globe size={18} />
       </button>
       <ul className='dropdown-content menu p-2 shadow bg-base-100 rounded-box w-32 border border-base-300'>

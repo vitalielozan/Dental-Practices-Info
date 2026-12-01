@@ -3,9 +3,11 @@
 ## Application database selection
 
 `backend/src/server.js` loads `backend/.env` relative to the backend entry point.
-Process-level environment variables take precedence. `MONGO_URI` can specify an
-explicit database in its path. `MONGO_DB_NAME` can provide the name when the path
-is empty. If supplied together, both must agree. Startup requires an explicit
+Process-level environment variables take precedence. Use `MONGO_URI` or the
+legacy alias `MONGODB_URI`. When both are populated, their trimmed values must
+match exactly. The URI may use `mongodb://` or `mongodb+srv://` with an explicit
+database in its path. `MONGO_DB_NAME` can provide the name when the path is
+empty. If supplied together, both database names must agree. Startup requires an explicit
 application database in every environment. It rejects system database names and
 reserved `dental_test_` names. The database-selection policy no longer embeds
 `dental_db` as an override.
@@ -16,7 +18,9 @@ name their intended development or production database and check authentication
 options such as `authSource` before starting the API. Production also requires
 the intended canonical HTTPS origin, secrets, database provisioning and index
 availability. Application models use the default Mongoose connection in the
-API process.
+API process. For future Atlas production settings and precautions, see
+[Render deployment readiness](RENDER_DEPLOYMENT_READINESS.md). Automated tests
+only accept the exact local endpoint below.
 
 ## Dedicated real-MongoDB command
 
@@ -30,7 +34,8 @@ $env:MONGO_INTEGRATION_URI = 'mongodb://127.0.0.1:27017/'
 npm.cmd run test:integration --prefix backend
 ```
 
-The test process ignores the application's `.env` and `MONGO_URI`. The harness
+The test process ignores the application's `.env`, `MONGO_URI` and
+`MONGODB_URI`. The harness
 requires a fresh Mongoose process, generates a unique `dental_test_` name and
 connects directly to `127.0.0.1:27017` with automatic collection and index
 creation disabled. It checks the connected host, port, topology and exact
@@ -72,8 +77,12 @@ this local run. The TTL test checks API rejection first, then observes physical
 deletion for up to 65 seconds. Timing depends on the background monitor.
 
 The suite reports local samples, index plans, BSON size and index allocation.
-See the [completion report](../docs/SECURITY_COMPLETION_REPORT.md) for the exact
+See the [completion report](SECURITY_COMPLETION_REPORT.md) for the exact
 observations. The measurements describe a small loopback run on one workstation.
+
+Playwright reuses the same allocator and model initialization under a separate
+run name. Its servers bind loopback only. See [browser setup](BROWSER_TESTING.md)
+for how the compiled UI, Express, temporary media and test email are connected.
 
 ## Other checks
 

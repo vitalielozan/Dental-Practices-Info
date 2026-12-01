@@ -29,13 +29,24 @@ MongoDB through Mongoose. Express can serve the compiled frontend in production.
 
 Use the backend and frontend lockfiles for reproducible installs. The root
 package delegates to both subprojects and has no dependencies of its own.
-Its lockfile is needed only if a workflow invokes `npm ci` at the root.
+`npm run build` uses both subproject lockfiles. The root lockfile is needed only
+if a workflow invokes `npm ci` at the root.
 
 ## Validation and security configuration
 
-- Regression tests and frontend checks use `npm.cmd run test --prefix backend`,
-  `npm.cmd run lint --prefix frontend`, and `npm.cmd run build --prefix frontend`.
-- The [isolated MongoDB integration procedure](backend/INTEGRATION_TESTING.md)
+Start local MongoDB on `127.0.0.1:27017`, then install the test browser and run
+all quality gates from the repository root.
+
+```powershell
+npm.cmd run browser:install --prefix frontend
+npm.cmd run validate
+```
+
+- The [testing strategy](docs/TESTING_STRATEGY.md), [browser guide](docs/BROWSER_TESTING.md),
+  and [CI workflow](docs/CI_WORKFLOW.md) document focused checks and prerequisites.
+- The [engineering quality report](docs/ENGINEERING_QUALITY_REPORT.md) records
+  actual test results and architecture risks.
+- The [isolated MongoDB integration procedure](docs/INTEGRATION_TESTING.md)
   documents database selection, the explicit test configuration and cleanup.
 - The [authorization matrix](backend/AUTHORIZATION.md) and [session policy](backend/SESSION_SECURITY.md)
   describe the protected API and browser session behavior.
@@ -43,6 +54,8 @@ Its lockfile is needed only if a workflow invokes `npm ci` at the root.
   for local testing, activation and production prerequisites.
 - The [security completion report](docs/SECURITY_COMPLETION_REPORT.md) records
   validation results and pending production work.
+- The [Render readiness guide](docs/RENDER_DEPLOYMENT_READINESS.md) documents
+  future production configuration separately from local development and tests.
 
 ## Practice and appointment workflows
 

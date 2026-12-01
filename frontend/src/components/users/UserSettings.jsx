@@ -65,9 +65,9 @@ const UserSettings = ({ mobileOpen, setMobileOpen }) => {
     <div
       className={`dropdown ${mobileOpen ? 'dropdown-start' : 'dropdown-end'}`}
     >
-      <div
-        tabIndex={0}
-        role='button'
+      <button
+        type='button'
+        aria-label={t('accountMenu')}
         className='btn btn-ghost btn-circle avatar'
       >
         {currentUser?.profileImageUrl ? (
@@ -88,7 +88,7 @@ const UserSettings = ({ mobileOpen, setMobileOpen }) => {
             />
           </div>
         )}
-      </div>
+      </button>
       <ul
         tabIndex='-1'
         className='menu menu-sm dropdown-content bg-base-100 transition-opacity rounded-box z-1 mt-3 w-64 p-2 shadow-lg'

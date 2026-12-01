@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 function CustomSelect({ value, onChange, placeholder, label, options, disabled }) {
+  const id = useId();
   return (
     <div>
-      <label className='text-sm ms-2'>{label}</label>
+      <label htmlFor={id} className='text-sm ms-2'>{label}</label>
       <div className='input-box'>
         <select
+          id={id}
           value={value}
           onChange={(e) => onChange(e)}
           disabled={disabled}

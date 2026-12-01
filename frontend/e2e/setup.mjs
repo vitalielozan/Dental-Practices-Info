@@ -1,0 +1,145 @@
+import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
+import { once } from 'node:events';
+import { access, mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { basename, dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { preview } from 'vite';
+import { allocateIntegrationDatabase, integrationConfig } from '../../backend/test/integration/isolation.js';
+import { initializeTestApplication } from '../../backend/test/integration/application.js';
+import { linkFromEmail } from '../../backend/test/helpers/resetEmail.js';
+import { accounts, origin, password } from './synthetic.mjs';
+
+const frontend = fileURLToPath(new URL('../', import.meta.url));
+const requireBackend = createRequire(new URL('../../backend/package.json', import.meta.url));
+
+async function seed(models) {
+  const { User, Praxis, Appointment } = models;
+  const users = {};
+  for (const [key, account] of Object.entries(accounts)) {
+    users[key] = await User.create({ ...account, password });
+  }
+  const practices = {};
+  async function practice(key, title, owner, city, zip) {
+    const record = await Praxis.create({
+      title, location: city, services: ['Synthetic QA service'],
+      praxis: { user: users[owner]._id, description: 'Synthetic browser test practice.',
+        address: [{ street: 'QA Street', hausNr: '1', zip, city }] },
+    });
+    practices[key] = String(record._id);
+    return record;
+  }
+  for (let index = 1; index <= 21; index++) {
+    const number = String(index).padStart(2, '0');
+    await practice(`search${number}`, `Synthetic Search ${number}`, 'otherDentist', 'QA Berlin', '54321');
+  }
+  await practice('wrongCity', 'Synthetic Search Wrong City', 'otherDentist', 'QA Hamburg', '54321');
+  await practice('wrongZip', 'Synthetic Search Wrong Zip', 'otherDentist', 'QA Berlin', '12345');
+  for (const [index, title] of ['Alpha', 'Beta', 'Gamma'].entries()) {
+    const record = await practice(title, `Synthetic ${title}`, 'dentist', 'QA Bonn', '12345');
+    await Appointment.create({
+      patient: users.patient._id, praxis: record._id, dentist: users.dentist._id,
+      date: new Date(Date.now() + (5 + index) * 86_400_000), status: 'pending',
+    });
+  }
+  return practices;
+}
+
+function stopHttp(server) {
+  return new Promise((resolve, reject) => {
+    server.close((error) => error ? reject(error) : resolve());
+    server.closeAllConnections();
+  });
+}
+
+export default async function setup() {
+  integrationConfig();
+  try {
+    await access(join(frontend, 'dist', 'index.html'));
+  } catch {
+    throw new Error('Browser tests need the production bundle. Run npm run build --prefix frontend first.');
+  }
+  Object.assign(process.env, {
+    JWT_SECRET: randomBytes(32).toString('hex'), SESSION_ORIGIN: origin, CLIENT_URL: origin,
+    PASSWORD_RESET_ENABLED: 'true', PASSWORD_RESET_MINUTES: '15', EMAIL_PROVIDER: 'test',
+    APP_PUBLIC_URL: origin, PROFILE_IMAGE_UPLOAD_ENABLED: 'true',
+  });
+  const parent = await realpath(tmpdir());
+  const directory = await mkdtemp(join(parent, 'dental-e2e-'));
+  let database;
+  let api;
+  let site;
+
+  async function teardown() {
+    const failures = [];
+    for (const close of [
+      () => site?.close(),
+      () => api?.listening ? stopHttp(api) : undefined,
+      async () => {
+        if (!database) return;
+        await database.close();
+        assert.deepEqual([...database.writeTargets], [database.name]);
+        console.log(`Browser database cleanup verified: ${database.name} (sole write/index/drop target)`);
+      },
+      async () => {
+        const target = await realpath(directory);
+        assert.equal(dirname(target), parent);
+        assert.match(basename(target), /^dental-e2e-[\w-]+$/);
+        await rm(target, { recursive: true, maxRetries: 3, retryDelay: 100 });
+      },
+    ]) {
+      try {
+        await close();
+      } catch (error) {
+        failures.push(error);
+      }
+    }
+    if (failures.length) throw new AggregateError(failures, 'Browser test cleanup failed');
+  }
+
+  try {
+    database = await allocateIntegrationDatabase();
+    console.log(`Browser database: ${database.name} (MongoDB ${database.version}, ${database.topology}, loopback)`);
+    const { createApp, createAuthRouter, models } = await initializeTestApplication(database);
+    await database.verifyOwnership();
+    const practices = await seed(models);
+    const media = join(directory, 'media');
+    await mkdir(media);
+    const sharp = requireBackend('sharp');
+    for (const color of ['red', 'blue']) {
+      await sharp({ create: { width: 32, height: 32, channels: 3, background: color } })
+        .png().toFile(join(directory, `${color}.png`));
+    }
+    await writeFile(join(directory, 'fixtures.json'), JSON.stringify(practices));
+    const auth = createAuthRouter({
+      media: { directory: media },
+      passwordReset: { testSend: async (message) => {
+        assert.equal(message.to, accounts.reset.email);
+        const link = linkFromEmail(message);
+        assert.equal(link.origin, origin);
+        await writeFile(join(directory, 'reset-link.txt'), link.href, { mode: 0o600 });
+      } },
+    });
+    api = createApp({ auth }).listen(0, '127.0.0.1');
+    await once(api, 'listening');
+    const { port } = api.address();
+    site = await preview({
+      root: frontend, configFile: false, envDir: false,
+      preview: {
+        host: '127.0.0.1', port: Number(new URL(origin).port), strictPort: true,
+        proxy: { '/api': { target: `http://127.0.0.1:${port}` } },
+      },
+    });
+    process.env.DENTAL_E2E_FIXTURES = directory;
+    return teardown;
+  } catch (error) {
+    try {
+      await teardown();
+    } catch (cleanupError) {
+      throw new AggregateError([error, cleanupError], 'Browser test setup and cleanup failed', { cause: cleanupError });
+    }
+    throw error;
+  }
+}

@@ -3,9 +3,12 @@ import { MongoClient } from 'mongodb';
 
 export function databaseConfig(env = process.env) {
   if (env.NODE_ENV === 'test') throw new Error('Tests require an independently allocated database');
-  const uri = env.MONGO_URI;
+  const primary = env.MONGO_URI?.trim();
+  const legacy = env.MONGODB_URI?.trim();
+  if (primary && legacy && primary !== legacy) throw new Error('MONGO_URI and MONGODB_URI conflict');
+  const uri = primary || legacy;
   const match = /^mongodb(?:\+srv)?:\/\/[^/?#]+(?:\/([^?#]*))?(?:\?[^#]*)?$/.exec(uri ?? '');
-  if (!match) throw new Error('Invalid or missing MONGO_URI');
+  if (!match) throw new Error('Invalid or missing MongoDB URI');
 
   let uriName;
   let driverName;
@@ -13,7 +16,7 @@ export function databaseConfig(env = process.env) {
     uriName = match[1] && decodeURIComponent(match[1]);
     driverName = new MongoClient(uri).options.dbName;
   } catch {
-    throw new Error('Invalid MONGO_URI');
+    throw new Error('Invalid MongoDB URI');
   }
   const configured = env.MONGO_DB_NAME || undefined;
   const dbName = uriName || configured;
