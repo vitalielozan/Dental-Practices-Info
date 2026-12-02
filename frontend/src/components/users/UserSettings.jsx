@@ -1,12 +1,10 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import defaultAvatar from '@/assets/images/avatar.png';
 import { useSelector } from 'react-redux';
 import { logoutSession } from '@/services/axiosInstance.js';
-import { fetchProfileImage } from '@/services/uploadImage.js';
 import { toast } from 'react-toastify';
-import UserAvatar from './UserAvatar.jsx';
+import ProfileAvatar from './ProfileAvatar.jsx';
 import UserDelete from './UserDelete.jsx';
 import UserPassword from './UserPassword.jsx';
 import UserImage from './UserImage.jsx';
@@ -17,31 +15,11 @@ import {
   Image,
   Key,
   LayoutDashboard,
+  Settings,
 } from 'lucide-react';
 
-function PrivateProfileAvatar({ imageUrl, alt }) {
-  const [src, setSrc] = useState(null);
-  useEffect(() => {
-    const request = new AbortController();
-    let objectUrl;
-    fetchProfileImage(imageUrl, request.signal).then((image) => {
-      if (!image || request.signal.aborted) return;
-      objectUrl = URL.createObjectURL(image);
-      setSrc(objectUrl);
-    }).catch(() => {
-      // The bundled avatar remains visible when this private image is unavailable.
-    });
-    return () => {
-      request.abort();
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
-  }, [imageUrl]);
-
-  return <img src={src || defaultAvatar} alt={alt} onError={src ? () => setSrc(null) : undefined} />;
-}
-
 const UserSettings = ({ mobileOpen, setMobileOpen }) => {
-  const { t } = useTranslation(['userSettings', 'auth']);
+  const { t } = useTranslation(['userSettings', 'auth', 'dashboard']);
   const currentUser = useSelector((state) => state.users.currentUser);
   const [loggingOut, setLoggingOut] = useState(false);
   const [open, setOpen] = useState(false);
@@ -85,24 +63,7 @@ const UserSettings = ({ mobileOpen, setMobileOpen }) => {
         aria-expanded={open} aria-controls={optionsId} onClick={() => setOpen((value) => !value)}
         className='btn btn-ghost btn-circle avatar'
       >
-        {currentUser?.profileImageUrl ? (
-          <div className='w-10 h-10 rounded-full'>
-            <PrivateProfileAvatar
-              key={currentUser.profileImageUrl}
-              imageUrl={currentUser.profileImageUrl}
-              alt={t('userSettings:profile')}
-            />
-          </div>
-        ) : (
-          <div className='flex flex-col items-center justify-center gap-3 p-3 mt-3 mb-3'>
-            <UserAvatar
-              fullName={currentUser?.fullName}
-              width='w-10'
-              height='h-10'
-              style='text-xl'
-            />
-          </div>
-        )}
+        <ProfileAvatar user={currentUser} />
       </button>
       <ul
         id={optionsId}
@@ -121,7 +82,7 @@ const UserSettings = ({ mobileOpen, setMobileOpen }) => {
           <>
             <li onClick={closeDropdown}>
               <Link
-                to='/dentist-dashboard'
+                to='/dentist-practices'
                 className='flex items-center gap-4 px-3 py-2 rounded-lg'
               >
                 <LayoutDashboard className='w-5 h-5' />
@@ -146,7 +107,7 @@ const UserSettings = ({ mobileOpen, setMobileOpen }) => {
                 className='flex items-center gap-4 px-3 py-2 rounded-lg'
               >
                 <LayoutDashboard className='w-5 h-5' />
-                {t('userSettings:myAccount')}
+                {t('dashboard:overview')}
               </Link>
             </li>
             <li onClick={closeDropdown}>
@@ -169,6 +130,12 @@ const UserSettings = ({ mobileOpen, setMobileOpen }) => {
             </li>
           </>
         )}
+        <li>
+          <Link to={currentUser?.role === 'dentist' ? '/dentist-settings' : '/patient-settings'} onClick={closeDropdown}>
+            <Settings size={19} aria-hidden='true' />
+            {t('dashboard:account')}
+          </Link>
+        </li>
         <li>
           <div className='flex items-center gap-4 rounded-lg px-3 py-2'>
             <Image className='w-5 h-5' />

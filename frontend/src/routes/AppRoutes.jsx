@@ -17,7 +17,12 @@ const Accessibility = lazy(() => import('@/pages/Accessibility.jsx'));
 const PraxisDetails = lazy(() => import('@/components/praxis/PraxisDetails.jsx'));
 const AddPraxis = lazy(() => import('@/components/praxis/AddPraxis.jsx'));
 const EditPraxis = lazy(() => import('@/components/praxis/EditPraxis.jsx'));
-const UserHome = lazy(() => import('@/components/users/UserHome.jsx'));
+const DashboardLayout = lazy(() => import('@/layouts/DashboardLayout.jsx'));
+const PatientHome = lazy(() => import('@/components/users/PatientHome.jsx'));
+const DentistHome = lazy(() => import('@/components/users/DentistHome.jsx'));
+const DentistPractices = lazy(() => import('@/components/dashboard/DentistPractices.jsx'));
+const DentistReviews = lazy(() => import('@/components/dashboard/DentistReviews.jsx'));
+const AccountSettings = lazy(() => import('@/components/dashboard/AccountSettings.jsx'));
 const UserPraxisListing = lazy(() => import('@/components/users/UserPraxisListing.jsx'));
 const UserAppointments = lazy(() => import('@/components/users/UserAppointments.jsx'));
 const UserFavorites = lazy(() => import('@/components/users/UserFavorites.jsx'));
@@ -31,7 +36,7 @@ function RequireRole({ role }) {
   const user = useSelector((state) => state.users.currentUser);
   if (!user) return <Navigate to='/login' replace />;
   if (user.role !== role) return <Navigate to='/' replace />;
-  return <MainLayout dashboard />;
+  return <DashboardLayout key={user._id} role={role} />;
 }
 
 export default function AppRoutes() {
@@ -54,15 +59,20 @@ export default function AppRoutes() {
             <Route path='*' element={<NotFound />} />
           </Route>
           <Route element={<RequireRole role='dentist' />}>
-            <Route path='/dentist-dashboard' element={<UserHome />} />
+            <Route path='/dentist-dashboard' element={<DentistHome />} />
+            <Route path='/dentist-practices' element={<DentistPractices />} />
+            <Route path='/dentist-appointments' element={<UserAppointments dentist />} />
+            <Route path='/dentist-reviews' element={<DentistReviews />} />
+            <Route path='/dentist-settings' element={<AccountSettings />} />
             <Route path='/dentist-praxen/:id' element={<UserPraxisListing />} />
             <Route path='/add-praxis' element={<AddPraxis />} />
             <Route path='/edit-praxis/:id' element={<EditPraxis />} />
           </Route>
           <Route element={<RequireRole role='patient' />}>
-            <Route path='/patient-home' element={<UserHome />} />
+            <Route path='/patient-home' element={<PatientHome />} />
             <Route path='/patient-appointments' element={<UserAppointments />} />
             <Route path='/patient-favorites' element={<UserFavorites />} />
+            <Route path='/patient-settings' element={<AccountSettings />} />
           </Route>
           <Route path='/login' element={<LogIn />} />
           <Route path='/signup' element={<SignUp />} />

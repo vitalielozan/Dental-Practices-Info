@@ -162,7 +162,6 @@ input::placeholder, textarea::placeholder { color: var(--df-muted); opacity: 1; 
 .df-container { width: min(100% - var(--df-gutter) * 2, var(--df-width)); margin-inline: auto; }
 .df-shell { display: flex; flex-direction: column; min-height: 100svh; }
 .df-shell > main { flex: 1; min-width: 0; }
-.df-dashboard { padding: clamp(1rem, 3vw, 2.5rem); }
 .df-skip { position: absolute; z-index: 60; inset: .5rem auto auto .5rem; transform: translateY(-150%); padding: .65rem 1rem; border-radius: var(--df-radius); background: var(--df-panel); color: var(--df-accent); }
 .df-skip:focus { transform: none; }
 

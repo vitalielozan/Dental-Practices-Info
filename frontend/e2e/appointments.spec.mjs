@@ -2,7 +2,7 @@ import { accountMenu, berlinAppointmentTime, expect, login, responseFor, test } 
 import { accounts } from './synthetic.mjs';
 
 function practiceCard(page, title) {
-  return page.locator('.card').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
+  return page.getByRole('article').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
 }
 
 function appointmentRow(page, title) {
@@ -39,18 +39,18 @@ test('patient filters and pages practices, manages favorites, requests and cance
   await page.getByRole('link', { name: 'My Appointments' }).click();
   const row = appointmentRow(page, title);
   await expect(row.getByText('Pending', { exact: true })).toBeVisible();
-  page.once('dialog', (dialog) => dialog.accept());
   await row.getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('dialog', { name: 'Change appointment status' }).getByRole('button', { name: 'Cancel' }).click();
   await expect(row).toHaveCount(0);
   await page.getByRole('button', { name: 'History' }).click();
   await expect(row.getByText('Cancelled', { exact: true })).toBeVisible();
   await expect(row.getByRole('button', { name: 'Cancel' })).toHaveCount(0);
 
   await accountMenu(page);
-  await page.getByRole('navigation').getByRole('link', { name: 'Favorites' }).click();
+  await page.getByRole('banner').getByRole('link', { name: 'Favorites', exact: true }).click();
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
-  page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Remove', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Remove favorite' }).getByRole('button', { name: 'Remove' }).click();
   await expect(page.getByText(/No favorites yet/)).toBeVisible();
 });
 
@@ -59,11 +59,12 @@ test('dentist navigates owned practices and confirms, declines and cancels incom
   await expect(page.getByRole('heading', { name: 'My Practices' })).toBeVisible();
   for (const practice of ['Alpha', 'Beta']) {
     const title = `Synthetic ${practice}`;
-    await practiceCard(page, title).locator('.card-actions').getByRole('button', { name: 'More', exact: true }).click();
+    await practiceCard(page, title).getByRole('link', { name: 'View practice' }).click();
     await expect(page).toHaveURL(`/dentist-praxen/${practices[practice]}`);
     await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
     await page.getByRole('link', { name: 'Back to overview' }).click();
   }
+  await page.getByRole('navigation', { name: 'Dashboard navigation' }).getByRole('link', { name: 'Appointment requests' }).click();
   await expect(page.getByRole('heading', { name: 'Appointment requests' })).toBeVisible();
   const filters = page.getByRole('group', { name: 'Filter appointments' });
   for (const [title, action, status] of [
@@ -73,8 +74,8 @@ test('dentist navigates owned practices and confirms, declines and cancels incom
   ]) {
     const row = appointmentRow(page, title);
     await expect(row.getByText('Pending', { exact: true })).toBeVisible();
-    if (action === 'Cancel') page.once('dialog', (dialog) => dialog.accept());
     await row.getByRole('button', { name: action, exact: true }).click();
+    await page.getByRole('dialog', { name: 'Change appointment status' }).getByRole('button', { name: action, exact: true }).click();
     await expect(row).toHaveCount(0);
     await filters.getByRole('button', { name: status, exact: true }).click();
     await expect(row.getByText(status, { exact: true })).toBeVisible();

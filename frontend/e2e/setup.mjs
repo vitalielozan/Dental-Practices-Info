@@ -16,7 +16,7 @@ const frontend = fileURLToPath(new URL('../', import.meta.url));
 const requireBackend = createRequire(new URL('../../backend/package.json', import.meta.url));
 
 async function seed(models) {
-  const { User, Praxis, Appointment, Comment } = models;
+  const { User, Praxis, Appointment, Comment, Favorite } = models;
   const users = {};
   for (const [key, account] of Object.entries(accounts)) {
     users[key] = await User.create({ ...account, password });
@@ -50,7 +50,45 @@ async function seed(models) {
       date: new Date(Date.now() + (5 + index) * 86_400_000), status: 'pending',
     });
   }
-  return practices;
+  const cedar = await practice('cedar', 'Synthetic Cedar', 'dashboardDentist', 'QA Leipzig', '12346');
+  const harbor = await practice('harbor', 'Synthetic Harbor', 'dashboardDentist', 'QA Dresden', '12347');
+  const retired = await practice('retired', 'Synthetic Retired', 'dashboardDentist', 'QA Erfurt', '12348');
+  retired.archivedAt = new Date();
+  await retired.save();
+  await Comment.create({ praxis: cedar._id, user: users.dashboardPatient._id, text: 'Synthetic dashboard review.', rating: 5 });
+  for (const practice of [cedar, retired]) await Favorite.create({ praxis: practice._id, user: users.dashboardPatient._id });
+
+  const appointments = {};
+  for (const [key, record, offset, status] of [
+    ['conflict', cedar, 4, 'pending'],
+    ['upcoming', harbor, 6, 'confirmed'],
+    ['complete', cedar, -5, 'confirmed'],
+    ['history', retired, -6, 'completed'],
+  ]) {
+    const appointment = await Appointment.create({
+      patient: users.dashboardPatient._id, dentist: users.dashboardDentist._id, praxis: record._id,
+      date: new Date(Date.now() + offset * 86_400_000), status,
+    });
+    appointments[key] = String(appointment._id);
+  }
+  const { createSession } = await import('../../backend/src/services/sessionService.js');
+  const { sessionConfig } = await import('../../backend/src/config/sessionConfig.js');
+  const config = sessionConfig();
+  const sessions = {};
+  for (const [key, role] of [
+    ['patientOverview', 'dashboardPatient'], ['patientFavorites', 'dashboardPatient'], ['patientScreens', 'dashboardPatient'],
+    ['dentistManagement', 'dashboardDentist'], ['dentistReviews', 'dashboardDentist'], ['dentistScreens', 'dashboardDentist'],
+  ]) {
+    const { refresh, token } = await createSession(users[role]);
+    sessions[key] = {
+      token,
+      cookie: {
+        name: config.cookieName, value: refresh, domain: new URL(origin).hostname, path: config.cookieOptions.path,
+        httpOnly: config.cookieOptions.httpOnly, secure: config.cookieOptions.secure, sameSite: 'Strict',
+      },
+    };
+  }
+  return { practices, appointments, sessions };
 }
 
 function stopHttp(server) {
@@ -110,7 +148,7 @@ export default async function setup() {
     console.log(`Browser database: ${database.name} (MongoDB ${database.version}, ${database.topology}, loopback)`);
     const { createApp, createAuthRouter, models } = await initializeTestApplication(database);
     await database.verifyOwnership();
-    const practices = await seed(models);
+    const { practices, appointments, sessions } = await seed(models);
     const media = join(directory, 'media');
     await mkdir(media);
     const sharp = requireBackend('sharp');
@@ -119,6 +157,7 @@ export default async function setup() {
         .png().toFile(join(directory, `${color}.png`));
     }
     await writeFile(join(directory, 'fixtures.json'), JSON.stringify(practices));
+    await writeFile(join(directory, 'dashboard-fixtures.json'), JSON.stringify({ appointments, sessions }), { mode: 0o600 });
     const auth = createAuthRouter({
       media: { directory: media },
       passwordReset: { testSend: async (message) => {

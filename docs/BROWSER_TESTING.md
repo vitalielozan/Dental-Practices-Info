@@ -32,6 +32,10 @@ models and indexes. Routes use that same connection for the entire run. The
 test server uses a fresh JWT secret and generated images, accounts and practices.
 Controlled password-reset links are written into the run's temporary directory
 for the synthetic recipient only. There is no HTTP capture endpoint.
+Dashboard coverage also uses independent, synthetic sessions created through
+the app session service for seeded appointment and review scenarios. Fixture
+cookies and access tokens are stored in the verified temporary directory and
+exercise the ordinary refresh and secured API routes.
 
 Teardown closes the listeners, checks the monitored MongoDB write targets, drops
 only the marker-owned database and removes the verified temporary directory.
@@ -56,10 +60,17 @@ because the frontend test port is fixed.
 - Generic reset requests, controlled email, URL fragment cleanup, memory-only
   reset form, one-time consumption, session invalidation and password change.
 - Navigation and language, accessible authentication fields, and real appointment
-  requests at 1440 × 900, 768 × 1024 and 390 × 844. Authentication pages use a
-  separate layout without the shared navigation or language control. A focused
-  design follow-up can review navigation continuity and the two “More” controls
-  on dentist practice cards.
+  requests at 1440 × 900, 768 × 1024 and 390 × 844. Authentication pages include
+  the shared brand and language control.
+- Patient overview counts, appointment status filtering and history, favorite
+  ratings and unavailable entries, account language, password change, deletion
+  and session invalidation.
+- Dentist sidebar and practice switching, owned reviews, creation, editing,
+  archival with intact history, and rejected access to another dentist's practice.
+- Real appointment completion and an HTTP 409 caused by a concurrent write to
+  the same appointment. The browser refreshes and shows the winning state.
+- Both dashboards across six viewport sizes, with keyboard-operated mobile
+  navigation, visible focus, language switching and horizontal overflow checks.
 
 The suite covers one engine on Windows and is configured for Linux CI.
 Firefox, WebKit, assistive-technology audits and production-hosted browser

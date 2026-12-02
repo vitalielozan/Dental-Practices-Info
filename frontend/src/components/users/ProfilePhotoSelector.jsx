@@ -3,7 +3,7 @@ import { User, Upload, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { IMAGE_ACCEPT, imageSelectionError } from '@/services/uploadImage.js';
 
-function ProfilePhotoSelector({ image, setImage }) {
+function ProfilePhotoSelector({ image, setImage, disabled = false }) {
   const inputRef = useRef(null);
   const { t } = useTranslation('userAccount');
   const [previewUrl, setPreviewUrl] = useState(null);
@@ -40,6 +40,7 @@ function ProfilePhotoSelector({ image, setImage }) {
     <div className='flex flex-col items-center py-2'>
       <input
         type='file'
+        disabled={disabled}
         accept={IMAGE_ACCEPT}
         aria-label={t('mediaChoose')}
         ref={inputRef}
@@ -52,6 +53,7 @@ function ProfilePhotoSelector({ image, setImage }) {
           <User className='text-4xl text-primary' aria-hidden='true' />
           <button
             type='button'
+            disabled={disabled}
             className='btn btn-primary btn-circle absolute -bottom-1 -right-1'
             onClick={onChooseFile}
             aria-label={t('mediaChoose')}
@@ -68,6 +70,7 @@ function ProfilePhotoSelector({ image, setImage }) {
           />
           <button
             type='button'
+            disabled={disabled}
             className='btn btn-error btn-circle absolute -bottom-1 -right-1'
             onClick={handleRemoveImage}
             aria-label={t('mediaRemoveSelection')}

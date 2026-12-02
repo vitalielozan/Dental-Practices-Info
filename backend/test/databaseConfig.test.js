@@ -10,10 +10,10 @@ test('Atlas SRV configuration honors the legacy URI variable and rejects conflic
   const connect = t.mock.method(mongoose, 'connect', () => assert.fail('configuration must not connect'));
   const uri = 'mongodb+srv://cluster.example.test/dental_app?retryWrites=true&w=majority';
   assert.deepEqual(databaseConfig({ NODE_ENV: 'production', MONGODB_URI: uri }), { uri, dbName: 'dental_app' });
-  assert.equal(databaseConfig({ MONGO_URI: uri, MONGODB_URI: uri }).dbName, 'dental_app');
-  assert.equal(databaseConfig({ MONGODB_URI: 'mongodb+srv://cluster.example.test/', MONGO_DB_NAME: 'dental_app' }).dbName, 'dental_app');
+  assert.equal(databaseConfig({ NODE_ENV: 'production', MONGO_URI: uri, MONGODB_URI: uri }).dbName, 'dental_app');
+  assert.equal(databaseConfig({ NODE_ENV: 'production', MONGODB_URI: 'mongodb+srv://cluster.example.test/', MONGO_DB_NAME: 'dental_app' }).dbName, 'dental_app');
   assert.throws(() => databaseConfig({ MONGO_URI: `${local}/dental_local`, MONGODB_URI: uri }), /URI.*conflict/);
-  assert.throws(() => databaseConfig({ MONGODB_URI: 'mongodb+srv://cluster.example.test/' }), /explicit/);
+  assert.throws(() => databaseConfig({ NODE_ENV: 'production', MONGODB_URI: 'mongodb+srv://cluster.example.test/' }), /explicit/);
   for (const unsafe of [uri, `${local}/dental_local`, `${local}/dental_db`]) {
     assert.throws(() => integrationConfig({ NODE_ENV: 'test', MONGO_INTEGRATION_URI: unsafe, MONGODB_URI: uri }));
   }
@@ -59,6 +59,31 @@ test('an Atlas URI requires an explicit database and respects a matching name', 
   assert.equal(databaseConfig({ ...named, MONGO_DB_NAME_ATLAS: 'dental_atlas' }).dbName, 'dental_atlas');
   assert.throws(() => databaseConfig({ ...named, MONGO_DB_NAME_ATLAS: 'other_app' }), /same database/);
   assert.throws(() => databaseConfig({ ...env, MONGO_DB_NAME_ATLAS: 'admin' }), /explicit/);
+});
+
+test('local development rejects remote URIs even through generic fallbacks', (t) => {
+  const connect = t.mock.method(mongoose, 'connect', () => assert.fail('configuration must not connect'));
+  const atlas = 'mongodb+srv://cluster.example.test/dental_atlas';
+  const remote = 'mongodb://127.0.0.1:27017,192.0.2.1:27017/dental_local';
+  for (const env of [{ MONGO_URI: atlas }, { MONGODB_URI: atlas }, { MONGO_URI_LOCAL: atlas }, { MONGO_URI_LOCAL: remote }]) {
+    assert.throws(() => databaseConfig({ NODE_ENV: 'development', ...env }), /loopback/);
+  }
+  for (const uri of ['mongodb://localhost:27017/dental_local', 'mongodb://[::1]:27017/dental_local']) {
+    assert.equal(databaseConfig({ MONGO_URI_LOCAL: uri }).uri, uri);
+  }
+  assert.equal(connect.mock.callCount(), 0);
+});
+
+test('an environment-specific URI does not conceal conflicting legacy aliases', () => {
+  const env = {
+    MONGO_URI_LOCAL: `${local}/dental_local`,
+    MONGODB_URI_ATLAS: 'mongodb+srv://cluster.example.test/dental_atlas',
+    MONGO_URI: `${local}/legacy_app`,
+    MONGODB_URI: `${local}/another_app`,
+  };
+  for (const NODE_ENV of ['development', 'production']) {
+    assert.throws(() => databaseConfig({ ...env, NODE_ENV }), /URI.*conflict/);
+  }
 });
 
 test('application rejects implicit, conflicting, system and test databases before connection', () => {

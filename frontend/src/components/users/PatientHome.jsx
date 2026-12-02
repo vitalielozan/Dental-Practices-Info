@@ -1,56 +1,56 @@
-import React from 'react';
+import { useState } from 'react';
+import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { CalendarCheck, CalendarDays, Clock3, Heart } from 'lucide-react';
+import { getMyAppointments } from '@/services/apiAppointments.js';
+import { getMyFavorites } from '@/services/apiFavorites.js';
+import { appointmentDateFormat, isUpcomingAppointment } from '@/services/appointmentDisplay.js';
+import AppointmentStatus from '@/components/dashboard/AppointmentStatus.jsx';
+import { DashboardEmpty, DashboardMetrics, DashboardPage, DashboardPanel, ResourceState } from '@/components/dashboard/DashboardParts.jsx';
+import useDashboardResource from '@/components/dashboard/useDashboardResource.js';
 
-const PatientHome = () => {
-  const { t } = useTranslation(['userHome', 'userSettings']);
+export default function PatientHome() {
+  const { t, i18n } = useTranslation(['dashboard', 'userAppointments', 'userFavorites']);
+  const user = useSelector((state) => state.users.currentUser);
+  const appointments = useDashboardResource(getMyAppointments);
+  const favorites = useDashboardResource(getMyFavorites);
+  const [now] = useState(Date.now);
+  const upcoming = appointments.data?.filter((item) => isUpcomingAppointment(item, now))
+    .sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
+  const format = appointmentDateFormat(i18n.resolvedLanguage);
 
   return (
-    <section className='px-4 py-10'>
-      <div className='container m-auto text-center'>
-        <h2 className='text-3xl font-bold mb-4'>{t('userHome:welcome')}</h2>
-        <p className='text-lg mb-6'>{t('userHome:findPractices')}</p>
-        <div className='grid gap-6 md:grid-cols-3'>
-          <div className='card df-panel'>
-            <h3 className='text-xl font-semibold mb-2'>
-              {t('userHome:searchDentalPractices')}
-            </h3>
-            <p className='text-sm df-muted mb-4'>
-              {t('userHome:findBestPractice')}
-            </p>
-            <Link to='/praxen' className='btn btn-primary mt-auto'>
-              {t('userHome:findPractices')}
-            </Link>
-          </div>
-          <div className='card df-panel'>
-            <h3 className='text-xl font-semibold mb-2'>
-              {t('userHome:myAppointments')}
-            </h3>
-            <p className='text-sm df-muted mb-4'>
-              {t('userHome:manageYourAppointments')}
-            </p>
-            <Link
-              to='/patient-appointments'
-              className='btn btn-outline mt-auto'
-            >
-              {t('userHome:myAppointments')}
-            </Link>
-          </div>
-          <div className='card df-panel'>
-            <h3 className='text-xl font-semibold mb-2'>
-              {t('userSettings:favorites')}
-            </h3>
-            <p className='text-sm df-muted mb-4'>
-              {t('userHome:yourFavoritePracticesDesc')}
-            </p>
-            <Link to='/patient-favorites' className='btn btn-outline mt-auto'>
-              {t('userSettings:favorites')}
-            </Link>
-          </div>
+    <DashboardPage title={t('welcome', { name: user.fullName })} description={t('patientIntro')}
+      actions={<Link to='/praxen' className='btn btn-primary'>{t('directory')}</Link>}>
+      <DashboardMetrics metrics={[
+        { label: t('metricUpcoming'), value: upcoming?.length, icon: CalendarDays },
+        { label: t('metricPending'), value: upcoming?.filter(({ status }) => status === 'pending').length, icon: Clock3 },
+        { label: t('metricConfirmed'), value: upcoming?.filter(({ status }) => status === 'confirmed').length, icon: CalendarCheck },
+        { label: t('metricFavorites'), value: favorites.data?.length, icon: Heart },
+      ]} />
+      <DashboardPanel title={t('nextAppointments')} actions={<Link to='/patient-appointments' className='btn'>{t('viewAppointments')}</Link>}>
+        <ResourceState resource={appointments} errorLabel={t('userAppointments:loadFailed')}>
+          {upcoming?.length ? (
+            <ul className='dash-timeline'>
+              {upcoming.slice(0, 3).map(({ _id, praxis, date, status }) => (
+                <li className='dash-row dash-row-compact' key={_id}>
+                  <h3>{praxis?.title || t('userAppointments:practiceUnavailable')}</h3>
+                  <time dateTime={date}>{format.format(Date.parse(date))}<span>{t('userAppointments:timeZone')}</span></time>
+                  <AppointmentStatus status={status} />
+                </li>
+              ))}
+            </ul>
+          ) : <DashboardEmpty icon={CalendarDays} title={t('userAppointments:noFutureAppointments')} />}
+        </ResourceState>
+      </DashboardPanel>
+      <DashboardPanel title={t('quickActions')}>
+        <div className='dash-actions'>
+          <Link className='btn' to='/patient-favorites'>{t('viewFavorites')}</Link>
+          <Link className='btn' to='/patient-settings'>{t('account')}</Link>
         </div>
-      </div>
-    </section>
+        {favorites.error && <ResourceState resource={favorites} errorLabel={t('userFavorites:loadFailed')} />}
+      </DashboardPanel>
+    </DashboardPage>
   );
-};
-
-export default PatientHome;
+}

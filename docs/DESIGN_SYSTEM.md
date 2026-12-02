@@ -30,5 +30,10 @@ The application uses React, Tailwind CSS and daisyUI. `frontend/src/index.css` d
 | Pagination | Numbered page context and explicit previous/next buttons. Keyboard focus returns to the results region after moving pages |
 | Structure | `SectionHeading`, `MainLayout`, `AuthLayout`, `Brand`, `Header`, `LanguageSwitcher` and `Footer` |
 | Favorites | `FavoriteButton` exposes pressed and pending states. The list reads favorites once for the signed-in patient and updates them through the existing API |
+| Dashboards | `DashboardLayout`, `DashboardPage`, `DashboardPanel`, `DashboardMetrics`, `DashboardEmpty` and `ResourceState` |
+| Appointment rows | Semantic lists with responsive grid rows, text status badges, date filters and shared `ConfirmAction` |
+| Account and practice forms | `AccountDialog`, `ProfileAvatar` and `PracticeForm` reuse labeled controls and the existing feedback patterns |
 
 Use outline or neutral actions for secondary tasks, a clear disabled state while a mutation is in progress, and explicit success and error messages. Text and shape accompany status colors. Form labels, filter names, and disclosure states stay accessible at mobile widths. Dates shown on the site use the selected language and the appointment workflow retains Europe/Berlin time. Data entered by practices is displayed as supplied, with localized rendering of known hour and default type values.
+
+The authenticated sidebar collapses to a disclosure on narrow screens. Appointment rows reflow into stacked groups, keeping available actions in the reading and keyboard order. [Dashboard architecture](DASHBOARD_ARCHITECTURE.md)

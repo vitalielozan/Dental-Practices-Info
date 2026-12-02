@@ -10,7 +10,7 @@ import LanguageSwitcher from './LanguageSwitcher.jsx';
 const UserSettings = lazy(() => import('./users/UserSettings.jsx'));
 const links = [['/', 'home'], ['/praxen', 'praxen'], ['/about', 'about']];
 
-export default function Header({ compact = false }) {
+export default function Header({ compact = false, workspace = false }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const mobileId = useId();
   const menuButton = useRef(null);
@@ -29,7 +29,7 @@ export default function Header({ compact = false }) {
         }
       }}>
         <Brand />
-        {!compact && (
+        {!compact && !workspace && (
           <div className='df-navigation-links'>
             {links.map(([path, label]) => <NavLink key={path} to={path} end>{t(label)}</NavLink>)}
           </div>
@@ -42,19 +42,19 @@ export default function Header({ compact = false }) {
           </button>
           {!compact && (
             <>
-              <div className='df-desktop-account'>
+              <div className={workspace ? 'dash-header-account' : 'df-desktop-account'}>
                 {authenticated ? <Suspense fallback={null}><UserSettings /></Suspense> :
                   <Link to='/login' className='btn btn-primary'>{t('login')}</Link>}
               </div>
-              <button type='button' ref={menuButton} className='df-icon-button df-mobile-toggle'
+              {!workspace && <button type='button' ref={menuButton} className='df-icon-button df-mobile-toggle'
                 aria-label={t('menu')} aria-expanded={mobileOpen} aria-controls={mobileId}
                 onClick={() => setMobileOpen((open) => !open)}>
                 {mobileOpen ? <X size={21} aria-hidden='true' /> : <Menu size={21} aria-hidden='true' />}
-              </button>
+              </button>}
             </>
           )}
         </div>
-        {!compact && (
+        {!compact && !workspace && (
           <div id={mobileId} className='df-mobile-navigation' hidden={!mobileOpen}>
             {links.map(([path, label]) => (
               <NavLink key={path} to={path} end onClick={() => setMobileOpen(false)}>{t(label)}</NavLink>

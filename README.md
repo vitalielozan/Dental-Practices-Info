@@ -33,6 +33,8 @@ when `NODE_ENV=production`. Put the database name in the URI path or set
 the application and does not select a database. Existing installations can
 continue using `MONGO_URI` or `MONGODB_URI` as fallbacks. Integration and browser
 tests still use their own loopback allocator and `MONGO_INTEGRATION_URI`.
+Development accepts only loopback MongoDB endpoints, including with a fallback.
+If both generic aliases are set, they must agree in every environment.
 
 Use the backend and frontend lockfiles for reproducible installs. The root
 package delegates to both subprojects and has no dependencies of its own.
@@ -85,3 +87,5 @@ npm.cmd run validate
 - [Design system](docs/DESIGN_SYSTEM.md)
 - [Image asset manifest](docs/IMAGE_ASSET_MANIFEST.md)
 - [Visual transformation report](docs/VISUAL_TRANSFORMATION_REPORT.md)
+- [Dashboard architecture](docs/DASHBOARD_ARCHITECTURE.md)
+- [Dashboard transformation report](docs/DASHBOARD_TRANSFORMATION_REPORT.md)

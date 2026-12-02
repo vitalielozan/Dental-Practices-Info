@@ -12,16 +12,9 @@ export async function getOwnedPractice(id, signal) {
 }
 
 // get user praxen
-export async function getAllUserDataFromApi(userId) {
-  try {
-    const response = await axiosInstance.get(
-      API_PATHS.PRAXEN.GET_USER_PRAXEN(userId),
-    );
-    return response.data;
-  } catch (error) {
-    console.error('Error fetching user praxen', error.message);
-    throw error;
-  }
+export async function getAllUserDataFromApi(userId, signal) {
+  const response = await axiosInstance.get(API_PATHS.PRAXEN.GET_USER_PRAXEN(userId), { signal });
+  return response.data;
 }
 
 // get praxis

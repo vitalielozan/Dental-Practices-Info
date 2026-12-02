@@ -11,4 +11,6 @@ export const accounts = {
   otherDentist: syntheticAccount('qa-other-dentist', 'QA Other Dentist', 'dentist'),
   tabs: syntheticAccount('qa-tabs', 'QA Second Tab Account'),
   reset: syntheticAccount('qa-reset', 'QA Reset Account'),
+  dashboardPatient: syntheticAccount('qa-dashboard-patient', 'QA Dashboard Patient'),
+  dashboardDentist: syntheticAccount('qa-dashboard-dentist', 'QA Dashboard Dentist', 'dentist'),
 };

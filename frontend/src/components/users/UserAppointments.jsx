@@ -1,117 +1,145 @@
-import React, { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { CalendarDays } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { getMyAppointments, getDentistAppointments, updateAppointmentStatus } from '@/services/apiAppointments.js';
+import { appointmentDateFormat, isUpcomingAppointment } from '@/services/appointmentDisplay.js';
 import Feedback from '@/components/Feedback.jsx';
+import AppointmentStatus from '@/components/dashboard/AppointmentStatus.jsx';
+import ConfirmAction from '@/components/dashboard/ConfirmAction.jsx';
+import { DashboardEmpty, DashboardPage, DashboardPanel, ResourceState } from '@/components/dashboard/DashboardParts.jsx';
+import useDashboardResource from '@/components/dashboard/useDashboardResource.js';
 
 const statuses = ['pending', 'confirmed', 'declined', 'cancelled', 'completed'];
 
 export default function UserAppointments({ dentist = false }) {
-  const userId = useSelector((state) => state.users.currentUser?._id);
-  return <AppointmentBoard key={userId} dentist={dentist} />;
-}
-
-function AppointmentBoard({ dentist }) {
-  const { t, i18n } = useTranslation('userAppointments');
-  const format = new Intl.DateTimeFormat(i18n.resolvedLanguage, { timeZone: 'Europe/Berlin', dateStyle: 'medium', timeStyle: 'short' });
-  const [appointments, setAppointments] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState(false);
-  const [actionError, setActionError] = useState('');
+  const { t, i18n } = useTranslation(['userAppointments', 'dashboard']);
+  const resource = useDashboardResource(dentist ? getDentistAppointments : getMyAppointments);
+  const [period, setPeriod] = useState('upcoming');
+  const [status, setStatus] = useState(dentist ? 'pending' : '');
+  const [practiceId, setPracticeId] = useState('');
+  const [sort, setSort] = useState('');
+  const [confirmation, setConfirmation] = useState(null);
+  const [feedback, setFeedback] = useState(null);
   const [busy, setBusy] = useState(false);
-  const [selection, setSelection] = useState(dentist ? 'pending' : 'upcoming');
-  const [reload, setReload] = useState(0);
+  const format = appointmentDateFormat(i18n.resolvedLanguage);
+  const [now] = useState(Date.now);
 
-  useEffect(() => {
-    const request = new AbortController();
-    const load = dentist ? getDentistAppointments : getMyAppointments;
-    load(request.signal).then((items) => {
-      if (request.signal.aborted) return;
-      setAppointments(items);
-      setLoading(false);
-    }).catch(() => {
-      if (request.signal.aborted) return;
-      setLoadError(true);
-      setLoading(false);
-    });
-    return () => request.abort();
-  }, [dentist, reload]);
-
-  function refresh() {
-    setLoadError(false);
-    setLoading(true);
-    setReload((count) => count + 1);
-  }
-
-  async function act(appointment, target) {
-    if (busy || (target === 'cancelled' && !window.confirm(t('cancelConfirmation')))) return;
+  async function act({ appointment, target }) {
+    setConfirmation(null);
     setBusy(true);
-    setActionError('');
+    setFeedback(null);
     try {
       const updated = await updateAppointmentStatus(appointment._id, appointment.status, target);
-      setAppointments((items) => items.map((item) => item._id === appointment._id ? {
+      resource.change((items) => items.map((item) => item._id === updated._id ? {
         ...updated, praxis: item.praxis, patient: item.patient,
       } : item));
+      setFeedback({ tone: 'success', key: 'dashboard:appointmentUpdated', status: updated.status });
     } catch (error) {
       const stale = error.response?.status === 409;
-      setActionError(stale ? 'changed' : 'actionFailed');
-      if (stale) refresh();
+      setFeedback({ tone: 'error', key: stale ? 'changed' : 'actionFailed' });
+      if (stale) resource.refresh();
     } finally {
       setBusy(false);
     }
   }
 
-  const now = new Date();
-  const visible = appointments.filter(({ date, status }) => {
-    if (dentist) return status === selection;
-    const upcoming = ['pending', 'confirmed'].includes(status) && new Date(date) > now;
-    return selection === 'upcoming' ? upcoming : !upcoming;
-  }).sort((a, b) => {
-    const difference = +new Date(a.date) - +new Date(b.date);
-    return selection === 'history' ? -difference : difference;
-  });
+  const rows = resource.data ?? [];
+  const practices = [...new Map(rows
+    .filter(({ praxis }) => praxis?._id && praxis.title)
+    .map(({ praxis }) => [praxis._id, praxis.title])).entries()]
+    .sort(([, a], [, b]) => a.localeCompare(b, i18n.resolvedLanguage));
+  const descending = sort ? sort === 'latest' : !dentist && period === 'history';
+  const visible = rows.filter((item) =>
+    (dentist || isUpcomingAppointment(item, now) === (period === 'upcoming')) &&
+    (!status || item.status === status) &&
+    (!practiceId || item.praxis?._id === practiceId),
+  ).sort((a, b) => (Date.parse(a.date) - Date.parse(b.date)) * (descending ? -1 : 1));
 
   return (
-    <section className='max-w-4xl mx-auto px-4 py-8'>
-      <h2 className='text-3xl font-bold mb-2'>{t(dentist ? 'incoming' : 'myAppointments')}</h2>
-      <p className='mb-4 text-sm'>{t('confirmationPolicy')}</p>
-      <div role='group' className='flex flex-wrap gap-2 mb-4' aria-label={t('filterLabel')}>
-        {(dentist ? statuses : ['upcoming', 'history']).map((value) => (
-          <button type='button' key={value} aria-pressed={selection === value}
-            className={`btn btn-sm ${selection === value ? 'btn-primary' : 'btn-outline'}`}
-            onClick={() => setSelection(value)}>{t(dentist ? `status.${value}` : value)}</button>
-        ))}
-      </div>
-      {actionError && <Feedback tone='error'>{t(actionError)}</Feedback>}
-      {loading ? <p role='status'>{t('loading')}</p> : loadError ? (
-        <Feedback tone='error'>
-          <p>{t('loadFailed')}</p>
-          <button className='btn btn-sm mt-2' type='button' onClick={refresh}>{t('retry')}</button>
-        </Feedback>
-      ) : visible.length === 0 ? <p>{t('noAppointments')}</p> : (
-        <ul className='space-y-3'>
-          {visible.map((appointment) => {
-            const date = new Date(appointment.date);
-            const practice = appointment.praxis;
-            return (
-              <li key={appointment._id} className='card df-panel gap-2'>
-                <h3 className='font-semibold'>{practice?.title || t('practiceUnavailable')}</h3>
-                {dentist && <p>{appointment.patient?.fullName ?? t('patientUnavailable')}</p>}
-                {Number.isFinite(+date) && <time dateTime={date.toISOString()}>{format.format(date)} ({t('timeZone')})</time>}
-                <p>{t(`status.${appointment.status}`)}</p>
-                <div className='flex flex-wrap gap-2'>
-                  {!dentist && practice?._id && !practice.archived && <Link className='btn btn-sm' to={`/praxis/${practice._id}`}>{t('toPractice')}</Link>}
-                  {appointment.allowedTransitions.map((target) => (
-                    <button className='btn btn-sm btn-outline' type='button' key={target} disabled={busy}
-                      onClick={() => act(appointment, target)}>{t(`action.${target}`)}</button>
-                  ))}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+    <DashboardPage title={t(dentist ? 'incoming' : 'myAppointments')} description={t('confirmationPolicy')}
+      actions={!dentist && <Link to='/praxen' className='btn btn-primary'>{t('dashboard:directory')}</Link>}>
+      <DashboardPanel title={t('dashboard:appointmentList')}>
+        <div role='group' className='dash-controls' aria-label={t('filterLabel')}>
+          {(dentist ? ['', ...statuses] : ['upcoming', 'history']).map((value) => (
+            <button type='button' key={value} aria-pressed={(dentist ? status : period) === value}
+              className={`btn ${(dentist ? status : period) === value ? 'btn-primary' : 'btn-outline'}`}
+              onClick={() => dentist ? setStatus(value) : setPeriod(value)}>
+              {dentist ? t(value ? `status.${value}` : 'dashboard:allStatuses') : t(value)}
+            </button>
+          ))}
+        </div>
+        <div className='dash-controls'>
+          {dentist ? (
+            <label className='df-field'>
+              <span>{t('dashboard:practiceFilter')}</span>
+              <select value={practiceId} onChange={(event) => setPracticeId(event.target.value)}>
+                <option value=''>{t('dashboard:allPractices')}</option>
+                {practices.map(([id, title]) => <option key={id} value={id}>{title}</option>)}
+              </select>
+            </label>
+          ) : (
+            <label className='df-field'>
+              <span>{t('dashboard:statusFilter')}</span>
+              <select value={status} onChange={(event) => setStatus(event.target.value)}>
+                <option value=''>{t('dashboard:allStatuses')}</option>
+                {statuses.map((value) => <option key={value} value={value}>{t(`status.${value}`)}</option>)}
+              </select>
+            </label>
+          )}
+          <label className='df-field'>
+            <span>{t('dashboard:dateSort')}</span>
+            <select value={descending ? 'latest' : 'earliest'} onChange={(event) => setSort(event.target.value)}>
+              <option value='earliest'>{t('dashboard:earliest')}</option>
+              <option value='latest'>{t('dashboard:latest')}</option>
+            </select>
+          </label>
+        </div>
+        {feedback && <Feedback tone={feedback.tone}>{t(feedback.key, {
+          status: feedback.status ? t(`status.${feedback.status}`) : undefined,
+        })}</Feedback>}
+        <ResourceState resource={resource} errorLabel={t('loadFailed')}>
+          {visible.length === 0 ? <DashboardEmpty icon={CalendarDays} title={t('noAppointments')} /> : (
+            <ul className='dash-timeline' aria-label={t('dashboard:appointmentList')}>
+              {visible.map((appointment) => {
+                const { praxis, patient, date, allowedTransitions } = appointment;
+                const start = Date.parse(date);
+                return (
+                  <li key={appointment._id} className='dash-row'>
+                    <div>
+                      <h3>{praxis?.title || t('practiceUnavailable')}</h3>
+                      {dentist && <p>{patient?.fullName ?? t('patientUnavailable')}</p>}
+                      {praxis?.archived && <p>{t('dashboard:archivedPractice')}</p>}
+                    </div>
+                    {Number.isFinite(start) ? (
+                      <time dateTime={new Date(start).toISOString()}>
+                        {format.format(start)}<span>{t('timeZone')}</span>
+                      </time>
+                    ) : <p>{t('dashboard:unavailable')}</p>}
+                    <AppointmentStatus status={appointment.status} />
+                    <div className='dash-actions'>
+                      {!dentist && praxis?._id && !praxis.archived && <Link className='btn' to={`/praxis/${praxis._id}`}>{t('toPractice')}</Link>}
+                      {allowedTransitions.map((target) => (
+                        <button className={`btn ${target === 'confirmed' || target === 'completed' ? 'btn-primary' : 'btn-outline'}`}
+                          type='button' key={target} disabled={busy} onClick={() => setConfirmation({ appointment, target })}>
+                          {t(`action.${target}`)}
+                        </button>
+                      ))}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </ResourceState>
+      </DashboardPanel>
+      {confirmation && (
+        <ConfirmAction title={t('dashboard:changeAppointment')}
+          description={confirmation.target === 'cancelled' ? t('cancelConfirmation') :
+            t('dashboard:confirmTransition', { status: t(`status.${confirmation.target}`) })}
+          action={t(`action.${confirmation.target}`)} danger={['cancelled', 'declined'].includes(confirmation.target)}
+          confirm={() => act(confirmation)} dismiss={() => setConfirmation(null)} />
       )}
-    </section>
+    </DashboardPage>
   );
 }
