@@ -27,6 +27,13 @@ MongoDB through Mongoose. Express can serve the compiled frontend in production.
 
    Vite serves `http://localhost:3000` and proxies `/api` to port 5000.
 
+The backend selects `MONGO_URI_LOCAL` for development and `MONGODB_URI_ATLAS`
+when `NODE_ENV=production`. Put the database name in the URI path or set
+`MONGO_DB_NAME_ATLAS` for a pathless Atlas URI. The Atlas `appName` option labels
+the application and does not select a database. Existing installations can
+continue using `MONGO_URI` or `MONGODB_URI` as fallbacks. Integration and browser
+tests still use their own loopback allocator and `MONGO_INTEGRATION_URI`.
+
 Use the backend and frontend lockfiles for reproducible installs. The root
 package delegates to both subprojects and has no dependencies of its own.
 `npm run build` uses both subproject lockfiles. The root lockfile is needed only

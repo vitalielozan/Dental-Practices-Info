@@ -27,6 +27,40 @@ test('application uses the URI database or a matching explicit name', () => {
   assert.equal(databaseConfig({ NODE_ENV: 'production', MONGO_URI: `${local}/`, MONGO_DB_NAME: 'app' }).dbName, 'app');
 });
 
+test('environment-specific URIs select local or Atlas using the same configuration', (t) => {
+  const connect = t.mock.method(mongoose, 'connect', () => assert.fail('configuration must not connect'));
+  const localUri = `${local}/dental_local`;
+  const atlasUri = 'mongodb+srv://cluster.example.test/?appName=SyntheticDental';
+  const env = {
+    MONGO_URI_LOCAL: localUri, MONGODB_URI_ATLAS: atlasUri, MONGO_DB_NAME_ATLAS: 'dental_atlas',
+    MONGO_URI: `${local}/legacy_app`,
+  };
+  assert.deepEqual(databaseConfig({ ...env, NODE_ENV: 'development' }), { uri: localUri, dbName: 'dental_local' });
+  assert.deepEqual(databaseConfig(env), { uri: localUri, dbName: 'dental_local' });
+  assert.deepEqual(databaseConfig({ ...env, NODE_ENV: 'production' }), { uri: atlasUri, dbName: 'dental_atlas' });
+  assert.equal(connect.mock.callCount(), 0);
+});
+
+test('an environment-specific URI is never selected for the opposite environment', () => {
+  const atlasUri = 'mongodb+srv://cluster.example.test/dental_atlas';
+  const localUri = `${local}/dental_local`;
+  assert.throws(() => databaseConfig({ NODE_ENV: 'development', MONGODB_URI_ATLAS: atlasUri }), /Invalid or missing/);
+  assert.throws(() => databaseConfig({ NODE_ENV: 'production', MONGO_URI_LOCAL: localUri }), /Invalid or missing/);
+  assert.throws(() => databaseConfig({ NODE_ENV: 'test', MONGO_URI_LOCAL: localUri }), /independently allocated/);
+  assert.equal(databaseConfig({ NODE_ENV: 'production', MONGO_URI_LOCAL: localUri, MONGODB_URI: atlasUri }).uri, atlasUri);
+});
+
+test('an Atlas URI requires an explicit database and respects a matching name', () => {
+  const env = { NODE_ENV: 'production', MONGODB_URI_ATLAS: 'mongodb+srv://cluster.example.test/?appName=SyntheticDental' };
+  assert.throws(() => databaseConfig(env), /explicit/);
+  assert.equal(databaseConfig({ ...env, MONGO_DB_NAME: 'legacy_app' }).dbName, 'legacy_app');
+  const named = { ...env, MONGODB_URI_ATLAS: 'mongodb+srv://cluster.example.test/dental_atlas' };
+  assert.equal(databaseConfig(named).dbName, 'dental_atlas');
+  assert.equal(databaseConfig({ ...named, MONGO_DB_NAME_ATLAS: 'dental_atlas' }).dbName, 'dental_atlas');
+  assert.throws(() => databaseConfig({ ...named, MONGO_DB_NAME_ATLAS: 'other_app' }), /same database/);
+  assert.throws(() => databaseConfig({ ...env, MONGO_DB_NAME_ATLAS: 'admin' }), /explicit/);
+});
+
 test('application rejects implicit, conflicting, system and test databases before connection', () => {
   for (const env of [
     { NODE_ENV: 'production', MONGO_URI: `${local}/` },
