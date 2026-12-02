@@ -1,5 +1,5 @@
 {
-  "city": "Stadt",
+  "city": "Ort",
   "zip": "Postleitzahl",
   "service": "Leistung",
   "sort": "Sortieren nach",
@@ -15,6 +15,20 @@
   "previous": "Zurück",
   "next": "Weiter",
   "page": "Seite {{page}} von {{total}}",
-  "label": "Ihre Zahnarzt in der Nähe suchen !!!",
-  "placeholder": "Suchen..."
+  "label": "Praxisname",
+  "placeholder": "Suchen...",
+  "heading": "Zahnarztpraxen finden",
+  "description": "Entdecken Sie Zahnarztpraxen nach Ort, Postleitzahl oder Leistung.",
+  "searchRegion": "Praxissuche",
+  "byLocation": "Ort oder Postleitzahl",
+  "locationExample": "z. B. Berlin oder 10115",
+  "findPractices": "Praxen finden",
+  "resultsHeading": "Suchergebnisse",
+  "count_one": "{{total}} Praxis gefunden",
+  "count_other": "{{total}} Praxen gefunden",
+  "recent": "Neu im Praxisverzeichnis",
+  "recentDescription": "Entdecken Sie kürzlich hinzugefügte Praxisprofile.",
+  "noRecent": "Derzeit sind keine Praxisprofile verfügbar.",
+  "allPractices": "Alle Praxen ansehen",
+  "clear": "Filter zurücksetzen"
 }

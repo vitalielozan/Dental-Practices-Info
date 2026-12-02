@@ -4,6 +4,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { createSelector } from '@reduxjs/toolkit';
 import { useTranslation } from 'react-i18next';
 import { apiErrorMessage } from '@/services/apiErrorMessage.js';
+import Feedback from '@/components/Feedback.jsx';
 import {
   fetchCommentsThunk,
   createCommentThunk,
@@ -18,7 +19,7 @@ const selectCommentsByPraxis = (praxisId) =>
   );
 
 function PraxisComments({ praxisId }) {
-  const { t } = useTranslation('comments');
+  const { t, i18n } = useTranslation(['comments', 'common']);
   const selectCommentsForPraxis = useMemo(
     () => selectCommentsByPraxis(praxisId),
     [praxisId],
@@ -44,7 +45,6 @@ function PraxisComments({ praxisId }) {
     dispatch(fetchCommentsThunk(praxisId))
       .unwrap()
       .catch((err) => {
-        console.error(err);
         setError(apiErrorMessage(err, t, t('failedLoadComments')));
       });
   }, [dispatch, praxisId, t]);
@@ -69,7 +69,6 @@ function PraxisComments({ praxisId }) {
       setError(null);
     } catch (err) {
       setError(apiErrorMessage(err, t, t('failedCreateComment')));
-      console.error(err);
     }
   }, [dispatch, isLoggedIn, newComment, newRating, praxisId, t]);
 
@@ -90,7 +89,6 @@ function PraxisComments({ praxisId }) {
         setError(null);
       } catch (err) {
         setError(apiErrorMessage(err, t, t('failedUpdateComment')));
-        console.error(err);
       }
     },
     [dispatch, editText, editRating, t],
@@ -104,7 +102,6 @@ function PraxisComments({ praxisId }) {
           setError(null);
         } catch (err) {
           setError(apiErrorMessage(err, t, t('failedDeleteComment')));
-          console.error(err);
         }
       }
     },
@@ -118,33 +115,38 @@ function PraxisComments({ praxisId }) {
   }, []);
 
   const renderStars = useCallback((rating, onChange = null) => {
+    if (!onChange) {
+      return (
+        <p className='df-meta df-rating'>
+          <Star size={16} aria-hidden='true' />
+          {t('ratingChoice', { value: rating })}
+        </p>
+      );
+    }
     return (
-      <div className='flex gap-1'>
+      <div className='flex flex-wrap gap-1' role='group' aria-label={t('yourRating')}>
         {[1, 2, 3, 4, 5].map((star) => (
           <button
             key={star}
             type='button'
-            onClick={() => onChange && onChange(star)}
-            className={`text-lg ${
-              star <= rating ? 'text-yellow-400' : 'text-gray-300'
-            } ${onChange ? 'cursor-pointer' : 'cursor-default'}`}
+            onClick={() => onChange(star)} className='df-icon-button df-review-star'
+            aria-label={t('ratingChoice', { value: star })} aria-pressed={star === rating}
           >
             <Star
               size={20}
-              className={star <= rating ? 'fill-yellow-400' : ''}
+              aria-hidden='true' className={star <= rating ? 'fill-current' : ''}
             />
           </button>
         ))}
       </div>
     );
-  }, []);
+  }, [t]);
 
   return (
-    <div className='card shadow-md'>
-      <div className='card-body p-6'>
-        <h3 className='card-title mb-2'>{t('title')}</h3>
+    <section className='df-panel'>
+        <h2>{t('title')}</h2>
 
-        {error && <div className='mb-4 rounded p-3 text-red-700'>{error}</div>}
+        {error && <Feedback tone='error'>{error}</Feedback>}
 
         {isLoggedIn && !userHasCommented && (
           <div className='card  border mb-4'>
@@ -152,7 +154,7 @@ function PraxisComments({ praxisId }) {
               <p className='text-sm font-medium'>{t('yourRating')}</p>
               <div className='mb-3'>{renderStars(newRating, setNewRating)}</div>
 
-              <textarea
+              <textarea aria-label={t('reviewText')}
                 maxLength={2000}
                 value={newComment}
                 onChange={(e) => setNewComment(e.target.value)}
@@ -174,24 +176,18 @@ function PraxisComments({ praxisId }) {
           </div>
         )}
 
-        {!isLoggedIn && (
-          <div className='alert alert-info mb-4'>
-            <div>{t('loginToComment')}</div>
-          </div>
-        )}
+        {!isLoggedIn && <p className='df-muted mb-4'>{t('loginToComment')}</p>}
 
         {isLoggedIn && userHasCommented && (
-          <div className='alert alert-success mb-4'>
-            <div>{t('alreadyCommented')}</div>
-          </div>
+          <Feedback tone='success'>{t('alreadyCommented')}</Feedback>
         )}
 
         <div className='space-y-4'>
           {comments.length === 0 ? (
-            <p className='text-center text-gray-500'>{t('beFirst')}</p>
+            <p className='df-muted'>{t(loading ? 'common:loading' : 'beFirst')}</p>
           ) : (
             comments.map((comment) => (
-              <div key={comment._id} className='card shadow-sm'>
+              <div key={comment._id} className='card bg-base-200 border border-base-300'>
                 <div className='card-body p-4'>
                   {editingId === comment._id ? (
                     <>
@@ -199,7 +195,7 @@ function PraxisComments({ praxisId }) {
                         {t('editRating')}
                       </p>
                       {renderStars(editRating, setEditRating)}
-                      <textarea
+                      <textarea aria-label={t('reviewText')}
                         maxLength={2000}
                         value={editText}
                         onChange={(e) => setEditText(e.target.value)}
@@ -228,21 +224,19 @@ function PraxisComments({ praxisId }) {
                         <p className='font-medium '>
                           {comment.user?.fullName || t('anonymous')}
                         </p>
-                        {currentUser?._id === comment.user?._id && (
+                        {currentUser && currentUser._id === comment.user?._id && (
                           <div className='flex gap-2'>
                             <button
                               onClick={() => startEdit(comment)}
-                              className='text-blue-600 hover:text-blue-700'
-                              title='Edit'
+                              type='button' className='df-icon-button' aria-label={t('editReview')}
                             >
-                              <Edit size={18} />
+                              <Edit size={18} aria-hidden='true' />
                             </button>
                             <button
                               onClick={() => handleDeleteComment(comment._id)}
-                              className='text-red-600 hover:text-red-700'
-                              title='Delete'
+                              type='button' className='df-icon-button text-error' aria-label={t('deleteReview')}
                             >
-                              <Trash2 size={18} />
+                              <Trash2 size={18} aria-hidden='true' />
                             </button>
                           </div>
                         )}
@@ -253,7 +247,7 @@ function PraxisComments({ praxisId }) {
                       <p className='mt-2 '>{comment.text}</p>
 
                       <p className='mt-2 text-xs'>
-                        {new Date(comment.createdAt).toLocaleDateString()}
+                        {new Date(comment.createdAt).toLocaleDateString(i18n.resolvedLanguage, { timeZone: 'Europe/Berlin' })}
                       </p>
                     </>
                   )}
@@ -262,8 +256,7 @@ function PraxisComments({ praxisId }) {
             ))
           )}
         </div>
-      </div>
-    </div>
+    </section>
   );
 }
 

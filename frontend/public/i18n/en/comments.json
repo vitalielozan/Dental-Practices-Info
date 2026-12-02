@@ -24,5 +24,9 @@
   "alreadyCommented": "You have already commented on this practice. You can edit or delete your comment below.",
   "editRating": "Edit Rating",
   "save": "Save",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "ratingChoice": "{{value}} out of 5 stars",
+  "editReview": "Edit review",
+  "deleteReview": "Delete review",
+  "reviewText": "Your review"
 }

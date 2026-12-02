@@ -103,7 +103,7 @@ const UserPraxisListing = () => {
       <section className='px-4 py-10'>
         <div className='container m-auto py-10 px-6'>
           <div className='grid grid-cols-1 md:grid-cols-2 w-full gap-6'>
-            <main>
+            <div>
               <div className=' p-6 text-base-content rounded-lg shadow-md text-center md:text-left'>
                 <div className='text-sm mb-4 '>{praxis.type}</div>
                 <h1 className='text-3xl font-semibold text-indigo-800 mb-4'>
@@ -202,7 +202,7 @@ const UserPraxisListing = () => {
                   ))}
                 </div>
               </div>
-            </main>
+            </div>
 
             <aside>
               <div className=' p-6 rounded-lg shadow-md'>

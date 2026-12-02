@@ -1,83 +1,75 @@
-import React from 'react';
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import MainLayout from '@/layouts/MainLayout.jsx';
-import Home from '@/pages/Home.jsx';
-import Praxen from '@/pages/Praxen.jsx';
-import About from '@/pages/About.jsx';
-import PrivacyPolicy from '@/pages/PrivacyPolicy.jsx';
-import Terms from '@/pages/Terms.jsx';
-import FAQ from '@/pages/FAQ.jsx';
-import Sitemap from '@/pages/Sitemap.jsx';
-import Accessibility from '@/pages/Accessibility.jsx';
 import CookieConsentModal from '@/components/CookieConsentModal.jsx';
+import Loader from '@/components/Loader.jsx';
 
-import ArztLayout from '@/layouts/ArztLayout.jsx';
-import AddPraxis from '@/components/praxis/AddPraxis.jsx';
-import PraxisDetails from '@/components/praxis/PraxisDetails.jsx';
-import EditPraxis from '@/components/praxis/EditPraxis.jsx';
+const Home = lazy(() => import('@/pages/Home.jsx'));
+const Praxen = lazy(() => import('@/pages/Praxen.jsx'));
+const About = lazy(() => import('@/pages/About.jsx'));
+const Contact = lazy(() => import('@/pages/Contact.jsx'));
+const PrivacyPolicy = lazy(() => import('@/pages/PrivacyPolicy.jsx'));
+const Terms = lazy(() => import('@/pages/Terms.jsx'));
+const FAQ = lazy(() => import('@/pages/FAQ.jsx'));
+const Sitemap = lazy(() => import('@/pages/Sitemap.jsx'));
+const Accessibility = lazy(() => import('@/pages/Accessibility.jsx'));
+const PraxisDetails = lazy(() => import('@/components/praxis/PraxisDetails.jsx'));
+const AddPraxis = lazy(() => import('@/components/praxis/AddPraxis.jsx'));
+const EditPraxis = lazy(() => import('@/components/praxis/EditPraxis.jsx'));
+const UserHome = lazy(() => import('@/components/users/UserHome.jsx'));
+const UserPraxisListing = lazy(() => import('@/components/users/UserPraxisListing.jsx'));
+const UserAppointments = lazy(() => import('@/components/users/UserAppointments.jsx'));
+const UserFavorites = lazy(() => import('@/components/users/UserFavorites.jsx'));
+const ForgotPassword = lazy(() => import('@/pages/ForgotPassword.jsx'));
+const ResetPassword = lazy(() => import('@/pages/ResetPassword.jsx'));
+const LogIn = lazy(() => import('@/pages/LogIn.jsx'));
+const SignUp = lazy(() => import('@/pages/SignUp.jsx'));
+const NotFound = lazy(() => import('@/pages/NotFound.jsx'));
 
-import PatientLayout from '@/layouts/PatientLayout.jsx';
-import UserHome from '@/components/users/UserHome.jsx';
-import UserPraxisListing from '@/components/users/UserPraxisListing.jsx';
-import UserAppointments from '@/components/users/UserAppointments.jsx';
-import UserFavorites from '@/components/users/UserFavorites.jsx';
-import ForgotPassword from '@/pages/ForgotPassword.jsx';
-import ResetPassword from '@/pages/ResetPassword.jsx';
-
-import LogIn from '@/pages/LogIn.jsx';
-import SignUp from '@/pages/SignUp.jsx';
-import NotFound from '@/pages/NotFound.jsx';
-
-const RequireRole = ({ role, children }) => {
+function RequireRole({ role }) {
   const user = useSelector((state) => state.users.currentUser);
   if (!user) return <Navigate to='/login' replace />;
   if (user.role !== role) return <Navigate to='/' replace />;
-  return children;
-};
+  return <MainLayout dashboard />;
+}
 
-function AppRoutes() {
+export default function AppRoutes() {
   return (
-    <>
-      <BrowserRouter>
-        <CookieConsentModal />
+    <BrowserRouter>
+      <CookieConsentModal />
+      <Suspense fallback={<Loader />}>
         <Routes>
           <Route element={<MainLayout />}>
             <Route path='/' element={<Home />} />
             <Route path='/praxen' element={<Praxen />} />
             <Route path='/praxis/:id' element={<PraxisDetails />} />
             <Route path='/about' element={<About />} />
-
+            <Route path='/contact' element={<Contact />} />
             <Route path='/privacy' element={<PrivacyPolicy />} />
             <Route path='/terms' element={<Terms />} />
             <Route path='/faq' element={<FAQ />} />
             <Route path='/sitemap' element={<Sitemap />} />
             <Route path='/accessibility' element={<Accessibility />} />
+            <Route path='*' element={<NotFound />} />
           </Route>
-
-          <Route element={<RequireRole role='dentist'><ArztLayout /></RequireRole>}>
+          <Route element={<RequireRole role='dentist' />}>
             <Route path='/dentist-dashboard' element={<UserHome />} />
             <Route path='/dentist-praxen/:id' element={<UserPraxisListing />} />
             <Route path='/add-praxis' element={<AddPraxis />} />
             <Route path='/edit-praxis/:id' element={<EditPraxis />} />
           </Route>
-
-          <Route element={<RequireRole role='patient'><PatientLayout /></RequireRole>}>
+          <Route element={<RequireRole role='patient' />}>
             <Route path='/patient-home' element={<UserHome />} />
             <Route path='/patient-appointments' element={<UserAppointments />} />
             <Route path='/patient-favorites' element={<UserFavorites />} />
           </Route>
-
           <Route path='/login' element={<LogIn />} />
           <Route path='/signup' element={<SignUp />} />
           <Route path='/forgot-password' element={<ForgotPassword />} />
           <Route path='/reset-password' element={<ResetPassword />} />
-
-          <Route path='*' element={<NotFound />} />
         </Routes>
-      </BrowserRouter>
-    </>
+      </Suspense>
+    </BrowserRouter>
   );
 }
-
-export default AppRoutes;

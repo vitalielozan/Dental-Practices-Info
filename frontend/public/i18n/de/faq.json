@@ -1,15 +1,24 @@
 {
   "title": "Häufig gestellte Fragen",
-  "q1": {
-    "title": "Was ist diese Plattform?",
-    "text": "Es handelt sich um eine moderne Webanwendung, die den Zugriff auf Informationen erleichtert."
+  "allQuestions": "Alle Fragen ansehen",
+  "discovery": {
+    "title": "Wie finde ich eine Praxis in meiner Nähe?",
+    "text": "Suchen Sie nach einem Ort oder einer Postleitzahl. In der Praxisübersicht können Sie zusätzlich nach Name oder Leistung filtern."
   },
-  "q2": {
-    "title": "Wie kann ich den Support kontaktieren?",
-    "text": "Sie können uns über die im Footer angegebenen Kontaktinformationen erreichen."
+  "appointment": {
+    "title": "Wann ist mein Termin bestätigt?",
+    "text": "Im Patientenkonto sehen Sie den Status Ihrer Anfrage. Der Termin ist erst verbindlich, wenn die Praxis ihn bestätigt."
   },
-  "q3": {
-    "title": "Sind meine Daten sicher?",
-    "text": "Ja, wir halten uns an strenge Datenschutz- und Sicherheitsstandards."
+  "accounts": {
+    "title": "Brauche ich ein Konto?",
+    "text": "Praxen können Sie ohne Konto suchen. Mit einem Patientenkonto können Sie Favoriten speichern und Termine anfragen."
+  },
+  "updates": {
+    "title": "Wie kann ich meine Praxis eintragen?",
+    "text": "Registrieren Sie sich als Zahnarztpraxis. Anschließend können Sie Ihre Leistungen und Kontaktdaten im Praxiskonto hinterlegen."
+  },
+  "contact": {
+    "title": "Wo finde ich die Kontaktdaten einer Praxis?",
+    "text": "Öffnen Sie das jeweilige Praxisprofil. Dort finden Sie die von der Praxis hinterlegten Kontaktdaten, sofern diese angegeben wurden."
   }
 }

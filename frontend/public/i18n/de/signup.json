@@ -1,17 +1,17 @@
 {
   "imageUploadFailed": "Ihr Konto wurde erstellt, aber das Profilbild konnte nicht hochgeladen werden. Sie können es nach der Anmeldung hinzufügen.",
-  "fullName": "Voll Name",
+  "fullName": "Vollständiger Name",
   "yourName": "Ihre Name",
   "emailAddress": "Email Adresse",
-  "accountType": "Konto Typ",
-  "dentist": "Zahnarzt",
-  "patient": "Pacient",
+  "accountType": "Kontotyp",
+  "dentist": "Zahnarztpraxis",
+  "patient": "Patientenkonto",
   "password": "Passwort",
-  "confirmPassword": "Bestätigen Sie Ihr Passwort",
+  "confirmPassword": "Passwort bestätigen",
   "reenterPassword": "Passwort erneut eingeben",
   "errorEnterName": "Bitte geben Sie Ihren Namen ein.",
   "errorValidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
-  "errorPasswordRequirements": "Passwort muss mindestens 8 Zeichen lang sein, einen Großbuchstabe, eine Zahl und ein Sonderzeichen enthalten.",
+  "errorPasswordRequirements": "Das Passwort muss mindestens 8 Zeichen, einen Großbuchstaben, eine Zahl und ein Sonderzeichen enthalten.",
   "errorPasswordsNotMatch": "Passwörter stimmen nicht überein.",
   "errorSomethingWrong": "Etwas ist schief gelaufen"
 }

@@ -37,7 +37,7 @@ function ProfilePhotoSelector({ image, setImage }) {
   };
 
   return (
-    <div className='flex flex-col items-center mb-6'>
+    <div className='flex flex-col items-center py-2'>
       <input
         type='file'
         accept={IMAGE_ACCEPT}
@@ -48,15 +48,15 @@ function ProfilePhotoSelector({ image, setImage }) {
       />
 
       {!image ? (
-        <div className='w-20 h-20 flex items-center justify-center bg-indigo-100 dark:bg-indigo-600 rounded-full relative'>
-          <User className='text-4xl text-indigo-500' />
+        <div className='w-20 h-20 flex items-center justify-center bg-base-200 rounded-full relative'>
+          <User className='text-4xl text-primary' aria-hidden='true' />
           <button
             type='button'
-            className='w-8 h-8 flex items-center justify-center bg-indigo-200 dark:bg-indigo-900 text-gray-700 dark:text-gray-400 cursor-pointer rounded-full absolute -bottom-1 -right-1'
+            className='btn btn-primary btn-circle absolute -bottom-1 -right-1'
             onClick={onChooseFile}
             aria-label={t('mediaChoose')}
           >
-            <Upload />
+            <Upload size={19} aria-hidden='true' />
           </button>
         </div>
       ) : (
@@ -68,11 +68,11 @@ function ProfilePhotoSelector({ image, setImage }) {
           />
           <button
             type='button'
-            className='w-8 h-8 flex items-center justify-center cursor-pointer dark:bg-red-800 bg-red-500 dark:text-white text-gray-700 rounded-full absolute -bottom-1 -right-1'
+            className='btn btn-error btn-circle absolute -bottom-1 -right-1'
             onClick={handleRemoveImage}
             aria-label={t('mediaRemoveSelection')}
           >
-            <Trash2 />
+            <Trash2 size={19} aria-hidden='true' />
           </button>
         </div>
       )}

@@ -24,5 +24,9 @@
   "alreadyCommented": "Sie haben diese Praxis bereits kommentiert. Sie können Ihren Kommentar unten bearbeiten oder löschen.",
   "editRating": "Bewertung bearbeiten",
   "save": "Speichern",
-  "cancel": "Abbrechen"
+  "cancel": "Abbrechen",
+  "ratingChoice": "{{value}} von 5 Sternen",
+  "editReview": "Bewertung bearbeiten",
+  "deleteReview": "Bewertung löschen",
+  "reviewText": "Ihre Bewertung"
 }

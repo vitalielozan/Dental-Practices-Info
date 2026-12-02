@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { getMyAppointments, getDentistAppointments, updateAppointmentStatus } from '@/services/apiAppointments.js';
+import Feedback from '@/components/Feedback.jsx';
 
 const statuses = ['pending', 'confirmed', 'declined', 'cancelled', 'completed'];
 
@@ -82,19 +83,19 @@ function AppointmentBoard({ dentist }) {
             onClick={() => setSelection(value)}>{t(dentist ? `status.${value}` : value)}</button>
         ))}
       </div>
-      {actionError && <p role='alert' className='text-error mb-3'>{t(actionError)}</p>}
+      {actionError && <Feedback tone='error'>{t(actionError)}</Feedback>}
       {loading ? <p role='status'>{t('loading')}</p> : loadError ? (
-        <div role='alert'>
+        <Feedback tone='error'>
           <p>{t('loadFailed')}</p>
           <button className='btn btn-sm mt-2' type='button' onClick={refresh}>{t('retry')}</button>
-        </div>
+        </Feedback>
       ) : visible.length === 0 ? <p>{t('noAppointments')}</p> : (
         <ul className='space-y-3'>
           {visible.map((appointment) => {
             const date = new Date(appointment.date);
             const practice = appointment.praxis;
             return (
-              <li key={appointment._id} className='card border border-base-300 p-4 gap-2'>
+              <li key={appointment._id} className='card df-panel gap-2'>
                 <h3 className='font-semibold'>{practice?.title || t('practiceUnavailable')}</h3>
                 {dentist && <p>{appointment.patient?.fullName ?? t('patientUnavailable')}</p>}
                 {Number.isFinite(+date) && <time dateTime={date.toISOString()}>{format.format(date)} ({t('timeZone')})</time>}

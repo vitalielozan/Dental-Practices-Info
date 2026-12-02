@@ -1,7 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit';
 
 const initialState = {
-  locale: localStorage.getItem('locale') || 'en',
+  locale: localStorage.getItem('locale') === 'en' ? 'en' : 'de',
 };
 
 const i18nSlice = createSlice({

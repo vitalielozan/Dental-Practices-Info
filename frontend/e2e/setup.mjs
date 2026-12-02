@@ -16,7 +16,7 @@ const frontend = fileURLToPath(new URL('../', import.meta.url));
 const requireBackend = createRequire(new URL('../../backend/package.json', import.meta.url));
 
 async function seed(models) {
-  const { User, Praxis, Appointment } = models;
+  const { User, Praxis, Appointment, Comment } = models;
   const users = {};
   for (const [key, account] of Object.entries(accounts)) {
     users[key] = await User.create({ ...account, password });
@@ -33,7 +33,13 @@ async function seed(models) {
   }
   for (let index = 1; index <= 21; index++) {
     const number = String(index).padStart(2, '0');
-    await practice(`search${number}`, `Synthetic Search ${number}`, 'otherDentist', 'QA Berlin', '54321');
+    const record = await practice(`search${number}`, `Synthetic Search ${number}`, 'otherDentist', 'QA Berlin', '54321');
+    if (index === 21) {
+      record.workingHours = [{ day: 'Montag', open: '09:00', close: '17:00' }];
+      record.praxis.contactEmail = 'practice@example.test';
+      await record.save();
+      await Comment.create({ praxis: record._id, user: users.patient._id, text: 'Synthetic QA review.', rating: 4 });
+    }
   }
   await practice('wrongCity', 'Synthetic Search Wrong City', 'otherDentist', 'QA Hamburg', '54321');
   await practice('wrongZip', 'Synthetic Search Wrong Zip', 'otherDentist', 'QA Berlin', '12345');

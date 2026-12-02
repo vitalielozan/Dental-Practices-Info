@@ -1,7 +1,18 @@
 {
-  "forPatients": "For Patients",
-  "forPatientsDescript": "Discover our dental services and book an appointment today",
-  "forDentists": "For Dentists",
-  "forDentistsDescript": "Join our team and help patients with modern dentistry",
-  "viewAllPractices": "Discover Our Practices"
+  "title": "How to find a practice that suits you",
+  "search": {
+    "title": "Search near you",
+    "text": "Enter a city or postal code and filter by the services you're looking for."
+  },
+  "compare": {
+    "title": "Compare practices",
+    "text": "Explore services, contact details and available reviews. Save practices with a patient account."
+  },
+  "request": {
+    "title": "Request an appointment",
+    "text": "Send your preferred date and time to the practice. The practice will decide if it can confirm your request."
+  },
+  "dentistsTitle": "Help patients find your practice",
+  "dentistsText": "Create a practice account, list your services and manage appointment requests.",
+  "dentistsAction": "Register a dental practice"
 }

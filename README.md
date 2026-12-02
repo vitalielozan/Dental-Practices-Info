@@ -1,6 +1,6 @@
-# ZahnarztPraxen
+# DentaFinder
 
-ZahnarztPraxen is a React and Express application for browsing dental practices,
+DentaFinder is a React and Express application for browsing dental practices,
 managing appointments and favorites, and writing reviews. The backend uses
 MongoDB through Mongoose. Express can serve the compiled frontend in production.
 
@@ -66,8 +66,15 @@ npm.cmd run validate
   paginated results. Dentists can archive their practices while retaining
   existing references. See [data integrity](backend/DATA_INTEGRITY.md) for
   API contracts and the read-only diagnostics command.
-- The planned product name is DentaFinder and the planned public domain is
-  `dentafinder.com`. The [password reset setup](backend/PASSWORD_RESET.md)
+- The designated public domain is `dentafinder.com`. The
+  [password reset setup](backend/PASSWORD_RESET.md)
   includes the owner-controlled Resend checklist. Live delivery stays disabled.
 - See the [functional improvements report](docs/FUNCTIONAL_IMPROVEMENTS_REPORT.md)
   for compatibility decisions and local verification results.
+
+## Brand and interface
+
+- [Brand guidelines](docs/BRAND_GUIDELINES.md)
+- [Design system](docs/DESIGN_SYSTEM.md)
+- [Image asset manifest](docs/IMAGE_ASSET_MANIFEST.md)
+- [Visual transformation report](docs/VISUAL_TRANSFORMATION_REPORT.md)

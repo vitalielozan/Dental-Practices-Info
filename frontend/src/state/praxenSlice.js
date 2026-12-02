@@ -1,6 +1,5 @@
 import {
   postDataToApi,
-  getDataByIdApi,
   editDataFromApi,
   deleteDataFromApi,
 } from '@/services/apiPraxen.js';
@@ -12,18 +11,6 @@ export const addPraxisThunk = createAsyncThunk(
   async (payload, { rejectWithValue }) => {
     try {
       return await postDataToApi(payload);
-    } catch (error) {
-      return rejectWithValue({ status: error.response?.status });
-    }
-  },
-);
-
-// GET ONE
-export const getPraxisThunk = createAsyncThunk(
-  'praxen/getOnePraxis',
-  async (id, { rejectWithValue }) => {
-    try {
-      return await getDataByIdApi(id);
     } catch (error) {
       return rejectWithValue({ status: error.response?.status });
     }
@@ -57,8 +44,7 @@ export const deletePraxisThunk = createAsyncThunk(
 );
 
 const initialState = {
-  mode: 'dark',
-  currentPraxis: null,
+  mode: 'light',
   loading: false,
   error: null,
 };
@@ -73,21 +59,6 @@ const praxenSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      // GET ONE
-      .addCase(getPraxisThunk.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-        state.currentPraxis = null;
-      })
-      .addCase(getPraxisThunk.fulfilled, (state, action) => {
-        state.loading = false;
-        state.currentPraxis = action.payload;
-      })
-      .addCase(getPraxisThunk.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.error.message;
-        state.currentPraxis = null;
-      })
       // ADD
       .addCase(addPraxisThunk.pending, (state) => {
         state.loading = true;
@@ -105,11 +76,8 @@ const praxenSlice = createSlice({
         state.loading = true;
         state.error = null;
       })
-      .addCase(editPraxisThunk.fulfilled, (state, action) => {
+      .addCase(editPraxisThunk.fulfilled, (state) => {
         state.loading = false;
-        if (state.currentPraxis?._id === action.payload._id) {
-          state.currentPraxis = action.payload;
-        }
       })
       .addCase(editPraxisThunk.rejected, (state, action) => {
         state.loading = false;
@@ -120,11 +88,8 @@ const praxenSlice = createSlice({
         state.loading = true;
         state.error = null;
       })
-      .addCase(deletePraxisThunk.fulfilled, (state, action) => {
+      .addCase(deletePraxisThunk.fulfilled, (state) => {
         state.loading = false;
-        if (state.currentPraxis?._id === action.payload) {
-          state.currentPraxis = null;
-        }
       })
       .addCase(deletePraxisThunk.rejected, (state, action) => {
         state.loading = false;

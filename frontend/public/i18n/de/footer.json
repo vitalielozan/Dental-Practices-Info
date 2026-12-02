@@ -1,17 +1,13 @@
 {
-  "companyInfo": "Modernes Management von Zahnarztpraxen. Die Komplettlösung für die Verwaltung von Zahnkliniken.",
-  "quickLinks": "Schnellzugriff",
+  "companyInfo": "Das Praxisverzeichnis für die Zahnarztsuche und digitale Terminanfragen.",
+  "quickLinks": "Entdecken",
   "contact": "Kontakt",
-  "address": "Beispiel Strasse Nr. 123",
-  "city": "Nürnberg, Bayern Deutschland",
-  "phone": "+49 123 456 789",
-  "email": "contact@example.com",
-  "information": "Informationen",
-  "privacy": "Datenschutzerklärung",
-  "terms": "Allgemeine Geschäftsbedingungen",
-  "faq": "Fragen und Antworten",
-  "copyright": "Alle Rechte vorbehalten",
-  "sitemap": "Sitemap",
+  "information": "Rechtliches und Übersicht",
+  "privacy": "Datenschutz",
+  "terms": "Nutzungsbedingungen",
+  "faq": "Häufig gestellte Fragen",
+  "sitemap": "Seitenübersicht",
   "accessibility": "Barrierefreiheit",
-  "companyName": "Zahnarzt Praxen Auskunft"
+  "support": "Hilfe",
+  "registerPractice": "Für Zahnarztpraxen"
 }

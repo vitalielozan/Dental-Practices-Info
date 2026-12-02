@@ -1,16 +1,12 @@
-import { ClipLoader } from 'react-spinners';
+import { useTranslation } from 'react-i18next';
 
-const Loader = () => (
-  <div
-    style={{
-      height: '100vh',
-      display: 'flex',
-      justifyContent: 'center',
-      alignItems: 'center',
-    }}
-  >
-    <ClipLoader size={60} color='#4A90E2' />
-  </div>
-);
-
-export default Loader;
+export default function Loader() {
+  const { t } = useTranslation('common', { useSuspense: false });
+  return (
+    <div className='df-loader' role='status' aria-label={t('loading', { defaultValue: 'Lädt…' })}>
+      <span className='df-skeleton' />
+      <span className='df-skeleton' />
+      <span className='df-skeleton' />
+    </div>
+  );
+}

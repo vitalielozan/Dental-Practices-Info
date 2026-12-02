@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useLayoutEffect } from 'react';
 import AppRoutes from '@/routes/AppRoutes.jsx';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
@@ -14,8 +14,12 @@ function App() {
     void restoreSession();
   }, []);
 
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = mode === 'dark' ? 'dark' : 'light';
+  }, [mode]);
+
   return (
-    <div data-theme={`${mode === 'dark' ? 'dark' : 'light'}`}>
+    <>
       {status === 'restoring' && <Loader />}
       {status === 'unavailable' && (
         <div className='p-6 text-center'>
@@ -24,7 +28,7 @@ function App() {
         </div>
       )}
       {(status === 'guest' || status === 'authenticated') && <AppRoutes />}
-    </div>
+    </>
   );
 }
 

@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { motion as Motion } from 'framer-motion';
-import bgCard from '@/assets/images/backgroundCard.jpg';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, MapPin } from 'lucide-react';
 
@@ -15,17 +13,7 @@ const UserPraxenListing = ({ praxis }) => {
   }
 
   return (
-    <Motion.div
-      className='card bg-base-100 image-full max-w-lg shadow-lg'
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      whileHover={{ scale: 1.03, y: -6 }}
-      whileTap={{ scale: 0.98 }}
-      transition={{ duration: 0.25 }}
-    >
-      <figure>
-        <img src={bgCard} alt='dental image' />
-      </figure>
+    <article className='card df-practice-card max-w-lg'>
       <div className='card-body flex flex-col justify-between '>
         <div className='mb-6'>
           <div className='text-sm my-2'>{praxis?.type}</div>
@@ -35,17 +23,18 @@ const UserPraxenListing = ({ praxis }) => {
         <div className='mb-5 text-sm'>{description}</div>
         <button
           className='text-md text-left'
+          type='button' aria-expanded={showFullDesc}
           onClick={() => setShowFullDesc((prev) => !prev)}
         >
           {showFullDesc ? t('less') : t('more')}
         </button>
-        <div className='flex items-center text-sky-700 text-sm'>
-          <MapPin className='mr-2' size={24} />
+        <div className='df-meta'>
+          <MapPin size={18} aria-hidden='true' />
           <span>{praxis?.location}</span>
         </div>
         <div className='card-actions justify-end'>
           <button
-            className='btn btn-info'
+            className='btn btn-primary'
             onClick={() => navigate(`/dentist-praxen/${praxis._id}`)}
           >
             {t('learnMore')}
@@ -53,7 +42,7 @@ const UserPraxenListing = ({ praxis }) => {
           </button>
         </div>
       </div>
-    </Motion.div>
+    </article>
   );
 };
 

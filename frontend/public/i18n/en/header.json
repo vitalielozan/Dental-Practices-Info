@@ -1,7 +1,7 @@
 {
   "menu": "Navigation menu",
   "language": "Language",
-  "appTitle": "Dental Practices Information",
+  "appTitle": "DentaFinder",
   "logoAlt": "Dental Clinics Logo",
   "home": "Home",
   "praxen": "Practices",
@@ -10,5 +10,10 @@
   "forDoctors": "For Doctors",
   "login": "Sign In",
   "dashboard": "Dashboard",
-  "addPractice": "+ Add Practice"
+  "addPractice": "+ Add Practice",
+  "brandHome": "DentaFinder home",
+  "navigation": "Main navigation",
+  "theme": "Dark mode",
+  "skip": "Skip to content",
+  "close": "Close"
 }

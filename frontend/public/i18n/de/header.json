@@ -1,14 +1,19 @@
 {
   "menu": "Navigationsmenü",
   "language": "Sprache",
-  "appTitle": "Zahnarztpraxis Informationen",
+  "appTitle": "DentaFinder",
   "logoAlt": "Zahnarzt Praxen Logo",
-  "home": "Zuhause",
+  "home": "Startseite",
   "praxen": "Praxen",
-  "about": "Über",
+  "about": "Über uns",
   "plans": "Pläne",
   "forDoctors": "Für Ärzte",
   "login": "Anmelden",
   "dashboard": "Dashboard",
-  "addPractice": "+ Praxis"
+  "addPractice": "+ Praxis",
+  "brandHome": "DentaFinder – Startseite",
+  "navigation": "Hauptnavigation",
+  "theme": "Dunkles Design",
+  "skip": "Zum Inhalt springen",
+  "close": "Schließen"
 }

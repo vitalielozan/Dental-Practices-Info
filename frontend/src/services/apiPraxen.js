@@ -25,16 +25,9 @@ export async function getAllUserDataFromApi(userId) {
 }
 
 // get praxis
-export async function getDataByIdApi(praxisId) {
-  try {
-    const response = await axiosInstance.get(
-      API_PATHS.PRAXEN.GET_PRAXIS(praxisId),
-    );
-    return response.data;
-  } catch (error) {
-    console.error('Error fetching praxis', error.message);
-    throw error;
-  }
+export async function getDataByIdApi(praxisId, signal) {
+  const response = await axiosInstance.get(API_PATHS.PRAXEN.GET_PRAXIS(praxisId), { signal });
+  return response.data;
 }
 
 // add praxis

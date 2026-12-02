@@ -1,84 +1,37 @@
-import React, { useState } from 'react';
-import { MapPin, ChevronDown, ChevronUp, ArrowRight } from 'lucide-react';
+import { useState } from 'react';
+import { MapPin } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import bgCard from '@/assets/images/backgroundCard.jpg';
-import { useNavigate } from 'react-router-dom';
-import { motion as Motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import FavoriteButton from './FavoriteButton.jsx';
+import PracticeRating from './PracticeRating.jsx';
 
-const PraxisCard = ({ praxis }) => {
-  const { t } = useTranslation('praxisForm');
-  const [showFullDesc, setShowFullDesc] = useState(false);
-  const navigate = useNavigate();
-  let description = praxis.praxis.description;
-
-  if (!showFullDesc) {
-    description = description.substring(0, 90) + '...';
-  }
+export default function PraxisCard({ praxis, favorites }) {
+  const { t } = useTranslation(['praxisForm', 'praxis']);
+  const [expanded, setExpanded] = useState(false);
+  const detail = `/praxis/${praxis._id}`;
+  const location = [praxis.praxis.address[0]?.zip, praxis.location || praxis.praxis.address[0]?.city].filter(Boolean).join(' ');
+  const description = praxis.praxis.description || '';
 
   return (
-    <Motion.div
-      className='card bg-base-100 shadow-md hover:shadow-xl transition-shadow duration-300 overflow-hidden'
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      whileHover={{ scale: 1.02, y: -4 }}
-      whileTap={{ scale: 0.98 }}
-      transition={{ duration: 0.25 }}
-    >
-      <figure className='relative h-96 overflow-hidden bg-linear-to-br from-primary/20 to-primary/10'>
-        <img
-          src={bgCard}
-          alt='dental image'
-          className='w-full h-full object-cover'
-        />
-        <div className='absolute inset-0 bg-linear-to-t from-black/40 to-transparent'></div>
-      </figure>
-
-      <div className='card-body'>
-        <div className='flex items-start justify-between mb-3'>
-          <div className='badge badge-primary badge-lg text-xs font-semibold'>
-            {praxis.type}
-          </div>
-        </div>
-
-        <h3 className='card-title'>{praxis.title}</h3>
-        <p className='text-sm text-base-content/70 leading-relaxed mb-0 grow'>
-          {description}
-        </p>
-
-        <button
-          className='text-xs text-primary font-semibold hover:text-primary-focus transition-colors cursor-pointer flex items-center gap-1 mb-3'
-          onClick={() => setShowFullDesc((prev) => !prev)}
-        >
-          {showFullDesc ? (
-            <>
-              <span>{t('showLess')}</span>
-              <ChevronUp size={12} />
-            </>
-          ) : (
-            <>
-              <span>{t('showMore')}</span>
-              <ChevronDown size={12} />
-            </>
-          )}
-        </button>
-
-        <div className='flex items-center gap-2 text-sm text-base-content/60 mb-4 pb-4 border-b border-base-300'>
-          <MapPin size={14} className='text-primary shrink-0' />
-          <span className='truncate'>{praxis.location}</span>
-        </div>
-
-        <div className='card-actions justify-end'>
-          <button
-            className='btn btn-primary btn-sm gap-2'
-            onClick={() => navigate(`/praxis/${praxis._id}`)}
-          >
-            {t('learnMore')}
-            <ArrowRight size={12} />
-          </button>
+    <article className='df-practice-card'>
+      <figure><img src='/editorial/practice-placeholder.webp' width='840' height='350' alt='' loading='lazy' decoding='async' /></figure>
+      <div className='df-practice-card-content'>
+        {praxis.type && <span className='badge badge-soft badge-primary df-practice-type'>
+          {praxis.type === 'Klinik' ? t('praxis:clinic') : praxis.type}
+        </span>}
+        <h3><Link to={detail}>{praxis.title}</Link></h3>
+        {location && <p className='df-meta'><MapPin size={16} aria-hidden='true' />{location}</p>}
+        <PracticeRating id={praxis._id} />
+        {description && <p className={expanded ? 'df-muted' : 'df-muted df-card-description'}>{description}</p>}
+        {description.length > 90 && (
+          <button type='button' className='df-link min-h-11 justify-self-start cursor-pointer' onClick={() => setExpanded(!expanded)}
+            aria-expanded={expanded}>{t(expanded ? 'showLess' : 'showMore')}</button>
+        )}
+        <div className='df-card-actions'>
+          <Link to={detail} className='btn btn-primary'>{t('learnMore')}</Link>
+          <FavoriteButton id={praxis._id} favorites={favorites} />
         </div>
       </div>
-    </Motion.div>
+    </article>
   );
-};
-
-export default PraxisCard;
+}

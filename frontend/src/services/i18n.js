@@ -6,41 +6,10 @@ i18n
   .use(Backend)
   .use(initReactI18next)
   .init({
-    lng: localStorage.getItem('locale') || 'en',
-    fallbackLng: 'en',
-
-    ns: [
-      'about',
-      'accessibility',
-      'auth',
-      'buttons',
-      'comments',
-      'common',
-      'cookies',
-      'dentistHome',
-      'faq',
-      'footer',
-      'header',
-      'hero',
-      'homeCards',
-      'notFound',
-      'notifications',
-      'plans',
-      'praxis',
-      'praxisForm',
-      'privacy',
-      'searchBar',
-      'signup',
-      'sitemap',
-      'terms',
-      'userAccount',
-      'userAppointments',
-      'userFavorites',
-      'userHome',
-      'userPraxen',
-      'userPraxis',
-      'userSettings',
-    ],
+    lng: localStorage.getItem('locale') === 'en' ? 'en' : 'de',
+    supportedLngs: ['de', 'en'],
+    fallbackLng: { de: ['en'], default: [] },
+    ns: ['auth', 'common', 'cookies', 'footer', 'header', 'hero'],
 
     defaultNS: 'common',
 
@@ -58,6 +27,7 @@ i18n
   });
 
 i18n.on('languageChanged', (lng) => {
+  document.documentElement.lang = lng;
   localStorage.setItem('locale', lng);
 });
 

@@ -10,17 +10,20 @@ export function fixturePath(name) {
 }
 
 export const test = base.extend({
+  initialLocale: ['en', { option: true }],
+  showCookieConsent: [false, { option: true }],
   // Playwright requires destructuring even when a fixture has no dependencies.
   // eslint-disable-next-line no-empty-pattern
   practices: async ({}, use) => {
     await use(JSON.parse(await readFile(fixturePath('fixtures.json'), 'utf8')));
   },
-  page: async ({ page, context }, use) => {
+  page: async ({ page, context, initialLocale, showCookieConsent }, use) => {
     await context.route('**/*', (route) => new URL(route.request().url()).origin === origin
       ? route.continue() : route.abort());
-    await context.addInitScript(() => {
-      localStorage.setItem('cookieConsent', 'necessary');
-    });
+    await context.addInitScript(({ locale, showConsent }) => {
+      if (!showConsent) localStorage.setItem('cookieConsent', 'necessary');
+      if (locale && !localStorage.getItem('locale')) localStorage.setItem('locale', locale);
+    }, { locale: initialLocale, showConsent: showCookieConsent });
     await use(page);
   },
 });
@@ -47,7 +50,9 @@ export async function login(page, account, value = password, status = 200) {
 export async function accountMenu(page) {
   const mobile = page.getByRole('button', { name: /Navigation menu|Navigationsmenü/ });
   if (await mobile.isVisible() && await mobile.getAttribute('aria-expanded') === 'false') await mobile.click();
-  await page.getByRole('button', { name: /Account menu|Kontomenü/ }).click();
+  const account = page.getByRole('button', { name: /Account menu|Kontomenü/ });
+  if (await account.getAttribute('aria-expanded') === 'false') await account.click();
+  await expect(account).toHaveAttribute('aria-expanded', 'true');
 }
 
 export async function registerThroughApi(request, account) {

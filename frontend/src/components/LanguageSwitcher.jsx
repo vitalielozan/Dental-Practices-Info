@@ -1,49 +1,43 @@
-import React from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Globe } from 'lucide-react';
+import { ChevronDown, Globe } from 'lucide-react';
 
-const LanguageSwitcher = () => {
+export default function LanguageSwitcher() {
   const { i18n, t } = useTranslation('header');
+  const [open, setOpen] = useState(false);
+  const button = useRef(null);
+  const id = useId();
 
-  const handleLocaleChange = (newLocale) => {
-    i18n.changeLanguage(newLocale);
-  };
+  function close() {
+    setOpen(false);
+    button.current.focus();
+  }
 
   return (
-    <div className='dropdown dropdown-end'>
-      <button type='button' aria-label={t('language')} className='btn btn-ghost btn-circle gap-2'>
-        <Globe size={18} />
+    <div className='df-language' onBlur={(event) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+    }} onKeyDown={(event) => {
+      if (event.key === 'Escape' && open) {
+        event.preventDefault();
+        close();
+      }
+    }}>
+      <button type='button' ref={button} className='df-icon-button df-language-button' aria-label={t('language')}
+        aria-expanded={open} aria-controls={id} onClick={() => setOpen((value) => !value)}>
+        <Globe size={18} aria-hidden='true' />
+        <span aria-hidden='true'>{i18n.language.toUpperCase()}</span>
+        <ChevronDown size={14} aria-hidden='true' />
       </button>
-      <ul className='dropdown-content menu p-2 shadow bg-base-100 rounded-box w-32 border border-base-300'>
-        <li>
-          <button
-            onClick={() => handleLocaleChange('en')}
-            className={`justify-between ${
-              i18n.language === 'en' ? 'active' : ''
-            }`}
-          >
-            English
-            {i18n.language === 'en' && (
-              <span className='badge badge-sm badge-info'>✓</span>
-            )}
-          </button>
-        </li>
-        <li>
-          <button
-            onClick={() => handleLocaleChange('de')}
-            className={`justify-between ${
-              i18n.language === 'de' ? 'active' : ''
-            }`}
-          >
-            Deutsch
-            {i18n.language === 'de' && (
-              <span className='badge badge-sm badge-info'>✓</span>
-            )}
-          </button>
-        </li>
+      <ul className='df-language-options' id={id} hidden={!open}>
+        {[['de', 'Deutsch'], ['en', 'English']].map(([code, label]) => (
+          <li key={code}>
+            <button type='button' lang={code} aria-pressed={i18n.language === code} onClick={() => {
+              void i18n.changeLanguage(code);
+              close();
+            }}>{label}</button>
+          </li>
+        ))}
       </ul>
     </div>
   );
-};
-
-export default LanguageSwitcher;
+}

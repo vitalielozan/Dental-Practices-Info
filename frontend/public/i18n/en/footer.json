@@ -1,17 +1,13 @@
 {
-  "companyInfo": "Modern management of dental practices. The complete solution for managing dental clinics.",
-  "quickLinks": "Quick Links",
+  "companyInfo": "The dental practice directory for finding care and requesting appointments online.",
+  "quickLinks": "Explore",
   "contact": "Contact",
-  "address": "Example Street No. 123",
-  "city": "Nuremberg, Bavaria Germany",
-  "phone": "+49 123 456 789",
-  "email": "contact@example.com",
-  "information": "Information",
-  "privacy": "Privacy Policy",
-  "terms": "Terms and Conditions",
-  "faq": "Frequently Asked Questions",
-  "copyright": "All rights reserved",
+  "information": "Policies and directory",
+  "privacy": "Privacy",
+  "terms": "Terms of use",
+  "faq": "Frequently asked questions",
   "sitemap": "Sitemap",
   "accessibility": "Accessibility",
-  "companyName": "Dental Practices Directory"
+  "support": "Help",
+  "registerPractice": "For dental practices"
 }

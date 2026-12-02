@@ -20,5 +20,6 @@
     "unauthorized": "Bitte melden Sie sich an, um fortzufahren.",
     "forbidden": "Sie haben keine Berechtigung für diese Aktion.",
     "notFound": "Dieser Eintrag ist nicht mehr verfügbar."
-  }
+  },
+  "retry": "Erneut versuchen"
 }

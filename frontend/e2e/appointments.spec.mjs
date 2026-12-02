@@ -12,7 +12,7 @@ function appointmentRow(page, title) {
 test('patient filters and pages practices, manages favorites, requests and cancels an appointment', async ({ page, practices }) => {
   await login(page, accounts.patient);
   await page.goto('/praxen');
-  await page.getByLabel('Find your dentist nearby!!!').fill('Synthetic Search');
+  await page.getByLabel('Practice name', { exact: true }).fill('Synthetic Search');
   await page.getByLabel('City', { exact: true }).fill('QA Berlin');
   await page.getByLabel('Postal code').fill('54321');
   await page.getByRole('button', { name: 'Search', exact: true }).click();
@@ -24,7 +24,8 @@ test('patient filters and pages practices, manages favorites, requests and cance
   await expect(pagination.getByText('Page 2 of 2')).toBeVisible();
   await expect(page.getByRole('heading', { name: /^Synthetic Search \d\d$/ })).toHaveCount(1);
   const title = 'Synthetic Search 01';
-  await practiceCard(page, title).getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByRole('article').filter({ has: page.getByRole('heading', { name: title, exact: true }) })
+    .getByRole('link', { name: 'More', exact: true }).click();
   await expect(page).toHaveURL(`/praxis/${practices.search01}`);
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
   await page.getByTitle('Add to Favorites').click();
@@ -60,7 +61,7 @@ test('dentist navigates owned practices and confirms, declines and cancels incom
     const title = `Synthetic ${practice}`;
     await practiceCard(page, title).locator('.card-actions').getByRole('button', { name: 'More', exact: true }).click();
     await expect(page).toHaveURL(`/dentist-praxen/${practices[practice]}`);
-    await expect(page.getByRole('heading', { name: title })).toBeVisible();
+    await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
     await page.getByRole('link', { name: 'Back to overview' }).click();
   }
   await expect(page.getByRole('heading', { name: 'Appointment requests' })).toBeVisible();

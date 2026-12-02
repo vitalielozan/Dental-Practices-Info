@@ -1,7 +1,18 @@
 {
-  "forPatients": "Für Patienten",
-  "forPatientsDescript": "Entdecken Sie unsere zahnmedizinischen Leistungen und vereinbaren Sie noch heute einen Termin",
-  "forDentists": "Für Zahnärzte",
-  "forDentistsDescript": "Werden Sie Teil unseres Teams und helfen Sie Patienten mit modernster Zahnmedizin",
-  "viewAllPractices": "Unsere Praxen entdecken"
+  "title": "So finden Sie eine passende Praxis",
+  "search": {
+    "title": "In Ihrer Nähe suchen",
+    "text": "Geben Sie einen Ort oder eine Postleitzahl ein und filtern Sie nach den Leistungen, die Sie interessieren."
+  },
+  "compare": {
+    "title": "Praxen vergleichen",
+    "text": "Sehen Sie Leistungen, Kontaktdaten und vorhandene Bewertungen ein. Mit einem Patientenkonto können Sie Praxen merken."
+  },
+  "request": {
+    "title": "Termin anfragen",
+    "text": "Senden Sie Ihren Wunschtermin an die Praxis. Die Praxis entscheidet, ob sie den Termin bestätigen kann."
+  },
+  "dentistsTitle": "Machen Sie Ihre Praxis auffindbar",
+  "dentistsText": "Erstellen Sie ein Praxiskonto, stellen Sie Ihre Leistungen vor und verwalten Sie Terminanfragen.",
+  "dentistsAction": "Als Zahnarztpraxis registrieren"
 }

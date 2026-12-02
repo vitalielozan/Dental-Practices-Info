@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 const CONSENT_KEY = 'cookieConsent';
@@ -23,12 +23,19 @@ const safeParse = (value) => {
 function CookieConsentModal() {
   const { t } = useTranslation('cookies');
   const [visible, setVisible] = useState(() => !localStorage.getItem(CONSENT_KEY));
+  const { pathname } = useLocation();
+  const dialog = useRef(null);
+  const showConsent = visible && pathname !== '/privacy';
   const [prefs, setPrefs] = useState(() => ({
     ...DEFAULT_PREFS,
     ...safeParse(localStorage.getItem(PREFS_KEY)),
     necessary: true,
   }));
   const [showPrefs, setShowPrefs] = useState(false);
+
+  useEffect(() => {
+    if (showConsent && dialog.current && !dialog.current.open) dialog.current.showModal();
+  }, [showConsent]);
 
   const persistConsent = (consentValue, nextPrefs) => {
     const normalized = { ...nextPrefs, necessary: true };
@@ -62,12 +69,13 @@ function CookieConsentModal() {
     setPrefs((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
-  if (!visible) return null;
+  if (!showConsent) return null;
 
   return (
-    <dialog open className='modal modal-bottom sm:modal-middle'>
+    <dialog ref={dialog} className='modal modal-bottom sm:modal-middle' aria-labelledby='cookie-consent-title'
+      onCancel={(event) => event.preventDefault()}>
       <div className='modal-box'>
-        <h3 className='font-bold text-lg'>{t('title')}</h3>
+        <h2 id='cookie-consent-title' className='font-bold text-lg'>{t('title')}</h2>
 
         <p className='py-2'>
           {t('description')}{' '}
@@ -78,55 +86,27 @@ function CookieConsentModal() {
 
         <button
           className='link link-primary'
+          aria-expanded={showPrefs} aria-controls='cookie-preferences'
           onClick={() => setShowPrefs((p) => !p)}
         >
           {t('manage')}
         </button>
 
-        {showPrefs && (
-          <div className='mt-4 p-4 bg-base-200 rounded-xl'>
-            <h4 className='font-semibold'>{t('preferencesTitle')}</h4>
-
-            <div className='mt-3 space-y-3'>
-              {/* NECESSARY */}
-              <div className='flex justify-between items-center'>
-                <div>
-                  <p className='font-medium'>{t('necessary.title')}</p>
-                  <p className='text-sm opacity-70'>{t('necessary.desc')}</p>
-                </div>
-                <input type='checkbox' className='toggle' checked readOnly />
-              </div>
-
-              {/* ANALYTICS */}
-              <div className='flex justify-between items-center'>
-                <div>
-                  <p className='font-medium'>{t('analytics.title')}</p>
-                  <p className='text-sm opacity-70'>{t('analytics.desc')}</p>
-                </div>
-                <input
-                  type='checkbox'
-                  className='toggle'
-                  checked={prefs.analytics}
-                  onChange={() => togglePref('analytics')}
-                />
-              </div>
-
-              {/* MARKETING */}
-              <div className='flex justify-between items-center'>
-                <div>
-                  <p className='font-medium'>{t('marketing.title')}</p>
-                  <p className='text-sm opacity-70'>{t('marketing.desc')}</p>
-                </div>
-                <input
-                  type='checkbox'
-                  className='toggle'
-                  checked={prefs.marketing}
-                  onChange={() => togglePref('marketing')}
-                />
-              </div>
-            </div>
+        <div id='cookie-preferences' hidden={!showPrefs} className='mt-4 p-4 bg-base-200 rounded-xl'>
+          <h3 className='font-semibold'>{t('preferencesTitle')}</h3>
+          <div className='mt-3 space-y-3'>
+            {Object.keys(DEFAULT_PREFS).map((key) => (
+              <label key={key} className='flex min-h-11 items-center justify-between gap-3'>
+                <span>
+                  <span className='block font-medium'>{t(`${key}.title`)}</span>
+                  <span className='df-muted text-sm' id={`cookie-${key}-description`}>{t(`${key}.desc`)}</span>
+                </span>
+                <input type='checkbox' className='toggle shrink-0' checked={prefs[key]} disabled={key === 'necessary'}
+                  aria-label={t(`${key}.title`)} aria-describedby={`cookie-${key}-description`} onChange={() => togglePref(key)} />
+              </label>
+            ))}
           </div>
-        )}
+        </div>
 
         <div className='modal-action flex flex-col sm:flex-row gap-2'>
           <button className='btn' onClick={rejectNonEssential}>

@@ -1,34 +1,7 @@
 {
-  "title": "About Us",
-  "pageTitle": "About Dental Practices Directory",
-  "heroText": "Dental Practices Directory was founded with the goal of simplifying access to high-quality dental care, streamlining appointment scheduling, and fostering a trustworthy connection between patients and dental professionals.",
-  "mission": "Our Mission",
-  "missionText": "Our mission is to create a modern, user-friendly system that supports both patients and practices. We aim to remove barriers, optimize processes, and provide a platform that places transparency, trust, and quality at its core.",
-  "vision": "We believe that technology should serve people — not the other way around. Every feature and design decision has been developed with the intention of enhancing the user experience and making dental care more accessible for everyone.",
-  "whyChooseUs": "Why Choose Dental Practices Directory?",
-  "features": {
-    "connectionTitle": "Connection between Patients and Doctors",
-    "connectionDesc": "The platform facilitates direct communication between patients and dental practices and simplifies appointment scheduling and management.",
-    "techTitle": "Modern Technology",
-    "techDesc": "Built with React, Node.js and MongoDB to provide all users with a fast, secure and scalable experience.",
-    "innovationTitle": "Constant Innovation",
-    "innovationDesc": "The app is constantly being developed with new features and improvements, always keeping user needs at the center."
-  },
-  "readyTitle": "Ready to use Dental Practices Directory?",
-  "readyDesc": "Join thousands of patients who already benefit from easier and faster appointment scheduling.",
-  "discoverClinics": "Discover the Clinics",
-  "registerNow": "Register Now",
-  "developerTitle": "App Developer",
-  "developerText": "Hello! I am the developer of this app and am passionate about developing innovative digital solutions that simplify people's lives. ZahnarztPraxen was developed with the goal of revolutionizing the way patients interact with dental practices.",
-  "developerCommitment": "My commitment to quality and user-friendliness is reflected in every aspect of this platform, from intuitive design to fast performance and reliability.",
-  "mainSkills": "Main Skills",
-  "contactMe": "Contact me",
-  "skills": [
-    "React.js & Frontend Development",
-    "Node.js & Backend Development",
-    "MongoDB & Database Design",
-    "UI/UX Design",
-    "Full-Stack Development",
-    "API Development & Integration"
-  ]
+  "pageTitle": "About DentaFinder",
+  "heroText": "DentaFinder brings practice search, profiles and appointment requests together in one place.",
+  "missionText": "Patients can find the information they need to choose a practice. Dental practices can share their services and manage incoming requests.",
+  "discoverClinics": "Find practices",
+  "registerNow": "Register a dental practice"
 }

@@ -20,5 +20,6 @@
     "unauthorized": "Please sign in to continue.",
     "forbidden": "You do not have permission for this action.",
     "notFound": "This item is no longer available."
-  }
+  },
+  "retry": "Try again"
 }

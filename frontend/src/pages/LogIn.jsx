@@ -1,79 +1,57 @@
-import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useState } from 'react';
+import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import CustomInput from '@/components/CustomInput.jsx';
+import Feedback from '@/components/Feedback.jsx';
 import { startSession } from '@/services/axiosInstance.js';
 import { API_PATHS } from '@/services/apiPaths.js';
 import AuthLayout from '@/layouts/AuthLayout.jsx';
 
-function LogIn() {
-  const { t } = useTranslation(['auth', 'header']);
+export default function LogIn() {
+  const { t } = useTranslation(['auth', 'header', 'common']);
   const navigate = useNavigate();
+  const { state } = useLocation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(false);
 
-  const handleLogin = async (e) => {
-    e.preventDefault();
+  async function submit(event) {
+    event.preventDefault();
+    setError(null);
+    setLoading(true);
     try {
-      const user = await startSession(API_PATHS.AUTH.LOGIN, {
-        email,
-        password,
-      });
-      setEmail('');
-      setPassword('');
-      setError(null);
-      navigate(user.role === 'dentist' ? '/dentist-dashboard' : '/patient-home');
-    } catch (error) {
-      setError(error.response?.data?.message || t('auth:errorSomethingWrong'));
+      const user = await startSession(API_PATHS.AUTH.LOGIN, { email, password });
+      const practiceId = state?.practiceId;
+      if (user.role === 'patient' && typeof practiceId === 'string' && /^[a-f0-9]{24}$/i.test(practiceId)) {
+        navigate(`/praxis/${practiceId}#practice-appointment`);
+      } else {
+        navigate(user.role === 'dentist' ? '/dentist-dashboard' : '/patient-home');
+      }
+    } catch (failure) {
+      const status = failure.response?.status;
+      setError(status === 401 ? 'invalidCredentials' : status === 429 ? 'resetRateLimited' : 'errorSomethingWrong');
+    } finally {
+      setLoading(false);
     }
-  };
+  }
 
   return (
     <AuthLayout>
-      <div className='flex flex-col justify-center w-full'>
-        <h3 className='text-2xl font-semibold'>{t('auth:welcomeBack')}</h3>
-        <p className='mb-6 mt-2 text-sm'>{t('auth:enterCredentials')}</p>
-
-        <form onSubmit={handleLogin}>
-          <CustomInput
-            value={email}
-            onChange={({ target }) => setEmail(target.value)}
-            label={t('auth:emailAddress')}
-            placeholder={t('auth:placeholderEmail')}
-            type='text'
-            autoComplete='off'
-          />
-          <CustomInput
-            value={password}
-            onChange={({ target }) => setPassword(target.value)}
-            label={t('auth:password')}
-            placeholder={t('auth:placeholderPassword')}
-            type='password'
-            autoComplete='off'
-          />
-          {error && <p className='pb-2.5 text-xs text-red-500'>{error}</p>}
-          <button type='submit' title='Login' className='btn btn-neutral'>
-            {t('header:login')}
-          </button>
-          <p className='mt-3 text-sm'>
-            {t('auth:alreadyHaveAccount')}
-            <Link className='font-medium text-blue-600 underline' to='/signup'>
-              {t('auth:register')}
-            </Link>
-          </p>
-          <p className='mt-2 text-sm'>
-            <Link
-              className='font-medium text-blue-600 underline'
-              to='/forgot-password'
-            >
-              {t('auth:forgotPassword')}
-            </Link>
-          </p>
-        </form>
-      </div>
+      <h1>{t('welcomeBack')}</h1>
+      <p className='df-auth-intro'>{t('enterCredentials')}</p>
+      <form onSubmit={submit}>
+        <CustomInput value={email} onChange={({ target }) => setEmail(target.value)} label={t('emailAddress')}
+          type='email' autoComplete='username' maxLength={254} required />
+        <CustomInput value={password} onChange={({ target }) => setPassword(target.value)} label={t('password')}
+          type='password' autoComplete='current-password' required />
+        <Link className='df-link inline-flex min-h-11 items-center justify-self-start' to='/forgot-password'>{t('forgotPassword')}</Link>
+        {error && <Feedback tone='error'>{t(error)}</Feedback>}
+        <button type='submit' className='btn btn-primary df-auth-submit' disabled={loading}>
+          {t(loading ? 'common:loading' : 'header:login')}
+        </button>
+      </form>
+      <p className='mt-4'>{t('needAccount')} <Link className='df-link' to='/signup'>{t('register')}</Link></p>
     </AuthLayout>
   );
 }
-
-export default LogIn;

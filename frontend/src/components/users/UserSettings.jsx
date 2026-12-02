@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import defaultAvatar from '@/assets/images/avatar.png';
@@ -44,10 +44,15 @@ const UserSettings = ({ mobileOpen, setMobileOpen }) => {
   const { t } = useTranslation(['userSettings', 'auth']);
   const currentUser = useSelector((state) => state.users.currentUser);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [open, setOpen] = useState(false);
+  const trigger = useRef(null);
+  const optionsId = useId();
 
   const handleLogout = async () => {
     if (loggingOut) return;
     setLoggingOut(true);
+    setOpen(false);
+    setMobileOpen?.(false);
     try {
       await logoutSession();
     } catch {
@@ -58,16 +63,26 @@ const UserSettings = ({ mobileOpen, setMobileOpen }) => {
   };
 
   const closeDropdown = () => {
-    document.activeElement.blur();
+    setOpen(false);
+    setMobileOpen?.(false);
   };
 
   return (
     <div
-      className={`dropdown ${mobileOpen ? 'dropdown-start' : 'dropdown-end'}`}
+      className={`dropdown ${mobileOpen ? 'dropdown-start' : 'dropdown-end'} ${open ? 'dropdown-open' : ''}`}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && open && !event.defaultPrevented) {
+          event.preventDefault();
+          setOpen(false);
+          trigger.current?.focus();
+        }
+      }}
     >
       <button
         type='button'
+        ref={trigger}
         aria-label={t('accountMenu')}
+        aria-expanded={open} aria-controls={optionsId} onClick={() => setOpen((value) => !value)}
         className='btn btn-ghost btn-circle avatar'
       >
         {currentUser?.profileImageUrl ? (
@@ -90,25 +105,16 @@ const UserSettings = ({ mobileOpen, setMobileOpen }) => {
         )}
       </button>
       <ul
-        tabIndex='-1'
-        className='menu menu-sm dropdown-content bg-base-100 transition-opacity rounded-box z-1 mt-3 w-64 p-2 shadow-lg'
+        id={optionsId}
+        hidden={!open}
+        className='menu dropdown-content bg-base-100 border border-base-300 rounded-box z-1 mt-2 w-64 p-2 shadow-lg df-account-options'
       >
         <li className='px-3 py-2 border-b flex flex-col'>
           <h3 className='font-semibold'>
             {currentUser?.fullName || t('noName')}
           </h3>
 
-          {currentUser?.role === 'patient' && (
-            <span className='text-xs text-gray-500 wrap-break-word'>
-              {currentUser?.email}
-            </span>
-          )}
-
-          {currentUser?.role === 'dentist' && (
-            <span className='text-xs text-gray-500'>
-              {currentUser?.email}
-            </span>
-          )}
+          {currentUser?.email && <span className='text-sm df-muted wrap-break-word'>{currentUser.email}</span>}
         </li>
 
         {currentUser?.role === 'dentist' ? (
@@ -117,7 +123,6 @@ const UserSettings = ({ mobileOpen, setMobileOpen }) => {
               <Link
                 to='/dentist-dashboard'
                 className='flex items-center gap-4 px-3 py-2 rounded-lg'
-                onClick={() => setMobileOpen && setMobileOpen(false)}
               >
                 <LayoutDashboard className='w-5 h-5' />
                 {t('userSettings:myPractices')}
@@ -127,7 +132,6 @@ const UserSettings = ({ mobileOpen, setMobileOpen }) => {
               <Link
                 to='/add-praxis'
                 className='flex items-center gap-4 px-3 py-2 rounded-lg'
-                onClick={() => setMobileOpen && setMobileOpen(false)}
               >
                 <Plus className='w-5 h-5' />
                 {t('userSettings:addPractice')}
@@ -140,7 +144,6 @@ const UserSettings = ({ mobileOpen, setMobileOpen }) => {
               <Link
                 to='/patient-home'
                 className='flex items-center gap-4 px-3 py-2 rounded-lg'
-                onClick={() => setMobileOpen && setMobileOpen(false)}
               >
                 <LayoutDashboard className='w-5 h-5' />
                 {t('userSettings:myAccount')}
@@ -150,7 +153,6 @@ const UserSettings = ({ mobileOpen, setMobileOpen }) => {
               <Link
                 to='/patient-appointments'
                 className='flex items-center gap-4 px-3 py-2 rounded-lg'
-                onClick={() => setMobileOpen && setMobileOpen(false)}
               >
                 <Plus className='w-5 h-5' />
                 {t('userSettings:myAppointments')}
@@ -160,7 +162,6 @@ const UserSettings = ({ mobileOpen, setMobileOpen }) => {
               <Link
                 to='/patient-favorites'
                 className='flex items-center gap-4 px-3 py-2 rounded-lg'
-                onClick={() => setMobileOpen && setMobileOpen(false)}
               >
                 <Plus className='w-5 h-5' />
                 {t('userSettings:favorites')}

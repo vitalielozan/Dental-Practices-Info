@@ -1,9 +1,9 @@
 import axiosInstance from './axiosInstance.js';
 import { API_PATHS } from './apiPaths.js';
 
-export const getPraxisComments = async (praxisId) => {
+export const getPraxisComments = async (praxisId, signal) => {
   const response = await axiosInstance.get(
-    API_PATHS.COMMENTS.GET_PRAXIS_COMMENTS(praxisId),
+    API_PATHS.COMMENTS.GET_PRAXIS_COMMENTS(praxisId), { signal },
   );
   return response.data;
 };
