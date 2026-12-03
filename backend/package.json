@@ -18,6 +18,7 @@
     "test:integration": "node --test test/integration/*.integration.js",
     "check:syntax": "node scripts/checkSyntax.js",
     "check:production-bundle": "node scripts/checkProductionBundle.js",
+    "seed:local": "node scripts/seedLocal.js",
     "inspect:data": "node scripts/inspectDataIntegrity.js"
   },
   "dependencies": {
