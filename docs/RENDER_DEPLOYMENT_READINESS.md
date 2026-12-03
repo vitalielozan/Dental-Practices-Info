@@ -1,10 +1,10 @@
 # Render deployment readiness
 
-**Compatibility PARTIAL. Deployment NO-GO.** The owner reports an existing service at `https://dental-practices-info.onrender.com`. This checkpoint changes only local code and documentation. The planned `dentafinder.com` origin and current production settings remain unverified.
+**Compatibility PARTIAL. Deployment NO-GO.** The [deployment checklist](DEPLOYMENT_CHECKLIST.md) records the inspected service configuration, the required application environment and the approval gates for the planned `dentafinder.com` origin.
 
 ## Build and runtime
 
-Use the repository root, `npm run build` and `npm start`. The build installs the two locked dependency trees with `npm ci --prefix` and compiles Vite. Express serves `frontend/dist` and binds `0.0.0.0:$PORT` in production. `SKIP_INSTALL_DEPS=true` avoids a separate automatic install when the build command handles installation. The deployment build does not depend on the root lockfile. A different workflow running root `npm ci` would need it. [Render environments](https://render.com/docs/environment-variables) · [Render Web Services](https://render.com/docs/web-services)
+Use the repository root, `npm run build` and `npm run start`. The build installs the two locked dependency trees with `npm ci --prefix` and compiles Vite. Express serves `frontend/dist` and binds `0.0.0.0:$PORT` in production. `SKIP_INSTALL_DEPS=true` avoids a separate automatic install when the build command handles installation. It is an optional Render setting. The restored root lockfile supports an independent root `npm ci`. [Render environments](https://render.com/docs/environment-variables) · [Render Web Services](https://render.com/docs/web-services)
 
 The checkpoint was verified locally using Windows x64, Node 26.13.1 and npm 11.20.0. Review a supported patched LTS runtime and verify the exact Linux version on CI before rollout. Backend Sharp is locked with platform-specific optional dependencies. Any future upload-enabled environment needs an actual Linux decode and encode check on the selected runtime. [Render Node version](https://render.com/docs/node-version) · [Node release lifecycle](https://nodejs.org/en/about/previous-releases) · [Sharp installation](https://sharp.pixelplumbing.com/install/)
 

@@ -27,13 +27,16 @@ const UserSettings = ({ mobileOpen, setMobileOpen }) => {
   const trigger = useRef(null);
   const optionsId = useId();
 
-  const handleLogout = async () => {
+  const handleLogout = async (event) => {
+    event.preventDefault();
     if (loggingOut) return;
     setLoggingOut(true);
     setOpen(false);
     setMobileOpen?.(false);
     try {
       await logoutSession();
+      // The protected route can unmount as soon as the session is cleared.
+      window.location.assign('/');
     } catch {
       toast.error(t('auth:logoutFailed'));
     } finally {

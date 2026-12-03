@@ -7,8 +7,8 @@ and checkout credential persistence disabled.
 
 It uses Ubuntu 24.04 and Node 26.13.1. npm download caches are keyed from
 `backend/package-lock.json` and `frontend/package-lock.json`. Both installs
-use `npm ci --prefix`. The root package has no dependencies or workspaces.
-Its unresolved lockfile deletion does not affect the workflow.
+use `npm ci --prefix`. The root lockfile supports an independent root `npm ci`
+for the dependency-free launcher.
 
 The official MongoDB `mongo:9.0.8-resolute` image matches the locally
 tested server version and pins the verified Linux amd64 manifest digest. The service uses
@@ -32,6 +32,7 @@ setup, and the controlled email adapter. It requires no deployment secrets,
 external MongoDB credentials or Resend credentials. Failure diagnostics contain
 synthetic data and are retained for seven days. The job performs validation only.
 
-The workflow passed local static validation with actionlint 1.7.12. **GitHub-hosted
-CI execution: NOT RUN.** The Linux service and job remain to be exercised on
-GitHub after owner authorization to publish the checkpoint.
+The workflow passed local static validation with actionlint 1.7.12 at the previous
+checkpoint. The [final QA report](FINAL_QA_REPORT.md) records the observed hosted
+status and the [deployment checklist](DEPLOYMENT_CHECKLIST.md) provides the manual
+verification steps for the exact release commit.

@@ -19,7 +19,7 @@ Adresa Resend cu nume afișat nu trecea validarea anterioară.
 - Programările folosesc `pending`, `confirmed`, `declined`, `cancelled` și
   `completed`. Modificările sunt condiționale, verificate în funcție de rol,
   stare, oră și proprietarul cabinetului. Serverul păstrează istoricul.
-  [Contractul programărilor](../backend/APPOINTMENT_LIFECYCLE.md)
+  [Contractul programărilor](APPOINTMENT_LIFECYCLE.md)
 - Ora locală a cererilor folosește `Europe/Berlin`. Datele trecute, cele
   invalide și orele locale ambigue sau inexistente sunt respinse. Cererile
   active duplicate pentru același pacient, cabinet și moment primesc 409.
@@ -33,7 +33,7 @@ Adresa Resend cu nume afișat nu trecea validarea anterioară.
 - Căutarea din server folosește nume, oraș, cod poștal și serviciu din datele
   existente. Sortează după noutate sau nume și întoarce metadate de paginare.
   Dashboardurile afișează stările și acțiunile permise în germană și engleză.
-  [Contractele de integritate și căutare](../backend/DATA_INTEGRITY.md)
+  [Contractele de integritate și căutare](DATA_INTEGRITY.md)
 - Diagnosticul afișează doar numere agregate. În baza sintetică a identificat
   câte o referință lipsă nou introdusă pentru favorite, comentarii și
   programări, o referință media fără fișier și un fișier fără referință.
@@ -42,7 +42,7 @@ Adresa Resend cu nume afișat nu trecea validarea anterioară.
 - Resend acceptă formatul planificat `DentaFinder <noreply@mail.dentafinder.com>`.
   `PASSWORD_RESET_ENABLED=false` rămâne implicit. Checklistul documentează
   diferența dintre portul Vite `3000` și portul planificat `5173`. Domeniul și
-  livrarea live rămân neverificate. [Checklistul de activare](../backend/PASSWORD_RESET.md)
+  livrarea live rămân neverificate. [Checklistul de activare](PASSWORD_RESET.md)
 
 ## Validare
 

@@ -13,11 +13,13 @@ dist
 dist-ssr
 /frontend/playwright-report/
 /frontend/test-results/
+/docs/generated/
+/docs/screenshots/
+/docs/tmp/
 *.local
 .env-local
 .env
 /backend/media-private/
-/docs
 
 # Editor directories and files
 .vscode/*

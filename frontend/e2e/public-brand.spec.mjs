@@ -46,7 +46,14 @@ for (const [device, width, height] of viewports) {
       if (name === 'search') {
         await expect(page.getByText('22 Praxen gefunden')).toBeVisible();
         await expect(page.getByRole('heading', { name: 'Synthetic Search 21' })).toBeVisible();
-        await expect(page.getByText('Noch keine Bewertungen').first()).toBeVisible();
+        const unratedPractice = page.getByRole('article').filter({
+          has: page.getByRole('heading', { name: 'Synthetic Search 20', exact: true }),
+        });
+        const rating = unratedPractice.locator('.df-rating');
+        await rating.scrollIntoViewIfNeeded();
+        await expect(rating).toHaveText('Noch keine Bewertungen');
+        await expect(rating).toBeVisible();
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
         expect(await page.locator('.df-practice-card').first().evaluate((card) =>
           Number.parseFloat(getComputedStyle(card).transitionDuration))).toBeLessThan(0.01);
       }
