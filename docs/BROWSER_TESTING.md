@@ -22,10 +22,9 @@ used. Add a spec or grep filter after `--` to run a focused check.
 ## Isolation
 
 Start a local mongod on `127.0.0.1:27017` and keep frontend port 4177 available.
-Global setup starts Express in the runner process on an OS-assigned loopback
-port and Vite preview on `127.0.0.1:4177`. The preview uses the compiled bundle
-and proxies relative API calls to the test API. It loads neither a Vite env file
-nor the project's Vite configuration. Browser requests are restricted to the
+Global setup starts Express in the runner process on `127.0.0.1:4177` with
+the compiled bundle and production-style headers. A second loopback listener
+uses the public read-only policy. Browser requests are restricted to their
 test origin. The normal application entry point and real `.env` are bypassed.
 The shared allocator verifies exact database ownership before initializing
 models and indexes. Routes use that same connection for the entire run. The
@@ -71,6 +70,11 @@ because the frontend test port is fixed.
   the same appointment. The browser refreshes and shows the winning state.
 - Both dashboards across six viewport sizes, with keyboard-operated mobile
   navigation, visible focus, language switching and horizontal overflow checks.
+- Axe on representative English and German routes with real isolated fixtures,
+  reduced motion and a narrow dark route. Keyboard tests exercise focus after
+  route transitions and text reflow at twice the default root font size.
+- Raw HTML metadata and cache contracts. The public showcase rejects mutations
+  and does not render real-data entry forms.
 
 The suite covers one engine on Windows and is configured for Linux CI.
 Firefox, WebKit, assistive-technology audits and production-hosted browser

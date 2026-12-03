@@ -1,10 +1,13 @@
 {
   "heading": "Kontakt und Hilfe",
-  "intro": "Hier finden Sie den richtigen Weg für Ihre Fragen zu einer Praxis oder zur Nutzung von DentaFinder.",
-  "practiceTitle": "Eine Praxis erreichen",
-  "practiceText": "Wenden Sie sich bei Fragen zu Leistungen oder zu einem Termin direkt an die Praxis. Die hinterlegten Kontaktdaten stehen im Praxisprofil.",
-  "practiceLink": "Praxis suchen",
+  "intro": "Hier finden Sie Informationen zum DentaFinder-Portfolio-Projekt.",
+  "practiceTitle": "Praxisprofile",
+  "practiceText": "Die Kontaktdaten in Praxisprofilen sind erfundene Beispiele für die Demo.",
+  "practiceLink": "Demo-Praxen ansehen",
   "platformTitle": "Hilfe zu DentaFinder",
-  "platformText": "In den häufig gestellten Fragen finden Sie Informationen zur Suche, zu Konten und zum Ablauf von Terminanfragen.",
-  "platformLink": "Häufig gestellte Fragen"
+  "platformText": "Die häufig gestellten Fragen erklären das öffentliche Verzeichnis und die lokal simulierten Abläufe.",
+  "platformLink": "Häufig gestellte Fragen",
+  "operatorAvailable": "Wenden Sie sich bei Fragen zur Website an den Betreiber des Projekts.",
+  "operatorPending": "Ein bestätigter Kontakt zum Betreiber des Projekts steht noch aus.",
+  "operatorLink": "Impressum"
 }

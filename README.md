@@ -1,8 +1,13 @@
 # DentaFinder
 
-DentaFinder is a React and Express application for browsing dental practices,
-managing appointments and favorites, and writing reviews. The backend uses
-MongoDB through Mongoose. Express can serve the compiled frontend in production.
+DentaFinder demonstrates full-stack development, application security, MongoDB administration,
+system integration, automated testing and CI/CD. React and Express serve a fictional practice
+directory, with local workflows for simulated appointments, favorites and reviews. The
+public production build allows browsing only. Use synthetic data for every demo and test.
+
+> DentaFinder is a private educational and portfolio project demonstrating modern web technologies. The platform is intended solely for demonstration purposes and does not arrange real dental appointments.
+
+> DentaFinder ist ein privates Lern- und Portfolio-Projekt zur Demonstration moderner Webtechnologien. Die Plattform dient ausschließlich Demonstrationszwecken und vermittelt keine echten Zahnarzttermine.
 
 ## Local development
 
@@ -25,7 +30,7 @@ MongoDB through Mongoose. Express can serve the compiled frontend in production.
    npm.cmd run dev --prefix frontend
    ```
 
-   Vite serves `http://localhost:3000` and proxies `/api` to port 5000.
+   Vite serves `http://localhost:3000` and proxies `/api` to `127.0.0.1:5000`.
 
 The backend selects `MONGO_URI_LOCAL` for development and `MONGODB_URI_ATLAS`
 when `NODE_ENV=production`. Put the database name in the URI path or set
@@ -35,6 +40,9 @@ continue using `MONGO_URI` or `MONGODB_URI` as fallbacks. Integration and browse
 tests still use their own loopback allocator and `MONGO_INTEGRATION_URI`.
 Development accepts only loopback MongoDB endpoints, including with a fallback.
 If both generic aliases are set, they must agree in every environment.
+Production startup requires `PUBLIC_DEMO_DB_NAME` to match the configured,
+dedicated synthetic database. The application does not create collections or
+indexes on production startup.
 
 Use the backend and frontend lockfiles for reproducible installs. The root
 package delegates to both subprojects and has no dependencies of its own.
@@ -49,6 +57,8 @@ all quality gates from the repository root.
 ```powershell
 npm.cmd run browser:install --prefix frontend
 npm.cmd run validate
+npm.cmd run test:a11y --prefix frontend
+npm.cmd run measure:performance --prefix frontend
 ```
 
 - The [testing strategy](docs/TESTING_STRATEGY.md), [browser guide](docs/BROWSER_TESTING.md),
@@ -65,10 +75,14 @@ npm.cmd run validate
   validation results and pending production work.
 - The [Render readiness guide](docs/RENDER_DEPLOYMENT_READINESS.md) documents
   future production configuration separately from local development and tests.
+- See the [accessibility report](docs/ACCESSIBILITY_REPORT.md), [SEO architecture](docs/SEO_ARCHITECTURE.md),
+  [data inventory](docs/PRIVACY_DATA_INVENTORY.md), [cookie inventory](docs/COOKIE_POLICY.md) and
+  [performance report](docs/PERFORMANCE_REPORT.md). The [public release blockers](docs/PRODUCTION_BLOCKERS.md)
+  include pending operator details and legal review.
 
 ## Practice and appointment workflows
 
-- Patients send requests for a desired time in Europe/Berlin. Dentists manage
+- In the local demonstration, synthetic patient accounts request a time in Europe/Berlin. Dentist accounts manage
   confirmation, decline, cancellation and completion in their dashboard.
   See the [appointment lifecycle](backend/APPOINTMENT_LIFECYCLE.md).
 - Public practice search supports name, city, postal code, services and

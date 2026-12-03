@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'react-toastify';
+import { toast } from 'react-toastify/unstyled';
 import CustomInput from '@/components/CustomInput.jsx';
 import Feedback from '@/components/Feedback.jsx';
 import { validatePassword } from '@/services/helper.js';

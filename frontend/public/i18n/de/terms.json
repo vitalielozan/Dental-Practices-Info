@@ -1,16 +1,16 @@
 {
-  "title": "Allgemeine Geschäftsbedingungen",
-  "intro": "Durch die Nutzung dieser Website stimmen Sie den folgenden Bedingungen zu.",
+  "title": "Nutzungsbedingungen",
+  "intro": "Entwurf der Nutzungshinweise für das DentaFinder-Portfolio-Projekt.",
   "section1": {
-    "title": "Nutzung des Dienstes",
-    "text": "Sie verpflichten sich, die Plattform nicht zu missbrauchen oder schädliche Aktivitäten durchzuführen."
+    "title": "Demonstrationszweck",
+    "text": "Das Verzeichnis zeigt fiktive Praxen und Bewertungen. Die lokale Anwendung demonstriert simulierte Terminanfragen mit synthetischen Daten."
   },
   "section2": {
-    "title": "Haftung",
-    "text": "Wir übernehmen keine Verantwortung für Schäden, die durch die Nutzung unserer Dienste entstehen."
+    "title": "Öffentliche Funktionen",
+    "text": "In der öffentlichen Demo können Sie Beispiele ansehen und durchsuchen. Konten, Buchungen und Dateneingaben sind deaktiviert."
   },
   "section3": {
-    "title": "Änderungen",
-    "text": "Wir können diese Bedingungen jederzeit aktualisieren. Die fortgesetzte Nutzung gilt als Zustimmung."
+    "title": "Veröffentlichungsstand",
+    "text": "Der Betreiber bestätigt die endgültigen Nutzungshinweise vor der Veröffentlichung."
   }
 }

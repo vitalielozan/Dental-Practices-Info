@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Heart } from 'lucide-react';
-import { toast } from 'react-toastify';
+import { toast } from 'react-toastify/unstyled';
 import { setFavorite } from '@/services/apiFavorites.js';
 import { apiErrorMessage } from '@/services/apiErrorMessage.js';
 

@@ -15,6 +15,8 @@ npm 11.20.0 for parity with this local run.
 | All backend regressions | `npm run test --prefix backend` | All five groups above, counted once |
 | MongoDB integration | `npm run test:integration --prefix backend` | Real Express, Mongoose, loopback MongoDB, storage and controlled email |
 | Browser | `npm run test:e2e --prefix frontend` | Chromium, production UI bundle, real Express/MongoDB/Sharp, temporary storage and controlled email |
+| Accessibility | `npm run test:a11y --prefix frontend` | Browser suite subset. Axe WCAG A/AA tags, route focus, keyboard and text reflow |
+| Performance | `npm run measure:performance --prefix frontend` | Chromium laboratory harness, isolated MongoDB and public and authenticated synthetic scenarios |
 
 Use `npm.cmd` in Windows PowerShell when required. For the integration
 command, set `NODE_ENV=test` and `MONGO_INTEGRATION_URI=mongodb://127.0.0.1:27017/`
@@ -42,6 +44,14 @@ The script does not install dependencies. Failed MongoDB or Chromium startup
 makes the corresponding gate fail and gives the complete command a non-zero
 exit code.
 
-Focused, native and email runs repeat subsets already counted in the regression
+Focused, native, accessibility and email runs repeat subsets already counted in the regression
 total. The browser and integration suites count separately because they execute
 different tests. This project has no live email test or production database test.
+
+Browser tests serve the compiled SPA from Express under production-style headers.
+An additional loopback listener uses the production read-only policy and shares
+the same isolated fixture database. Tests cover raw HTML head metadata, origin
+trust, XML and JSON serialization, indexation directives, compression variants,
+the public write guard and absence of tracking storage on first visit. The
+performance sample command requires the compiled build and uses the same primary
+loopback port, so run it separately from the browser suite.

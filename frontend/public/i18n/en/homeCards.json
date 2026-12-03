@@ -6,13 +6,13 @@
   },
   "compare": {
     "title": "Compare practices",
-    "text": "Explore services, contact details and available reviews. Save practices with a patient account."
+    "text": "Explore fictional services, contact details and reviews. Save practices as favorites in the local test environment."
   },
   "request": {
-    "title": "Request an appointment",
-    "text": "Send your preferred date and time to the practice. The practice will decide if it can confirm your request."
+    "title": "Simulate an appointment request",
+    "text": "The local test environment demonstrates how requests and confirmations work with fictional accounts."
   },
-  "dentistsTitle": "Help patients find your practice",
-  "dentistsText": "Create a practice account, list your services and manage appointment requests.",
+  "dentistsTitle": "The practice dashboard",
+  "dentistsText": "Fictional practice accounts demonstrate profile and appointment management in the local test environment.",
   "dentistsAction": "Register a dental practice"
 }

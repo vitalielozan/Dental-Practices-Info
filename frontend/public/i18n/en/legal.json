@@ -1,0 +1,13 @@
+{
+  "title": "Legal notice",
+  "draft": "Draft. Operator details are subject to verification and completion before publication.",
+  "operator": "Operator information",
+  "operatorPending": "The operator’s name, address and contact information are pending confirmation.",
+  "name": "Name and legal form",
+  "address": "Address",
+  "representative": "Legal representative",
+  "registration": "Register and registration number",
+  "vat": "VAT identification number",
+  "email": "Email address",
+  "contact": "Contact and help"
+}

@@ -8,6 +8,7 @@ import { formatTime, hoursLocale, localDay } from '@/services/practiceHours.js';
 import { createAppointment } from '@/services/apiAppointments.js';
 import { apiErrorMessage } from '@/services/apiErrorMessage.js';
 import usePracticeFavorites from '@/services/usePracticeFavorites.js';
+import { isPublicDemo } from '@/services/publicDemo.js';
 import { selectAverageRatingByPraxis } from '@/state/commentsSlice.js';
 import Dialog from '@/components/Dialog.jsx';
 import Feedback from '@/components/Feedback.jsx';
@@ -47,19 +48,26 @@ function PracticeProfile({ id }) {
     if (practice && hash === '#practice-appointment') document.getElementById('practice-appointment')?.focus();
   }, [practice, hash]);
 
+  useEffect(() => {
+    if (practice?.title) document.title = `${practice.title} | DentaFinder`;
+  }, [practice]);
+
   return (
     <div className='df-container df-detail'>
       <Link to='/praxen' className='df-link inline-flex min-h-11 items-center gap-2'>
         <ArrowLeft size={17} aria-hidden='true' />{t('backToOverview')}
       </Link>
       {practice === undefined ? <Loader /> : practice === null ? (
-        <Feedback tone='error'>
-          <p>{t('failedLoadPractice')}</p>
-          <button type='button' className='btn mt-2' onClick={() => {
-            setPractice(undefined);
-            setRetry((value) => value + 1);
-          }}>{t('common:retry')}</button>
-        </Feedback>
+        <>
+          <h1 className='mt-3'>{t('profileUnavailable')}</h1>
+          <Feedback tone='error'>
+            <p>{t('failedLoadPractice')}</p>
+            <button type='button' className='btn mt-2' onClick={() => {
+              setPractice(undefined);
+              setRetry((value) => value + 1);
+            }}>{t('common:retry')}</button>
+          </Feedback>
+        </>
       ) : (
         <>
           <header className='df-detail-heading'>
@@ -105,7 +113,8 @@ function PracticeProfile({ id }) {
             <aside className='df-detail-stack'>
               <section id='practice-appointment' tabIndex={-1} className='df-panel'>
                 <h2>{t('requestAppointment')}</h2>
-                {currentUser?.role === 'patient' ? <AppointmentForm id={id} /> : (
+                {isPublicDemo ? <p className='df-muted'>{t('common:publicDemoReadOnly')}</p> :
+                  currentUser?.role === 'patient' ? <AppointmentForm id={id} /> : (
                   <>
                     <p className='df-muted'>{t(currentUser ? 'patientAccountRequired' : 'signInToRequest')}</p>
                     {!currentUser && (
@@ -128,15 +137,15 @@ function PracticeProfile({ id }) {
                 )}
                 {practice.praxis.contactPhone && (
                   <p className='mt-2'>
-                    <a className='df-link inline-flex min-h-11 items-center' href={`tel:${practice.praxis.contactPhone.replace(/[^\d+]/g, '')}`}>
+                    {isPublicDemo ? practice.praxis.contactPhone : <a className='df-link inline-flex min-h-11 items-center' href={`tel:${practice.praxis.contactPhone.replace(/[^\d+]/g, '')}`}>
                       {practice.praxis.contactPhone}
-                    </a>
+                    </a>}
                   </p>
                 )}
                 {practice.praxis.contactEmail && (
-                  <p><a className='df-link inline-flex min-h-11 items-center' href={`mailto:${encodeURIComponent(practice.praxis.contactEmail)}`}>
+                  <p>{isPublicDemo ? practice.praxis.contactEmail : <a className='df-link inline-flex min-h-11 items-center' href={`mailto:${encodeURIComponent(practice.praxis.contactEmail)}`}>
                     {practice.praxis.contactEmail}
-                  </a></p>
+                  </a>}</p>
                 )}
                 {!practice.praxis.address.length && !practice.praxis.contactPhone && !practice.praxis.contactEmail && <p>{t('noContact')}</p>}
               </section>
@@ -193,6 +202,7 @@ function AppointmentForm({ id }) {
   return (
     <form onSubmit={submit} className='space-y-3'>
       <p className='df-muted' id='appointment-policy'>{t('confirmationPolicy')}</p>
+      <p className='df-muted'>{t('common:syntheticOnly')}</p>
       <label className='df-field' htmlFor='appointment-time'>
         <span>{t('dateTime')}</span>
         <input type='datetime-local' id='appointment-time' required aria-describedby='appointment-policy'

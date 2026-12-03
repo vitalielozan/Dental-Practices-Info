@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'react-toastify';
+import { toast } from 'react-toastify/unstyled';
 import uploadImage, { imageUploadError } from '@/services/uploadImage.js';
 import { setProfileImage } from '@/state/usersSlice.js';
 import Feedback from '@/components/Feedback.jsx';

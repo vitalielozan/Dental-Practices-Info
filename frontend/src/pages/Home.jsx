@@ -5,6 +5,7 @@ import HomeCards from '@/components/HomeCards.jsx';
 import PraxisListing from '@/components/praxis/PraxisListing.jsx';
 import FaqList from '@/components/FaqList.jsx';
 import SectionHeading from '@/components/SectionHeading.jsx';
+import { isPublicDemo } from '@/services/publicDemo.js';
 
 export default function Home() {
   const { t } = useTranslation(['homeCards', 'faq', 'hero']);
@@ -21,7 +22,7 @@ export default function Home() {
         <div className='df-container df-split df-cta'>
           <div>
             <SectionHeading title={t('homeCards:dentistsTitle')} description={t('homeCards:dentistsText')} />
-            <Link to='/signup?role=dentist' className='btn btn-primary mt-5'>{t('homeCards:dentistsAction')}</Link>
+            {!isPublicDemo && <Link to='/signup?role=dentist' className='btn btn-primary mt-5'>{t('homeCards:dentistsAction')}</Link>}
           </div>
           <figure className='df-editorial'>
             <img src='/editorial/dental-reception.webp' width='960' height='720' alt='' loading='lazy' decoding='async' />

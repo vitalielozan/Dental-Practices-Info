@@ -21,5 +21,8 @@
     "forbidden": "Sie haben keine Berechtigung für diese Aktion.",
     "notFound": "Dieser Eintrag ist nicht mehr verfügbar."
   },
-  "retry": "Erneut versuchen"
+  "retry": "Erneut versuchen",
+  "demoDisclaimer": "DentaFinder ist ein privates Lern- und Portfolio-Projekt zur Demonstration moderner Webtechnologien. Die Plattform dient ausschließlich Demonstrationszwecken und vermittelt keine echten Zahnarzttermine.",
+  "syntheticOnly": "Verwenden Sie ausschließlich erfundene Testdaten. Geben Sie keine echten Personen-, Patienten- oder Gesundheitsdaten ein.",
+  "publicDemoReadOnly": "Die öffentliche Demo zeigt synthetische Beispiele. Terminanfragen sind hier deaktiviert."
 }

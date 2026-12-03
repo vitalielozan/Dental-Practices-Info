@@ -3,6 +3,7 @@
 
 @plugin "daisyui" {
   themes: light --default, dark;
+  include: avatar, badge, button, card, dropdown, link, menu, textarea;
 }
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
@@ -124,7 +125,7 @@ body { font: var(--df-body)/1.55 var(--font-main); }
 :where(h1, h2, h3) { line-height: 1.16; overflow-wrap: anywhere; }
 :where(p, li, address) { overflow-wrap: anywhere; }
 input::placeholder, textarea::placeholder { color: var(--df-muted); opacity: 1; }
-:where(button, a, input, select, textarea, summary):focus-visible {
+:where(button, a, input, select, textarea, summary, main[tabindex], [tabindex="-1"][id]):focus-visible {
   outline: 3px solid var(--df-focus) !important;
   outline-offset: 3px;
 }
@@ -263,6 +264,9 @@ input::placeholder, textarea::placeholder { color: var(--df-muted); opacity: 1; 
 .df-loader { max-width: 29rem; padding: 2rem; margin-inline: auto; display: grid; gap: 1rem; }
 .df-loader .df-skeleton:first-child { width: 65%; }
 .df-loader .df-skeleton:last-child { width: 85%; }
+.df-loader--route { position: absolute; inset: 5rem 0 auto; pointer-events: none; }
+/* Keep the footer below the directory viewport while route content and results load. */
+.df-directory-main { min-block-size: 100svh; }
 
 .df-detail { padding-block: 1.5rem var(--df-space-5); }
 .df-detail-heading { margin-block: 1rem; display: grid; gap: .75rem; }

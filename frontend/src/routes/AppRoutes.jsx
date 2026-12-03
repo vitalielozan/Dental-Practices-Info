@@ -1,8 +1,10 @@
-import { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useRef } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import MainLayout from '@/layouts/MainLayout.jsx';
-import CookieConsentModal from '@/components/CookieConsentModal.jsx';
+import { useTranslation } from 'react-i18next';
+import { pageMetadata } from '@/services/pageMetadata.js';
+import { isPublicDemo } from '@/services/publicDemo.js';
 import Loader from '@/components/Loader.jsx';
 
 const Home = lazy(() => import('@/pages/Home.jsx'));
@@ -11,6 +13,7 @@ const About = lazy(() => import('@/pages/About.jsx'));
 const Contact = lazy(() => import('@/pages/Contact.jsx'));
 const PrivacyPolicy = lazy(() => import('@/pages/PrivacyPolicy.jsx'));
 const Terms = lazy(() => import('@/pages/Terms.jsx'));
+const Impressum = lazy(() => import('@/pages/Impressum.jsx'));
 const FAQ = lazy(() => import('@/pages/FAQ.jsx'));
 const Sitemap = lazy(() => import('@/pages/Sitemap.jsx'));
 const Accessibility = lazy(() => import('@/pages/Accessibility.jsx'));
@@ -39,11 +42,30 @@ function RequireRole({ role }) {
   return <DashboardLayout key={user._id} role={role} />;
 }
 
+function RouteDocument() {
+  const { pathname, hash } = useLocation();
+  const { i18n } = useTranslation();
+  const previous = useRef(pathname);
+
+  useEffect(() => {
+    const meta = pageMetadata(pathname, i18n.language);
+    if (!meta.practiceId || previous.current !== pathname) document.title = meta.title;
+    if (previous.current === pathname) return;
+    previous.current = pathname;
+    if (!hash) {
+      window.scrollTo(0, 0);
+      document.getElementById('main-content')?.focus({ preventScroll: true });
+    }
+  }, [pathname, hash, i18n.language]);
+
+  return null;
+}
+
 export default function AppRoutes() {
   return (
     <BrowserRouter>
-      <CookieConsentModal />
-      <Suspense fallback={<Loader />}>
+      <Suspense fallback={<Loader route />}>
+        <RouteDocument />
         <Routes>
           <Route element={<MainLayout />}>
             <Route path='/' element={<Home />} />
@@ -53,6 +75,7 @@ export default function AppRoutes() {
             <Route path='/contact' element={<Contact />} />
             <Route path='/privacy' element={<PrivacyPolicy />} />
             <Route path='/terms' element={<Terms />} />
+            <Route path='/impressum' element={<Impressum />} />
             <Route path='/faq' element={<FAQ />} />
             <Route path='/sitemap' element={<Sitemap />} />
             <Route path='/accessibility' element={<Accessibility />} />
@@ -74,10 +97,10 @@ export default function AppRoutes() {
             <Route path='/patient-favorites' element={<UserFavorites />} />
             <Route path='/patient-settings' element={<AccountSettings />} />
           </Route>
-          <Route path='/login' element={<LogIn />} />
-          <Route path='/signup' element={<SignUp />} />
-          <Route path='/forgot-password' element={<ForgotPassword />} />
-          <Route path='/reset-password' element={<ResetPassword />} />
+          <Route path='/login' element={isPublicDemo ? <Navigate to='/about' replace /> : <LogIn />} />
+          <Route path='/signup' element={isPublicDemo ? <Navigate to='/about' replace /> : <SignUp />} />
+          <Route path='/forgot-password' element={isPublicDemo ? <Navigate to='/about' replace /> : <ForgotPassword />} />
+          <Route path='/reset-password' element={isPublicDemo ? <Navigate to='/about' replace /> : <ResetPassword />} />
         </Routes>
       </Suspense>
     </BrowserRouter>

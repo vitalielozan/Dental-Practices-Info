@@ -1,16 +1,21 @@
 {
   "title": "Datenschutzerklärung",
-  "intro": "Diese Datenschutzerklärung erläutert, wie wir Ihre personenbezogenen Daten erfassen, verwenden und schützen.",
+  "intro": "Technischer Entwurf. Die Betreiberangaben, anwendbaren Rechtsgrundlagen und Aufbewahrungsfristen werden noch geprüft.",
   "section1": {
-    "title": "Welche Daten wir erfassen",
-    "text": "Wir können personenbezogene Daten wie Ihren Namen, Ihre E-Mail-Adresse und Nutzungsinformationen erfassen."
+    "title": "Öffentliche Demo",
+    "text": "Das Verzeichnis zeigt fiktive Praxen und Bewertungen. Registrierung, Terminanfragen, Passwortzurücksetzung und Profilbild-Uploads sind deaktiviert."
   },
   "section2": {
-    "title": "Wie wir Ihre Daten verwenden",
-    "text": "Ihre Daten helfen uns, unsere Dienste zu verbessern, Support bereitzustellen und die Benutzererfahrung zu optimieren."
+    "title": "Lokale Demonstration",
+    "text": "Die lokale Anwendung demonstriert Konten, Favoriten, simulierte Terminanfragen, Bewertungen und optionale Profilbilder. Verwenden Sie ausschließlich erfundene Angaben."
   },
   "section3": {
-    "title": "Ihre Rechte",
-    "text": "Sie können jederzeit Zugang zu Ihren personenbezogenen Daten anfordern, deren Berichtigung verlangen oder deren Löschung beantragen."
-  }
+    "title": "Rechte und Betreiberangaben",
+    "text": "Die endgültige Erklärung nennt einen geprüften Kontakt und erläutert, wie Sie Ihre anwendbaren Rechte ausüben können."
+  },
+  "storage": {
+    "title": "Cookies und Browserspeicher",
+    "text": "Die Demo speichert die Anzeigesprache nach Ihrer Auswahl. In der lokalen Anwendung mit Konten hält ein Sitzungs-Cookie die Anmeldung aufrecht. Die Anwendung verwendet kein Analyse- oder Marketing-Tracking."
+  },
+  "operatorLink": "Impressum"
 }

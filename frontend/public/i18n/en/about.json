@@ -1,7 +1,7 @@
 {
   "pageTitle": "About DentaFinder",
-  "heroText": "DentaFinder brings practice search, profiles and appointment requests together in one place.",
-  "missionText": "Patients can find the information they need to choose a practice. Dental practices can share their services and manage incoming requests.",
+  "heroText": "A portfolio project built around a fictional dental practice directory.",
+  "missionText": "The local test environment uses synthetic data to demonstrate search, accounts, MongoDB and simulated appointment requests.",
   "discoverClinics": "Find practices",
   "registerNow": "Register a dental practice"
 }

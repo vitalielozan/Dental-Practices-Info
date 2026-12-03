@@ -34,6 +34,7 @@ export default function Sitemap() {
             {t('footer:terms')}
           </Link>
         </li>
+        <li><Link to='/impressum' className='link link-primary'>{t('footer:impressum')}</Link></li>
         <li>
           <Link to='/faq' className='link link-primary'>
             {t('footer:faq')}

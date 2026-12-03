@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useDispatch } from 'react-redux';
-import { toast } from 'react-toastify';
+import { toast } from 'react-toastify/unstyled';
 import CustomInput from '@/components/CustomInput.jsx';
 import CustomSelect from '@/components/CustomSelect.jsx';
 import Feedback from '@/components/Feedback.jsx';
@@ -59,6 +59,7 @@ export default function SignUp() {
     <AuthLayout>
       <h1>{t('createAccount')}</h1>
       <p className='df-auth-intro'>{t('accountIntro')}</p>
+      <p className='df-muted mb-4'>{t('common:syntheticOnly')}</p>
       <form onSubmit={submit}>
         <CustomSelect value={role} onChange={({ target }) => setRole(target.value)}
           label={t('signup:accountType')} disabled={loading}

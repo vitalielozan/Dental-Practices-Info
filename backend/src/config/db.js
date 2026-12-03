@@ -38,5 +38,9 @@ export function databaseConfig(env = process.env) {
 
 export async function connectDB() {
   const { uri, dbName } = databaseConfig();
-  return mongoose.connect(uri, { dbName });
+  const publicDemo = process.env.NODE_ENV === 'production';
+  if (publicDemo && process.env.PUBLIC_DEMO_DB_NAME !== dbName) {
+    throw new Error('Production requires PUBLIC_DEMO_DB_NAME to match the dedicated synthetic showcase database');
+  }
+  return mongoose.connect(uri, { dbName, ...(publicDemo && { autoCreate: false, autoIndex: false }) });
 }

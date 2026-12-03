@@ -1,10 +1,13 @@
 {
   "heading": "Contact and help",
-  "intro": "Find the right place for questions about a practice or how to use DentaFinder.",
-  "practiceTitle": "Contact a practice",
-  "practiceText": "For questions about services or appointments, contact the practice directly using the details in its profile.",
-  "practiceLink": "Find a practice",
+  "intro": "Find information about the DentaFinder portfolio project.",
+  "practiceTitle": "Practice profiles",
+  "practiceText": "Contact details in practice profiles are synthetic examples for the demo.",
+  "practiceLink": "Browse demo practices",
   "platformTitle": "Help with DentaFinder",
-  "platformText": "The frequently asked questions explain how search, accounts and appointment requests work.",
-  "platformLink": "Frequently asked questions"
+  "platformText": "The frequently asked questions explain the public directory and local simulated workflows.",
+  "platformLink": "Frequently asked questions",
+  "operatorAvailable": "Contact the project operator for questions about the site.",
+  "operatorPending": "A verified contact for the project operator is pending.",
+  "operatorLink": "Legal notice"
 }

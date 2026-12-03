@@ -1,12 +1,13 @@
 {
-  "title": "Accessibility Statement",
-  "intro": "We are committed to ensuring accessibility for all users.",
+  "title": "Accessibility information",
+  "intro": "DentaFinder uses WCAG 2.2 level AA as its engineering target.",
   "section1": {
-    "title": "Our Commitment",
-    "text": "We aim to comply with WCAG 2.1 AA standards and continuously improve accessibility."
+    "title": "Keyboard and display",
+    "text": "Use the skip link to jump to the main content. You can navigate with Tab, dismiss open menus and dialogs with Escape and select a light or dark theme."
   },
   "section2": {
-    "title": "Feedback",
-    "text": "If you encounter accessibility barriers, please contact us so we can address them."
-  }
+    "title": "Verification and feedback",
+    "text": "Selected routes have automated browser checks. Screen-reader and physical-device verification remain open. A verified feedback contact is pending."
+  },
+  "contactLink": "Contact and help"
 }

@@ -1,0 +1,31 @@
+# Privacy data inventory
+
+DentaFinder is an educational portfolio project. The public showcase permits reading and searching synthetic directory examples. Express rejects registration, authentication, submissions, uploads, private reads and email requests in production. Use fictional information in local accounts and fixtures as well. A real appointment request could reveal health-related information in context. The project has no approved use for real patient or clinical data.
+
+| Category | Purpose and storage | Access and current deletion | Retention decision |
+| --- | --- | --- | --- |
+| Accounts | Name, email, password hash, role and timestamps in MongoDB `User` | Owner-facing serializer excludes credentials and reset/session fields. Account deletion removes the user row. Existing related records and media can survive. | Approve cleanup of references, exports and backups separately. |
+| Dentist profiles | Self-selected role in `User` and practice ownership by ID | Protected owner access. Account deletion requires archiving active listings first. No professional identity records. | Decide handling of archived ownership references. |
+| Practices | Name, services, hours, location, address, contact and owner in `Praxis` | Active directory exposes the intended public subset. Owner writes. Archival hides the listing and preserves authorized history. | Approve how long archival data and dependent records persist. |
+| Appointment requests | Patient, dentist, practice, desired time, status and timestamps in `Appointment` | Patient and current practice owner see role-scoped data. Cancellation and terminal statuses preserve records. A legacy notes field exists in the model and is omitted from current responses and request writes. | Decide cleanup of scheduled history and any legacy values before reusing data. |
+| Favorites | Patient and practice references in `Favorite` | Patient-scoped access. Explicit removal deletes the matching record. Practice archival does not cascade. | Decide orphan and account-deletion cleanup. |
+| Reviews | Author ID, display name through the user reference, text, rating, practice and time in `Comment` | Public on active listings, author-scoped edit/delete. Archive hides public reads. The record may survive account deletion. | Decide review text retention and treatment of deleted authors. |
+| Sessions | Refresh digests, rotation history, expiry, user reference and revocation data in `Session` | Server only. Logout revokes, password changes invalidate, and deletion removes the account required for authorization. TTL deletes expired records asynchronously. | Verify backup expiry and log masking. Configured token lifetime and backup retention are separate. |
+| Password reset | Token digest and expiry within `User`. Raw token is transient in controlled mail and URL fragment. | Conditional removal on consumption or send failure, plus replacement by a new token. Expired digest may remain until replaced, cleared or account removal. | Decide whether to remove expired digests proactively and review any provider email retention. |
+| Profile images | Optional normalized JPEG in `backend/media-private` and a private reference on `User` | Owner-only protected route. Replacement cleanup is best effort. Account removal can leave orphaned files. | Decide deletion, orphan reconciliation and coordinated media backups. |
+| Application logs | Startup and connectivity diagnostics to process output. No app request logger. | There is no application logging of request bodies, passwords, reset tokens or headers. Hosting, proxy and local log access and deletion need operator review. | Check platform log fields, IP/URL exposure, retention and access. |
+| Cookies and browser storage | Refresh cookie in the account-enabled mode. Language choice in local storage. | Session lifecycle controls cookie removal. User can remove the language choice by clearing site storage. Retired keys are deleted at startup. | Determine the final legal treatment and notice for preference storage. See [cookie inventory](COOKIE_POLICY.md). |
+
+Implementation changes minimize browser persistence and drop legacy consent entries. Search parameters remain in the browser URL so the view can be shared. Express keeps them out of search metadata and emits no-store and no-referrer. Existing public serializers still expose intended directory and review information, including a public review author display name and ID where available. Treat fixture authors and contact fields as synthetic before publishing.
+
+## Provider inventory
+
+| Service | Actual or planned data path |
+| --- | --- |
+| Render | Owner reports the existing hosted service. A future release would route HTTP and operational metadata there and use host environment settings. Confirm access logging, region, account access and applicable retention. |
+| MongoDB Atlas | Intended production database hosting. Future access must be scoped to a dedicated synthetic showcase database. Repository tests use guarded loopback MongoDB. Confirm production service permissions, backups and regions before any change. |
+| Resend | Optional adapter for a controlled future account-enabled environment. It would receive the destination and reset message containing a single-use link. The public demo blocks this operation and tests use the in-process adapter. |
+| Cloudflare | Prospective DNS/TLS/CDN configuration. If proxied later, confirm network metadata and cache/log behavior. The application adds no Cloudflare browser SDK or tracker. |
+| GitHub | Source control and CI configuration with synthetic fixtures and short-lived failure artifacts as configured in the workflow. Review artifact access before a hosted run. Keep real records, credentials and media out of Git and CI. |
+
+Provider contracts, roles, data-processing terms, region choices and international-transfer safeguards require operator assessment. The repo establishes engineering behavior. Applicability, legal bases, transparency notices, rights handling, retention and any special-category obligations require qualified review. [GDPR Articles 5, 6, 9, 13, 17, 28 and Chapter V](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/) · [German terminal storage rules](https://www.gesetze-im-internet.de/ttdsg/__25.html)

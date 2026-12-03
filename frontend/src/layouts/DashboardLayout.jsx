@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useId, useRef, useState } from 'react';
+import { Suspense, useId, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useMatch } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Building2, CalendarDays, Heart, LayoutGrid, Menu, Search, Settings, Star, X } from 'lucide-react';
@@ -25,20 +25,12 @@ const navigation = {
 export default function DashboardLayout({ role }) {
   const { t } = useTranslation(['dashboard', 'header']);
   const { pathname } = useLocation();
-  const previousPath = useRef(pathname);
-  const primary = useRef(null);
   const toggle = useRef(null);
   const sidebar = useId();
   const [open, setOpen] = useState(false);
   const detail = useMatch('/dentist-praxen/:id');
   const edit = useMatch('/edit-praxis/:id');
   const create = useMatch('/add-praxis');
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-    if (previousPath.current !== pathname) primary.current?.focus({ preventScroll: true });
-    previousPath.current = pathname;
-  }, [pathname]);
 
   return (
     <div className='df-shell' onKeyDown={(event) => {
@@ -82,8 +74,8 @@ export default function DashboardLayout({ role }) {
             <Link className='dash-directory' to='/praxen'><Search size={19} aria-hidden='true' />{t('directory')}</Link>
           </nav>
         </aside>
-        <main className='dash-content' ref={primary} id='main-content' tabIndex={-1}>
-          <Suspense key={pathname} fallback={<Loader />}><Outlet /></Suspense>
+        <main className='dash-content' id='main-content' tabIndex={-1}>
+          <Suspense key={pathname} fallback={<Loader route />}><Outlet /></Suspense>
         </main>
       </div>
     </div>

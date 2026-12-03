@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'react-toastify';
+import { toast } from 'react-toastify/unstyled';
 import { deleteUserFromApi } from '@/services/apiUsers.js';
 import Feedback from '@/components/Feedback.jsx';
 import AccountDialog from './AccountDialog.jsx';

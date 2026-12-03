@@ -19,6 +19,7 @@ export default function Accessibility() {
       <p className='text-base-content/80'>
         {t('accessibility:section2.text')}
       </p>
+      <p><Link className='df-link inline-flex min-h-11 items-center' to='/contact'>{t('accessibility:contactLink')}</Link></p>
 
       <Link to='/' className='btn btn-primary mt-6'>
         {t('common:backHome')}

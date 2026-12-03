@@ -5,6 +5,7 @@ import UserImage from '@/components/users/UserImage.jsx';
 import UserPassword from '@/components/users/UserPassword.jsx';
 import UserDelete from '@/components/users/UserDelete.jsx';
 import { DashboardPage, DashboardPanel } from './DashboardParts.jsx';
+import { saveLanguage } from '@/services/browserPreferences.js';
 
 export default function AccountSettings() {
   const { t, i18n } = useTranslation(['dashboard', 'userAccount']);
@@ -27,7 +28,10 @@ export default function AccountSettings() {
         <DashboardPanel title={t('preferences')}>
           <label className='df-field mb-4'>
             <span>{t('languagePreference')}</span>
-            <select value={i18n.resolvedLanguage} onChange={(event) => void i18n.changeLanguage(event.target.value)}>
+            <select value={i18n.resolvedLanguage} onChange={(event) => {
+              saveLanguage(event.target.value);
+              void i18n.changeLanguage(event.target.value);
+            }}>
               <option value='de' lang='de'>Deutsch</option>
               <option value='en' lang='en'>English</option>
             </select>

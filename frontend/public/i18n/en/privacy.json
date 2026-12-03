@@ -1,16 +1,21 @@
 {
   "title": "Privacy Policy",
-  "intro": "This Privacy Policy explains how we collect, use, and protect your personal information.",
+  "intro": "Technical draft. Operator details, applicable legal bases and retention decisions are pending review.",
   "section1": {
-    "title": "Information We Collect",
-    "text": "We may collect personal data such as your name, email address, and usage information."
+    "title": "Public demo",
+    "text": "The public directory shows fictional practices and reviews. Registration, appointment requests, password reset and profile uploads are disabled."
   },
   "section2": {
-    "title": "How We Use Your Data",
-    "text": "Your data helps us improve our services, provide support, and enhance user experience."
+    "title": "Local demonstrations",
+    "text": "Local workflows demonstrate accounts, favorites, simulated appointment times, reviews and optional profile photos. Use fictional information only."
   },
   "section3": {
-    "title": "Your Rights",
-    "text": "You may request access, correction, or deletion of your personal data at any time."
-  }
+    "title": "Rights and operator details",
+    "text": "The final notice will provide the operator’s verified contact and explain how to exercise applicable rights."
+  },
+  "storage": {
+    "title": "Cookies and browser storage",
+    "text": "The demo stores the display language after you select it. In the account-enabled local application, a session cookie keeps users signed in. The application uses no analytics or marketing trackers."
+  },
+  "operatorLink": "Legal notice"
 }

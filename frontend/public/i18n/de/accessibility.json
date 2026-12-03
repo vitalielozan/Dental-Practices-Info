@@ -1,12 +1,13 @@
 {
-  "title": "Barrierefreiheitserklärung",
-  "intro": "Wir setzen uns dafür ein, allen Nutzern – unabhängig von ihren Fähigkeiten – einen barrierefreien Zugang zu ermöglichen.",
+  "title": "Informationen zur Barrierefreiheit",
+  "intro": "DentaFinder orientiert sich bei der technischen Umsetzung an WCAG 2.2 auf Stufe AA.",
   "section1": {
-    "title": "Unser Engagement",
-    "text": "Wir bemühen uns, die WCAG 2.1 AA-Standards einzuhalten und die Barrierefreiheit kontinuierlich zu verbessern."
+    "title": "Tastatur und Darstellung",
+    "text": "Über den Sprunglink gelangen Sie zum Hauptinhalt. Mit Tab navigieren Sie durch die Seite. Mit Escape schließen Sie offene Menüs und Dialoge. Sie können zwischen einem hellen und dunklen Design wechseln."
   },
   "section2": {
-    "title": "Feedback",
-    "text": "Wenn Sie auf Barrieren stoßen, kontaktieren Sie uns bitte, damit wir diese beheben können."
-  }
+    "title": "Prüfung und Rückmeldung",
+    "text": "Ausgewählte Seiten werden automatisiert im Browser geprüft. Prüfungen mit Screenreadern und physischen Geräten stehen noch aus. Ein bestätigter Kontakt für Rückmeldungen ist noch offen."
+  },
+  "contactLink": "Kontakt und Hilfe"
 }

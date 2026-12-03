@@ -159,7 +159,7 @@ test('favorites from search are reflected in the practice profile', async ({ pag
 });
 
 test('public information pages and invalid reset render in both languages', async ({ page }) => {
-  const routes = ['/about', '/contact', '/faq', '/privacy', '/terms', '/accessibility', '/sitemap',
+  const routes = ['/about', '/contact', '/faq', '/privacy', '/terms', '/impressum', '/accessibility', '/sitemap',
     '/signup', '/forgot-password', '/reset-password', '/missing-synthetic-route'];
   await page.setViewportSize({ width: 390, height: 844 });
   for (const locale of ['de', 'en']) {
@@ -215,26 +215,23 @@ test('appointment sign-in returns a patient to the selected practice', async ({ 
   await expect(form.locator('input[type=datetime-local]')).toBeVisible();
 });
 
-test.describe('first-visit cookie settings', () => {
-  test.use({ showCookieConsent: true });
-  test('dialog labels, privacy link and stored consent', async ({ page }) => {
+test('first visit needs no consent or storage and retires old feature keys', async ({ page, context }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
-    const dialog = page.getByRole('dialog', { name: 'Cookie-Einstellungen' });
-    await expect(dialog).toBeVisible();
-    await dialog.getByRole('button', { name: 'Einstellungen verwalten' }).click();
-    await expect(dialog.getByRole('checkbox', { name: 'Notwendig' })).toBeDisabled();
-    await expect(dialog.getByRole('checkbox', { name: 'Analyse' })).not.toBeChecked();
-    await expect(dialog.getByRole('checkbox', { name: 'Marketing' })).not.toBeChecked();
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    expect(await context.cookies()).toEqual([]);
+    expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
     await assertNoOverflow(page);
-    await dialog.getByRole('link', { name: 'Datenschutzerklärung' }).click();
+    await page.getByRole('link', { name: 'Datenschutz', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Datenschutzerklärung' })).toBeVisible();
-    await expect(dialog).toHaveCount(0);
-    await page.goBack();
-    await dialog.getByRole('button', { name: 'Nur notwendige' }).click();
-    await expect(dialog).toHaveCount(0);
+    await page.evaluate(() => {
+      for (const key of ['cookieConsent', 'cookiePreferences', 'persist:ui-v2', 'persist:root', 'token']) {
+        localStorage.setItem(key, 'synthetic-retired-value');
+      }
+    });
     await page.reload();
     await expect(page.getByRole('main')).toBeVisible();
-    await expect(dialog).toHaveCount(0);
-  });
+    expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
 });

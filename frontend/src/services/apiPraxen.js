@@ -25,41 +25,18 @@ export async function getDataByIdApi(praxisId, signal) {
 
 // add praxis
 export async function postDataToApi(formData) {
-  try {
-    const response = await axiosInstance.post(
-      API_PATHS.PRAXEN.ADD_PRAXIS,
-      formData,
-    );
-    return response.data;
-  } catch (error) {
-    console.error('Error adding praxis', error.message);
-    throw error;
-  }
+  const response = await axiosInstance.post(API_PATHS.PRAXEN.ADD_PRAXIS, formData);
+  return response.data;
 }
 
 // delete praxis
 export async function deleteDataFromApi(praxisId) {
-  try {
-    const response = await axiosInstance.delete(
-      API_PATHS.PRAXEN.DELETE_PRAXIS(praxisId),
-    );
-    return response.data;
-  } catch (error) {
-    console.error('Error deleting praxis', error.message);
-    throw error;
-  }
+  const response = await axiosInstance.delete(API_PATHS.PRAXEN.DELETE_PRAXIS(praxisId));
+  return response.data;
 }
 
 // edit praxis
 export async function editDataFromApi(praxisId, updatedData) {
-  try {
-    const response = await axiosInstance.patch(
-      API_PATHS.PRAXEN.EDIT_PRAXIS(praxisId),
-      updatedData,
-    );
-    return response.data;
-  } catch (error) {
-    console.error('Error editing praxis', error.message);
-    throw error;
-  }
+  const response = await axiosInstance.patch(API_PATHS.PRAXEN.EDIT_PRAXIS(praxisId), updatedData);
+  return response.data;
 }

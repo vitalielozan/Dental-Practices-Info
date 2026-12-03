@@ -1,16 +1,16 @@
 {
   "title": "Terms & Conditions",
-  "intro": "By using this website, you agree to the following terms.",
+  "intro": "Draft usage information for the DentaFinder portfolio project.",
   "section1": {
-    "title": "Use of Service",
-    "text": "You agree not to misuse the platform or engage in harmful activities."
+    "title": "Demonstration",
+    "text": "The directory shows fictional practices and reviews. The local application demonstrates simulated appointment requests with synthetic information."
   },
   "section2": {
-    "title": "Liability",
-    "text": "We are not responsible for damages resulting from the use of our services."
+    "title": "Public features",
+    "text": "The public demo supports viewing and searching examples. Accounts, bookings and data submissions are disabled."
   },
   "section3": {
-    "title": "Changes",
-    "text": "We may update these terms at any time. Continued use implies acceptance."
+    "title": "Publication status",
+    "text": "The operator must confirm the final usage information before publication."
   }
 }

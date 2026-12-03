@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { Archive, Building2 } from 'lucide-react';
-import { toast } from 'react-toastify';
+import { toast } from 'react-toastify/unstyled';
 import { deletePraxisThunk } from '@/state/praxenSlice.js';
 import { getOwnedPractice } from '@/services/apiPraxen.js';
 import { formatTime, hoursLocale, localDay } from '@/services/practiceHours.js';

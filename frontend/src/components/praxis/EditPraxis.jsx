@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'react-toastify';
+import { toast } from 'react-toastify/unstyled';
 import { editPraxisThunk } from '@/state/praxenSlice.js';
 import { getOwnedPractice } from '@/services/apiPraxen.js';
 import Feedback from '@/components/Feedback.jsx';

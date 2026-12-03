@@ -9,10 +9,10 @@ for (const [device, width, height] of [['desktop', 1440, 900], ['tablet', 768, 1
   test(`${device} navigation, German and English, authentication and accessible appointment form`, async ({ page, context, practices }) => {
     await page.setViewportSize({ width, height });
     await page.goto('/praxen');
-    const header = page.getByRole('navigation').filter({ has: page.getByRole('button', { name: /^(Language|Sprache)$/ }) });
-    await header.getByRole('button', { name: 'Language' }).click();
+    const header = page.getByRole('banner').getByRole('navigation');
+    await header.getByRole('button', { name: 'Language EN', exact: true }).click();
     await header.getByRole('button', { name: /Deutsch/ }).click();
-    await expect(header.getByRole('button', { name: 'Sprache' })).toBeVisible();
+    await expect(header.getByRole('button', { name: 'Sprache DE', exact: true })).toBeVisible();
     if (device === 'mobile') await header.getByRole('button', { name: 'Navigationsmenü' }).click();
     await expect(header.getByRole('link', { name: 'Praxen', exact: true })).toBeVisible();
     await header.getByRole('link', { name: 'Anmelden', exact: true }).click();

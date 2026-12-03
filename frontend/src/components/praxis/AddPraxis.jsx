@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'react-toastify';
+import { toast } from 'react-toastify/unstyled';
 import { addPraxisThunk } from '@/state/praxenSlice.js';
 import PracticeForm from './PracticeForm.jsx';
 

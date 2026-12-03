@@ -3,6 +3,7 @@ import { Trash2, Edit, Star } from 'lucide-react';
 import { useSelector, useDispatch } from 'react-redux';
 import { createSelector } from '@reduxjs/toolkit';
 import { useTranslation } from 'react-i18next';
+import { isPublicDemo } from '@/services/publicDemo.js';
 import { apiErrorMessage } from '@/services/apiErrorMessage.js';
 import Feedback from '@/components/Feedback.jsx';
 import {
@@ -176,7 +177,7 @@ function PraxisComments({ praxisId }) {
           </div>
         )}
 
-        {!isLoggedIn && <p className='df-muted mb-4'>{t('loginToComment')}</p>}
+        {!isLoggedIn && !isPublicDemo && <p className='df-muted mb-4'>{t('loginToComment')}</p>}
 
         {isLoggedIn && userHasCommented && (
           <Feedback tone='success'>{t('alreadyCommented')}</Feedback>

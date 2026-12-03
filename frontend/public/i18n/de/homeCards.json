@@ -6,13 +6,13 @@
   },
   "compare": {
     "title": "Praxen vergleichen",
-    "text": "Sehen Sie Leistungen, Kontaktdaten und vorhandene Bewertungen ein. Mit einem Patientenkonto können Sie Praxen merken."
+    "text": "Sehen Sie fiktive Leistungen, Kontaktdaten und Bewertungen ein. Im lokalen Testsystem können Sie Praxen als Favoriten speichern."
   },
   "request": {
-    "title": "Termin anfragen",
-    "text": "Senden Sie Ihren Wunschtermin an die Praxis. Die Praxis entscheidet, ob sie den Termin bestätigen kann."
+    "title": "Terminanfragen simulieren",
+    "text": "Das lokale Testsystem demonstriert eine Anfrage und ihre Bestätigung mit fiktiven Konten."
   },
-  "dentistsTitle": "Machen Sie Ihre Praxis auffindbar",
-  "dentistsText": "Erstellen Sie ein Praxiskonto, stellen Sie Ihre Leistungen vor und verwalten Sie Terminanfragen.",
+  "dentistsTitle": "Das Praxis-Dashboard",
+  "dentistsText": "Im lokalen Testsystem demonstrieren fiktive Praxiskonten die Verwaltung von Profilen und Terminanfragen.",
   "dentistsAction": "Als Zahnarztpraxis registrieren"
 }

@@ -92,7 +92,8 @@ test('two tabs coordinate session restoration through Web Locks and sync account
   await second.goto('/patient-appointments');
   await expect(second.getByRole('heading', { name: 'My Appointments' })).toBeVisible();
   await accountMenu(second);
-  await expect(second.getByRole('heading', { name: accounts.tabs.fullName })).toBeVisible();
+  await expect(second.getByRole('navigation', { name: 'Main navigation' })
+    .getByText(accounts.tabs.fullName, { exact: true })).toBeVisible();
   await accountMenu(page);
   await page.getByRole('link', { name: 'Logout' }).click();
   await expect(page).toHaveURL('/');

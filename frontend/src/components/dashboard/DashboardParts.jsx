@@ -38,8 +38,10 @@ export function DashboardMetrics({ metrics }) {
     <dl className='dash-metrics'>
       {metrics.map(({ label, value, icon: Icon }) => (
         <div className='df-panel dash-metric' key={label}>
-          <span className='df-icon-tile'><Icon size={19} aria-hidden='true' /></span>
-          <dt>{label}</dt>
+          <dt>
+            <span className='df-icon-tile' aria-hidden='true'><Icon size={19} /></span>
+            <span>{label}</span>
+          </dt>
           <dd>{typeof value === 'number' ? format.format(value) : <span aria-label={t('metricUnavailable')}>—</span>}</dd>
         </div>
       ))}

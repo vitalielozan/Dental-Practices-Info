@@ -17,6 +17,9 @@ export default function PrivacyPolicy() {
 
       <h2>{t('privacy:section3.title')}</h2>
       <p className='text-base-content/80'>{t('privacy:section3.text')}</p>
+      <h2>{t('privacy:storage.title')}</h2>
+      <p>{t('privacy:storage.text')}</p>
+      <p><Link className='df-link inline-flex min-h-11 items-center' to='/impressum'>{t('privacy:operatorLink')}</Link></p>
 
       <Link to='/' className='btn btn-primary mt-6'>
         {t('common:backHome')}

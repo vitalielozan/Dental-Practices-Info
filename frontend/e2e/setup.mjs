@@ -6,7 +6,6 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { preview } from 'vite';
 import { allocateIntegrationDatabase, integrationConfig } from '../../backend/test/integration/isolation.js';
 import { initializeTestApplication } from '../../backend/test/integration/application.js';
 import { linkFromEmail } from '../../backend/test/helpers/resetEmail.js';
@@ -78,6 +77,11 @@ async function seed(models) {
   for (const [key, role] of [
     ['patientOverview', 'dashboardPatient'], ['patientFavorites', 'dashboardPatient'], ['patientScreens', 'dashboardPatient'],
     ['dentistManagement', 'dashboardDentist'], ['dentistReviews', 'dashboardDentist'], ['dentistScreens', 'dashboardDentist'],
+    ...['de', 'en'].flatMap((locale) => [
+      [`${locale}-patient-home`, 'dashboardPatient'], [`${locale}-patient-appointments`, 'dashboardPatient'],
+      [`${locale}-dentist-dashboard`, 'dashboardDentist'], [`${locale}-dentist-appointments`, 'dashboardDentist'],
+      [`${locale}-dentist-settings`, 'dashboardDentist'],
+    ]),
   ]) {
     const { refresh, token } = await createSession(users[role]);
     sessions[key] = {
@@ -114,13 +118,13 @@ export default async function setup() {
   const directory = await mkdtemp(join(parent, 'dental-e2e-'));
   let database;
   let api;
-  let site;
+  let demo;
 
   async function teardown() {
     const failures = [];
     for (const close of [
-      () => site?.close(),
       () => api?.listening ? stopHttp(api) : undefined,
+      () => demo?.listening ? stopHttp(demo) : undefined,
       async () => {
         if (!database) return;
         await database.close();
@@ -167,16 +171,11 @@ export default async function setup() {
         await writeFile(join(directory, 'reset-link.txt'), link.href, { mode: 0o600 });
       } },
     });
-    api = createApp({ auth }).listen(0, '127.0.0.1');
+    api = createApp({ auth, serveFrontend: true }).listen(Number(new URL(origin).port), '127.0.0.1');
     await once(api, 'listening');
-    const { port } = api.address();
-    site = await preview({
-      root: frontend, configFile: false, envDir: false,
-      preview: {
-        host: '127.0.0.1', port: Number(new URL(origin).port), strictPort: true,
-        proxy: { '/api': { target: `http://127.0.0.1:${port}` } },
-      },
-    });
+    demo = createApp({ auth, serveFrontend: true, publicDemo: true }).listen(0, '127.0.0.1');
+    await once(demo, 'listening');
+    await writeFile(join(directory, 'demo-origin.txt'), `http://127.0.0.1:${demo.address().port}`);
     process.env.DENTAL_E2E_FIXTURES = directory;
     return teardown;
   } catch (error) {

@@ -11,19 +11,17 @@ export function fixturePath(name) {
 
 export const test = base.extend({
   initialLocale: ['en', { option: true }],
-  showCookieConsent: [false, { option: true }],
   // Playwright requires destructuring even when a fixture has no dependencies.
   // eslint-disable-next-line no-empty-pattern
   practices: async ({}, use) => {
     await use(JSON.parse(await readFile(fixturePath('fixtures.json'), 'utf8')));
   },
-  page: async ({ page, context, initialLocale, showCookieConsent }, use) => {
+  page: async ({ page, context, initialLocale }, use) => {
     await context.route('**/*', (route) => new URL(route.request().url()).origin === origin
       ? route.continue() : route.abort());
-    await context.addInitScript(({ locale, showConsent }) => {
-      if (!showConsent) localStorage.setItem('cookieConsent', 'necessary');
+    await context.addInitScript((locale) => {
       if (locale && !localStorage.getItem('locale')) localStorage.setItem('locale', locale);
-    }, { locale: initialLocale, showConsent: showCookieConsent });
+    }, initialLocale);
     await use(page);
   },
 });
@@ -74,7 +72,7 @@ export async function assertNoAuthStorage(page, secretValues = []) {
     local: Object.keys(localStorage), session: Object.keys(sessionStorage),
     content: JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage), document.cookie]),
   }));
-  expect(data.local.filter((key) => !['persist:ui-v2', 'locale', 'cookieConsent', 'cookiePreferences'].includes(key))).toEqual([]);
+  expect(data.local.filter((key) => key !== 'locale')).toEqual([]);
   expect(data.session).toEqual([]);
   expect(/eyJ[\w-]+\.[\w-]+\.[\w-]+|dental_refresh|accessToken|resetToken/i.test(data.content)).toBe(false);
   for (const secret of secretValues) expect(data.content.includes(secret)).toBe(false);

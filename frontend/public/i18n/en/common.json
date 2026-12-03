@@ -21,5 +21,8 @@
     "forbidden": "You do not have permission for this action.",
     "notFound": "This item is no longer available."
   },
-  "retry": "Try again"
+  "retry": "Try again",
+  "demoDisclaimer": "DentaFinder is a private educational and portfolio project demonstrating modern web technologies. The platform is intended solely for demonstration purposes and does not arrange real dental appointments.",
+  "syntheticOnly": "Use fictional test data only. Do not enter real personal, patient or health information.",
+  "publicDemoReadOnly": "The public demo displays synthetic examples. Appointment requests are disabled here."
 }

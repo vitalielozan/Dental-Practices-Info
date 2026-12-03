@@ -1,15 +1,23 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import Backend from 'i18next-http-backend';
+import { preferredLanguage } from './browserPreferences.js';
+import resources from 'virtual:shell-translations';
+
+i18n.on('languageChanged', (lng) => {
+  document.documentElement.lang = lng;
+});
 
 i18n
   .use(Backend)
   .use(initReactI18next)
   .init({
-    lng: localStorage.getItem('locale') === 'en' ? 'en' : 'de',
+    lng: preferredLanguage(),
     supportedLngs: ['de', 'en'],
     fallbackLng: { de: ['en'], default: [] },
-    ns: ['auth', 'common', 'cookies', 'footer', 'header', 'hero'],
+    ns: Object.keys(resources.de),
+    resources,
+    partialBundledLanguages: true,
 
     defaultNS: 'common',
 
@@ -25,10 +33,5 @@ i18n
       useSuspense: true,
     },
   });
-
-i18n.on('languageChanged', (lng) => {
-  document.documentElement.lang = lng;
-  localStorage.setItem('locale', lng);
-});
 
 export default i18n;

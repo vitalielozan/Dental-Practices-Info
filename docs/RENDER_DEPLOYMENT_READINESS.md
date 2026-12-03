@@ -1,143 +1,37 @@
 # Render deployment readiness
 
-**Compatibility: PARTIAL. Deployment: NO-GO.** Repository entry points fit
-a single Render Web Service serving the React bundle and Express APIs, with
-MongoDB Atlas as the external database. The owner identified the existing
-origin as `https://dental-practices-info.onrender.com` and the Atlas cluster
-as `zahnarztpraxen.mnujucx.mongodb.net`. The service settings, runtime,
-database name, plan, index state and disk configuration were not inspected
-in production. All validation used the local workspace.
+**Compatibility PARTIAL. Deployment NO-GO.** The owner reports an existing service at `https://dental-practices-info.onrender.com`. This checkpoint changes only local code and documentation. The planned `dentafinder.com` origin and current production settings remain unverified.
 
-## Runtime and commands
+## Build and runtime
 
-Use the repository root as the Render root directory so Express can resolve
-`frontend/dist` relative to `backend/src/app.js`. For an approved deployment,
-set the build command to `npm run build` and the start command to
-`npm start`. The former installs backend production dependencies and all
-frontend build dependencies with the subproject lockfiles, then builds
-`frontend/dist`. The latter runs `node src/server.js` through the backend
-package script. Set Render's `SKIP_INSTALL_DEPS=true` when using this explicit
-build command to avoid a separate automatic dependency install at the root.
-The root lockfile has no dependency entries. A service build invoking
-`npm ci` at the root still needs that lockfile. The delegated build was verified
-locally with `NODE_ENV=production` in a temporary directory without the root
-lockfile. [Render default environment variables](https://render.com/docs/environment-variables)
+Use the repository root, `npm run build` and `npm start`. The build installs the two locked dependency trees with `npm ci --prefix` and compiles Vite. Express serves `frontend/dist` and binds `0.0.0.0:$PORT` in production. `SKIP_INSTALL_DEPS=true` avoids a separate automatic install when the build command handles installation. The deployment build does not depend on the root lockfile. A different workflow running root `npm ci` would need it. [Render environments](https://render.com/docs/environment-variables) · [Render Web Services](https://render.com/docs/web-services)
 
-Pin a tested Active or Maintenance LTS Node line using `NODE_VERSION`.
-Node 26.13.1 is the test pin for this checkpoint. The locked Vite (8.3.5),
-Mongoose (9.11.4) and Sharp (0.35.6) engine requirements permit it and the
-current Node 24 LTS line. Confirm the exact patched Linux version in a
-staging build before a runtime change, since existing services can have
-older Render defaults. Sharp uses Linux-specific optional binaries and libvips
-entries from the backend lockfile. Install them on Linux with optional
-dependencies enabled. Check a real decode/encode during staging before enabling
-uploads. [Render Node version settings](https://render.com/docs/node-version) ·
-[Node release lifecycle](https://nodejs.org/en/about/previous-releases) ·
-[Sharp installation](https://sharp.pixelplumbing.com/install/)
+The checkpoint was verified locally using Windows x64, Node 26.13.1 and npm 11.20.0. Review a supported patched LTS runtime and verify the exact Linux version on CI before rollout. Backend Sharp is locked with platform-specific optional dependencies. Any future upload-enabled environment needs an actual Linux decode and encode check on the selected runtime. [Render Node version](https://render.com/docs/node-version) · [Node release lifecycle](https://nodejs.org/en/about/previous-releases) · [Sharp installation](https://sharp.pixelplumbing.com/install/)
 
-With `NODE_ENV=production`, the server binds `0.0.0.0` on Render's `PORT`.
-Express serves `frontend/dist` and handles client-side routes, including direct
-navigation to a practice, dashboard or password reset. The browser calls
-relative `/api` paths. Render handles public TLS and forwards internal HTTP.
-The configured HTTPS session origin determines Secure-cookie behavior, so the
-backend does not need forwarded protocol headers to secure its cookies.
-Do not blindly enable Express `trust proxy`. Review the actual proxy chain
-before configuring IP-based controls. The current rate limiter groups requests
-by the address Express sees and may group visitors by proxy address on Render.
-[Render Web Services](https://render.com/docs/web-services)
+## Configuration for a future approved showcase
 
-## Environment variables
-
-| Variable | Production use |
+| Setting | Purpose |
 | --- | --- |
-| `NODE_ENV` | `production`, for the production bundle and origin policy |
-| `NODE_VERSION` | Reviewed, patched LTS runtime for build and start |
-| `PORT` | Render supplies the port |
-| `MONGO_URI` or `MONGODB_URI` | Atlas `mongodb+srv://` URI in Render's secret settings, with the exact existing application database in its path or in `MONGO_DB_NAME` |
-| `MONGO_DB_NAME` | Explicit application database when URI path is empty. If both specify a name, they must agree |
-| `JWT_SECRET` | Secret of at least 32 bytes. Keep unchanged across a compatible rollout unless deliberately invalidating sessions |
-| `SESSION_ORIGIN` | One canonical HTTPS browser origin. Set to `https://dental-practices-info.onrender.com` while that is canonical |
-| `CLIENT_URL` | Fallback when `SESSION_ORIGIN` is absent, also used for development CORS |
-| `SESSION_ACCESS_SECONDS`, `SESSION_REFRESH_SECONDS` | Optional lifetimes with validated bounds |
-| `PROFILE_IMAGE_UPLOAD_ENABLED` | Keep `false` until Linux Sharp and persistent private storage are verified |
-| `PASSWORD_RESET_ENABLED` | Keep `false` until separately approved live delivery is verified |
-| `EMAIL_PROVIDER`, `RESEND_API_KEY`, `EMAIL_FROM`, `APP_PUBLIC_URL`, `PASSWORD_RESET_MINUTES` | Needed for the future Resend activation as described in the password-reset guide. Use the canonical HTTPS origin for `APP_PUBLIC_URL` and keep the API key server-side |
+| `NODE_ENV=production`, `PORT` | Read-only public demo and Render-provided listener port |
+| `NODE_VERSION` | Owner-reviewed Linux runtime pin |
+| `MONGODB_URI_ATLAS`, `MONGO_DB_NAME_ATLAS` | Dedicated synthetic dataset selected by URI path or explicit database. Generic aliases `MONGO_URI` and `MONGODB_URI` remain supported. Set matching values when multiple settings name the same database. |
+| `PUBLIC_DEMO_DB_NAME` | Startup requires an exact match to the selected showcase database. Inspect its contents before approving a release. |
+| `JWT_SECRET`, `SESSION_ORIGIN` | Existing security configuration, minimum 32 bytes and exact HTTPS origin. `CLIENT_URL` is the documented origin fallback. |
+| `APP_PUBLIC_URL` | Trusted HTTPS origin for canonical, social, robots and sitemap metadata. Keep it aligned with the session origin. |
+| `PROFILE_IMAGE_UPLOAD_ENABLED`, `PASSWORD_RESET_ENABLED` | Keep disabled on the public service. The production API also blocks these operations. |
+| `VITE_LEGAL_OPERATOR_NAME`, `VITE_LEGAL_OPERATOR_ADDRESS`, `VITE_LEGAL_CONTACT_EMAIL` | Public build inputs for verified operator details. Optional public build inputs include `VITE_LEGAL_REPRESENTATIVE`, `VITE_LEGAL_REGISTRATION` and `VITE_LEGAL_VAT_ID` if applicable. These fields do not approve draft legal pages. |
+| `EMAIL_PROVIDER`, `RESEND_API_KEY`, `EMAIL_FROM`, `PASSWORD_RESET_MINUTES` | Reserved for a separately approved account-enabled environment. The portfolio showcase leaves live delivery inactive. |
 
-Either MongoDB URI variable works. When both are populated, their trimmed
-strings must match. Avoid forwarding development values into Render. The
-backend previously overrode some URIs with `dental_db`. Confirm the actual
-database containing the existing records before changing any setting.
-The default production refresh cookie is host-scoped, `HttpOnly`, `Secure`,
-`SameSite=Strict`, and scoped to `/api/auth`. Startup requires a valid HTTPS
-origin. Pages served from a second hostname cannot use the canonical host's
-refresh cookie. `SERVER_URL` in the old example is not part of this deployment
-contract.
+Render terminates TLS. Express emits HSTS for an HTTPS-configured production origin, restrictive CSP on the SPA and no-store for API and private paths. Check the actual HTTPS response and edge headers before release. Express retains the default proxy trust setting. Any future writable service must review the real proxy chain before changing how it derives client IPs. The account-enabled session policy uses a host-scoped Secure, HttpOnly, SameSite=Strict cookie under `/api/auth` when configured with HTTPS.
 
-## Atlas and data precautions
+## Synthetic database and storage
 
-Keep local development on `mongodb://127.0.0.1:27017/dental_local`. The CI
-and Playwright guards accept only the literal dedicated loopback URI. Before a
-separately approved production change, establish the exact current database,
-confirm Atlas TLS/SRV access from Render's agreed network, and use an Atlas
-database user scoped to that database. Check supported server features and
-verify that the deployment has a recoverable snapshot. [Atlas cluster connectivity](https://www.mongodb.com/docs/atlas/connect-to-database-deployment/)
+Use a distinct Atlas database and a read-only runtime credential scoped to that database. Production startup disables automatic Mongoose collection and index creation. Provision only approved synthetic practices and reviews through a separately authorized administrative process. Review the active/created-at, title-collation, postal code and ownership indexes for practices and the practice lookup index for reviews. If a separate writable environment is ever approved, verify unique email, session hash, used hash, expiry TTL, reset digest, favorite pair and appointment request-key indexes and the existing status/ownership queries. Review replica failover, backups, restore procedures and existing legacy data separately. Tests use isolated loopback MongoDB. [Atlas connectivity](https://www.mongodb.com/docs/atlas/connect-to-database-deployment/)
 
-On an approved staging copy, inspect indexes and resolve pre-existing
-duplicates or invalid legacy data with a separate migration plan. Mongoose
-can create declared indexes on connection. Verify unique user email,
-hashed current refresh token and hashed reset token indexes, lookup by
-previous refresh hash, session TTL, favorite user/practice uniqueness,
-appointment request-key uniqueness and date indexes, and practice search and
-ownership indexes. Treat unexpected index creation errors as a release
-blocker. Review older appointment statuses and practice references, and
-verify that legacy public upload URLs are replaced or mapped through a
-separately approved media plan. Updating code alone does not migrate stored
-data. Legacy sessions can require signing in again.
+The public demo needs no private disk. Future private profile media would require durable storage mounted only at the resolved `backend/media-private` runtime directory and coordinated backups of files and database references. Verify restart recovery, retention and orphan cleanup. Render disks have deployment and instance constraints. In-memory rate limiting and appointment lifecycle coordination are process-local in writable environments. Neither is an enterprise infrastructure requirement for this read-only portfolio. [Render disks](https://render.com/docs/disks)
 
-## Private media
+## Release and rollback prerequisites
 
-The runtime storage path is `backend/media-private`, relative to the project,
-with no production storage path environment override. With Render's standard
-native runtime checkout path, the corresponding mount is
-`/opt/render/project/src/backend/media-private`. Derive the exact absolute
-path from the service root before an approved disk change. Mount a writable
-persistent disk over only that directory. Back up files and the MongoDB
-references together, and test that private retrieval still works after a
-restart. Old ephemeral files require recovery or a reviewed reference fix.
-Disk access is single-instance and runtime-only, with an interruption at
-deploy. Keep uploads disabled on services without durable storage. The
-`/uploads` route remains closed. [Render persistent disks](https://render.com/docs/disks)
+Confirm the exact commit, Linux CI, account-scoped settings, synthetic database, operator information and published notices. Review automatic deploy settings before any push. Prepare a rollback to the last approved commit and compatible environment settings. An application rollback is separate from DNS, database or media recovery. Verify health, canonical metadata, headers, decoded assets, static cache behavior and the rejection of public writes when release is authorized. [Render deployments](https://render.com/docs/deploys) · [Render rollbacks](https://render.com/docs/rollbacks)
 
-## Owner-controlled release and rollback
-
-1. Review the intended commit, current live deploy, build/start commands,
-   Node version and Render automatic-deploy setting. Confirm CI on Linux
-   and validate Sharp, same-origin cookies and SPA deep links in approved
-   staging using synthetic data.
-2. Record the canonical origin and names of required settings in the release
-   notes. Verify Atlas database identity, access policy, indexes and recovery
-   snapshot, and plan media retention and disk backup. Leave uploads and
-   password reset disabled until their prerequisites are verified.
-3. After separate approval, select the reviewed commit in Render. Monitor build,
-   startup and health checks through the live state. Confirm direct SPA
-   navigation, expected redirects and basic authenticated flows in the
-   approved smoke plan. The SPA root only establishes that the HTTP server and
-   bundle respond. It is not a continuous Atlas readiness check.
-   [Render deployments](https://render.com/docs/deploys) · [Health checks](https://render.com/docs/health-checks)
-4. If rollback is needed, select the recorded prior successful deploy in
-   Render's deploy history and verify its compatibility with current Atlas
-   documents and media. Review environment configuration and auto-deploy
-   after rollback. Disk contents, DNS and Atlas mutations do not roll back
-   with the service. Restore data only under a separately approved data
-   recovery plan. [Render rollback behavior](https://render.com/docs/rollbacks)
-
-## Future canonical domain
-
-After owner approval and domain ownership verification, add `dentafinder.com`
-in Render. Apply the DNS records Render provides for the apex and any `www`
-alias. Confirm DNS and Render TLS issuance before moving the canonical origin.
-Arrange verified routing from any former public hostname, and switch
-`SESSION_ORIGIN`, `CLIENT_URL` if used, and `APP_PUBLIC_URL` together during the
-approved cutover. Expect a new sign-in on the new host. Verify the Resend
-sending subdomain independently, including its DNS ownership and authentication.
-[Render custom domains](https://render.com/docs/custom-domains)
+Verify ownership, DNS and TLS before switching to `dentafinder.com`. Move the public and session origins together. A future Cloudflare proxy should respect origin cache directives and bypass HTML containing private state, APIs, auth, media and filtered search URLs. Keep shared caching limited to deliberately public assets and the static sitemap/robots policies. Resend sending domain authentication and live delivery remain future work for a separately approved use. [Render custom domains](https://render.com/docs/custom-domains) · [Cloudflare origin cache control](https://developers.cloudflare.com/cache/concepts/cache-control/) · [Resend domain verification](https://resend.com/docs/dashboard/domains/introduction)

@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 import { logoutSession } from '@/services/axiosInstance.js';
-import { toast } from 'react-toastify';
+import { getInitials } from '@/services/helper.js';
+import { toast } from 'react-toastify/unstyled';
 import ProfileAvatar from './ProfileAvatar.jsx';
 import UserDelete from './UserDelete.jsx';
 import UserPassword from './UserPassword.jsx';
@@ -59,7 +60,7 @@ const UserSettings = ({ mobileOpen, setMobileOpen }) => {
       <button
         type='button'
         ref={trigger}
-        aria-label={t('accountMenu')}
+        aria-label={`${t('accountMenu')} ${getInitials(currentUser?.fullName) || ''}`.trim()}
         aria-expanded={open} aria-controls={optionsId} onClick={() => setOpen((value) => !value)}
         className='btn btn-ghost btn-circle avatar'
       >
@@ -71,9 +72,9 @@ const UserSettings = ({ mobileOpen, setMobileOpen }) => {
         className='menu dropdown-content bg-base-100 border border-base-300 rounded-box z-1 mt-2 w-64 p-2 shadow-lg df-account-options'
       >
         <li className='px-3 py-2 border-b flex flex-col'>
-          <h3 className='font-semibold'>
+          <p className='font-semibold'>
             {currentUser?.fullName || t('noName')}
-          </h3>
+          </p>
 
           {currentUser?.email && <span className='text-sm df-muted wrap-break-word'>{currentUser.email}</span>}
         </li>

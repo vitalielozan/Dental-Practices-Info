@@ -7,18 +7,18 @@
   },
   "appointment": {
     "title": "When is my appointment confirmed?",
-    "text": "Check the status of your request in your patient account. Your appointment is confirmed once the practice accepts it."
+    "text": "In the local test environment, the test account displays the request status. Confirmation is simulated and never schedules a real appointment."
   },
   "accounts": {
     "title": "Do I need an account?",
-    "text": "You can search for practices without an account. A patient account lets you save favorites and request appointments."
+    "text": "The public demo works without an account. The local test environment demonstrates favorites and appointment requests with fictional accounts."
   },
   "updates": {
     "title": "How can I list my practice?",
-    "text": "Register as a dental practice, then add your services and contact details from your practice account."
+    "text": "In the local test environment, create a fictional practice account and enter sample information."
   },
   "contact": {
     "title": "Where can I find a practice's contact details?",
-    "text": "Open the practice profile to see the contact information provided by the practice."
+    "text": "Practice profiles show fictional contact details for illustration."
   }
 }

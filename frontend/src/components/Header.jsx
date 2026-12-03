@@ -1,9 +1,10 @@
 import { lazy, Suspense, useId, useRef, useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { Menu, Moon, Sun, X } from 'lucide-react';
 import { setMode } from '@/state/praxenSlice.js';
+import { isPublicDemo } from '@/services/publicDemo.js';
 import Brand from './Brand.jsx';
 import LanguageSwitcher from './LanguageSwitcher.jsx';
 
@@ -14,6 +15,7 @@ export default function Header({ compact = false, workspace = false }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const mobileId = useId();
   const menuButton = useRef(null);
+  const { pathname } = useLocation();
   const authenticated = useSelector((state) => state.users.status === 'authenticated');
   const mode = useSelector((state) => state.praxen.mode);
   const { t } = useTranslation('header');
@@ -42,10 +44,10 @@ export default function Header({ compact = false, workspace = false }) {
           </button>
           {!compact && (
             <>
-              <div className={workspace ? 'dash-header-account' : 'df-desktop-account'}>
+              {!isPublicDemo && <div className={workspace ? 'dash-header-account' : 'df-desktop-account'}>
                 {authenticated ? <Suspense fallback={null}><UserSettings /></Suspense> :
                   <Link to='/login' className='btn btn-primary'>{t('login')}</Link>}
-              </div>
+              </div>}
               {!workspace && <button type='button' ref={menuButton} className='df-icon-button df-mobile-toggle'
                 aria-label={t('menu')} aria-expanded={mobileOpen} aria-controls={mobileId}
                 onClick={() => setMobileOpen((open) => !open)}>
@@ -57,13 +59,16 @@ export default function Header({ compact = false, workspace = false }) {
         {!compact && !workspace && (
           <div id={mobileId} className='df-mobile-navigation' hidden={!mobileOpen}>
             {links.map(([path, label]) => (
-              <NavLink key={path} to={path} end onClick={() => setMobileOpen(false)}>{t(label)}</NavLink>
+              <NavLink key={path} to={path} end onClick={() => {
+                if (pathname === path) menuButton.current?.focus();
+                setMobileOpen(false);
+              }}>{t(label)}</NavLink>
             ))}
             {authenticated ? (
               <Suspense fallback={null}>
                 {mobileOpen && <UserSettings mobileOpen setMobileOpen={setMobileOpen} />}
               </Suspense>
-            ) : <Link to='/login' className='btn btn-primary' onClick={() => setMobileOpen(false)}>{t('login')}</Link>}
+            ) : !isPublicDemo && <Link to='/login' className='btn btn-primary' onClick={() => setMobileOpen(false)}>{t('login')}</Link>}
           </div>
         )}
       </nav>

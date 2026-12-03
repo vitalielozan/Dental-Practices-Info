@@ -131,3 +131,19 @@ media și dependențe. Al doilea este `519055f9015c1816cfadb484a718581900d98c88`
 pentru resetare și adaptor. Checkpointul care conține acest raport include
 configurarea și testele MongoDB. Lansarea în producție și TASK 03 așteaptă
 aprobarea proprietarului.
+
+## TASK 09–10 — Politici HTTP pentru demonstrația publică
+
+Express dezactivează antetul `X-Powered-By` și setează `nosniff`, `DENY`,
+`Referrer-Policy: no-referrer` și o politică restrictivă pentru permisiuni.
+HTML-ul are CSP cu surse proprii, interzicerea încadrării și fără
+`unsafe-inline` sau `unsafe-eval`. Sunt permise sursele `blob:` și `data:`
+pentru imagini. HSTS are un an pentru o origine HTTPS de producție configurată.
+Render termină TLS. Comportamentul efectiv la marginea rețelei rămâne de verificat.
+
+Interfața publică permite numai citirea datelor demonstrative. Refuzul API
+precede parsarea corpului și poate fi verificat local. În modul de test și
+dezvoltare, autorizarea, sesiunile, CSRF, resetarea și imaginile private rămân
+acoperite de testele existente. API-urile și încărcările răspund cu `no-store`
+și `X-Robots-Tag` restrictiv. Numai fișierele statice cu amprentă primesc
+cache imutabil și negociere a compresiei.

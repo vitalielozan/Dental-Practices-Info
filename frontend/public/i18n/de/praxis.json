@@ -32,6 +32,7 @@
   "errorCreatingAppointment": "Fehler beim Erstellen des Termins",
   "failedToUpdateFavorite": "Fehler beim Aktualisieren der Favoriten",
   "failedLoadPractice": "Praxis konnte nicht geladen werden",
+  "profileUnavailable": "Praxisprofil nicht verfügbar",
   "praxisInfo": "Über die Praxis",
   "contactEmail": "Kontakt Email:",
   "contactPhone": "Kontakt Telefon:",

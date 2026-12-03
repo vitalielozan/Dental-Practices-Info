@@ -1,7 +1,7 @@
 {
   "pageTitle": "Über DentaFinder",
-  "heroText": "DentaFinder bringt die Praxissuche, Praxisprofile und Terminanfragen an einem Ort zusammen.",
-  "missionText": "Patientinnen und Patienten finden Informationen für ihre Praxisauswahl. Zahnarztpraxen können ihre Leistungen sichtbar machen und eingehende Anfragen verwalten.",
+  "heroText": "Ein Portfolio-Projekt mit einem fiktiven Praxisverzeichnis.",
+  "missionText": "Die lokale Testumgebung demonstriert Suche, Konten, Einsatz von MongoDB und den Ablauf simulierter Terminanfragen mit synthetischen Daten.",
   "discoverClinics": "Praxen finden",
   "registerNow": "Als Zahnarztpraxis registrieren"
 }

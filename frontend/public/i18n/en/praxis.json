@@ -32,6 +32,7 @@
   "errorCreatingAppointment": "Error creating appointment",
   "failedToUpdateFavorite": "Failed to update favorite",
   "failedLoadPractice": "Failed to load practice",
+  "profileUnavailable": "Practice profile unavailable",
   "praxisInfo": "About the practice",
   "contactEmail": "Contact Email:",
   "contactPhone": "Contact Phone:",

@@ -70,7 +70,7 @@
 .dash-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .dash-metric { padding: .95rem; display: grid; gap: .42rem; align-content: start; min-width: 0; }
 .dash-metric .df-icon-tile { width: 2.4rem; height: 2.4rem; border-radius: .65rem; }
-.dash-metric dt { color: var(--df-muted); font-size: var(--df-small); font-weight: 640; }
+.dash-metric dt { display: grid; justify-items: start; gap: .42rem; color: var(--df-muted); font-size: var(--df-small); font-weight: 640; }
 .dash-metric dd { font-size: clamp(1.55rem, 1.2rem + .9vw, 2.2rem); font-weight: 740; line-height: 1.15; }
 
 .dash-empty { display: grid; gap: .75rem; justify-items: center; text-align: center; color: var(--df-muted); padding: 1.1rem .5rem; }

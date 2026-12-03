@@ -7,18 +7,18 @@
   },
   "appointment": {
     "title": "Wann ist mein Termin bestätigt?",
-    "text": "Im Patientenkonto sehen Sie den Status Ihrer Anfrage. Der Termin ist erst verbindlich, wenn die Praxis ihn bestätigt."
+    "text": "Im lokalen Testsystem erscheint der Status im Testkonto. Eine Bestätigung ist Teil der Simulation und führt zu keinem echten Termin."
   },
   "accounts": {
     "title": "Brauche ich ein Konto?",
-    "text": "Praxen können Sie ohne Konto suchen. Mit einem Patientenkonto können Sie Favoriten speichern und Termine anfragen."
+    "text": "Die öffentliche Demo funktioniert ohne Konto. Das lokale Testsystem demonstriert Favoriten und Terminanfragen mit fiktiven Konten."
   },
   "updates": {
     "title": "Wie kann ich meine Praxis eintragen?",
-    "text": "Registrieren Sie sich als Zahnarztpraxis. Anschließend können Sie Ihre Leistungen und Kontaktdaten im Praxiskonto hinterlegen."
+    "text": "Im lokalen Testsystem können Sie ein fiktives Praxiskonto anlegen und Beispieldaten hinterlegen."
   },
   "contact": {
     "title": "Wo finde ich die Kontaktdaten einer Praxis?",
-    "text": "Öffnen Sie das jeweilige Praxisprofil. Dort finden Sie die von der Praxis hinterlegten Kontaktdaten, sofern diese angegeben wurden."
+    "text": "Die Praxisprofile zeigen erfundene Kontaktangaben zur Veranschaulichung."
   }
 }

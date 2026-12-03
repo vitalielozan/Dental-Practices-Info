@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import SearchBar from './SearchBar.jsx';
+import { isPublicDemo } from '@/services/publicDemo.js';
 
 export default function Hero() {
   const { t } = useTranslation('hero');
@@ -9,7 +10,7 @@ export default function Hero() {
       <div className='df-container df-hero-grid'>
         <div className='df-hero-content'>
           <h1 id='home-title'>{t('title')} <span className='block'>{t('titleAccent')}</span></h1>
-          <p>{t('subtitle')}</p>
+          <p>{t(isPublicDemo ? 'publicSubtitle' : 'subtitle')}</p>
           <SearchBar />
         </div>
         <figure className='df-hero-image'>

@@ -1,0 +1,13 @@
+{
+  "title": "Impressum",
+  "draft": "Entwurf. Die Betreiberangaben werden vor der Veröffentlichung geprüft und ergänzt.",
+  "operator": "Betreiberangaben",
+  "operatorPending": "Name, Anschrift und Kontakt des Betreibers sind noch nicht bestätigt.",
+  "name": "Name und Rechtsform",
+  "address": "Anschrift",
+  "representative": "Vertretungsberechtigte Person",
+  "registration": "Register und Registernummer",
+  "vat": "Umsatzsteuer-Identifikationsnummer",
+  "email": "E-Mail-Adresse",
+  "contact": "Kontakt und Hilfe"
+}
