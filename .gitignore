@@ -1,4 +1,5 @@
 # Logs
+/logs
 logs
 *.log
 npm-debug.log*
@@ -16,6 +17,7 @@ dist-ssr
 .env-local
 .env
 /backend/media-private/
+/docs
 
 # Editor directories and files
 .vscode/*
